@@ -127,14 +127,13 @@
       display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; border: 2px solid var(--bg-card);
     }
     .avatar.ring-green { box-shadow: 0 0 0 2px var(--brand-green); }
-    .avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .avatar svg.lucide { width: 22px; height: 22px; }
 
     .composer-card { padding: 12px 14px; margin-bottom: 8px; background: var(--bg-card); }
     .composer-row { display: flex; align-items: center; gap: 10px; }
     .composer-input-btn { flex: 1; text-align: left; background: var(--bg-hover); color: var(--text-muted); border-radius: var(--radius-pill); padding: 10px 16px; font-size: 14.5px; }
 
-    /* My Day 9:16 Tall Cards */
     .stories-strip { display: flex; gap: 8px; overflow-x: auto; padding: 12px 14px; margin-bottom: 8px; background: var(--bg-card); scrollbar-width: none; }
     .stories-strip::-webkit-scrollbar { display: none; }
     .story-card {
@@ -180,7 +179,6 @@
     .reaction-picker { position: absolute; bottom: 44px; left: 0; background: var(--bg-card); border: 1px solid var(--divider); border-radius: var(--radius-pill); box-shadow: var(--shadow-md); padding: 5px 8px; display: flex; gap: 6px; z-index: 40; }
     .reaction-picker button { width: 34px; height: 34px; border-radius: 50%; background: var(--bg-hover); color: var(--text-main); display: inline-flex; align-items: center; justify-content: center; }
 
-    /* Facebook-Style Upload Box */
     .fb-upload-box { width: 100%; border: 2px dashed var(--divider); border-radius: var(--radius-md); background: var(--bg-hover); padding: 18px 12px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px; margin-bottom: 10px; }
     .fb-upload-icon { width: 44px; height: 44px; border-radius: 50%; background: var(--brand-green-soft); color: var(--brand-green); display: inline-flex; align-items: center; justify-content: center; }
     .fb-preview-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
@@ -188,7 +186,6 @@
     .fb-preview-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .fb-preview-del { position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; border-radius: 50%; background: rgba(0,0,0,0.75); color: #fff; display: flex; align-items: center; justify-content: center; }
 
-    /* Comments (with overscroll-behavior: contain so Feed behind NEVER moves) */
     .cmt-scroll-list { max-height: 50dvh; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; margin-bottom: 10px; }
     .fb-cmt-row { display: flex; gap: 8px; align-items: flex-start; margin-bottom: 10px; }
     .fb-cmt-row.reply { margin-left: 38px; }
@@ -205,10 +202,14 @@
     .mention-bar { display: flex; gap: 6px; overflow-x: auto; padding: 6px 0; scrollbar-width: none; }
     .mention-chip { padding: 4px 10px; border-radius: 999px; background: var(--bg-hover); color: var(--brand-green); font-size: 12.5px; font-weight: 600; white-space: nowrap; }
 
-    /* Profile + 6-Tile Grid */
+    /* Profile (Cover button moved to TOP-RIGHT so it NEVER overlaps Name!) */
     .profile-cover { height: 175px; background: linear-gradient(135deg, #1b4332, #243b55); position: relative; overflow: hidden; }
     .profile-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .cover-edit-btn { position: absolute; bottom: 10px; right: 10px; background: rgba(24,25,26,0.85); color: #fff; padding: 7px 12px; border-radius: var(--radius-pill); font-size: 12.5px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; z-index: 5; }
+    .cover-edit-btn {
+      position: absolute; top: 12px; right: 12px; background: rgba(24,25,26,0.82); color: #fff;
+      padding: 7px 12px; border-radius: var(--radius-pill); font-size: 12.5px; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 6px; z-index: 5;
+    }
     .cover-edit-btn svg.lucide { width: 15px; height: 15px; }
     .profile-head-body { padding: 0 16px 14px; background: var(--bg-card); margin-bottom: 8px; }
     .profile-avatar-row { display: flex; align-items: flex-end; gap: 14px; margin-top: -48px; position: relative; z-index: 2; }
@@ -226,50 +227,56 @@
     .fb-friend-photo svg.lucide { width: 32px; height: 32px; }
     .fb-friend-name { font-size: 12.5px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-    /* Messenger + Real Voice Waveform + Checkmarks */
-    .chat-screen { display: flex; flex-direction: column; height: calc(100dvh - 114px); background: var(--bg-main); }
-    .chat-topbar { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; border-bottom: 1px solid var(--divider); gap: 8px; background: var(--bg-card); }
-    .chat-messages { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
-    .msg-row { display: flex; align-items: flex-end; gap: 8px; max-width: 85%; }
+    /* Messenger — Full-Screen Native Chat + Unclipped Composer + Swipe Reply + Reactions */
+    .chat-screen { display: flex; flex-direction: column; height: 100dvh; background: var(--bg-main); padding-top: env(safe-area-inset-top, 0px); }
+    .chat-topbar { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; border-bottom: 1px solid var(--divider); gap: 8px; background: var(--bg-card); flex-shrink: 0; }
+    .chat-messages { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 10px 12px; display: flex; flex-direction: column; gap: 10px; }
+    .msg-row { display: flex; align-items: flex-end; gap: 8px; max-width: 86%; transition: transform 0.14s ease-out; will-change: transform; }
     .msg-row.out { align-self: flex-end; flex-direction: row-reverse; }
-    .bubble { padding: 9px 13px; border-radius: 18px; font-size: 14.5px; word-break: break-word; }
+    .msg-wrap { position: relative; max-width: 100%; }
+    .bubble { padding: 9px 13px; border-radius: 18px; font-size: 14.5px; word-break: break-word; position: relative; }
     .bubble.in { background: var(--bg-hover); color: var(--text-main); border-bottom-left-radius: 6px; }
     .bubble.out { background: var(--brand-green-solid); color: #fff; border-bottom-right-radius: 6px; }
-    .msg-meta { font-size: 11px; color: var(--text-muted); display: flex; align-items: center; justify-content: flex-end; gap: 4px; margin-top: 2px; }
+    .reply-quote { font-size: 12px; padding: 5px 8px; border-radius: 8px; margin-bottom: 6px; border-left: 3px solid var(--brand-green); background: rgba(0,0,0,0.22); }
+    .bubble.out .reply-quote { border-left-color: #ffffff; background: rgba(0,0,0,0.18); }
+    .msg-react-badge { position: absolute; bottom: -10px; right: 8px; background: var(--bg-card); border: 1px solid var(--divider); border-radius: 999px; padding: 1px 6px; font-size: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.35); z-index: 2; }
+    .msg-row.out .msg-react-badge { right: auto; left: 8px; }
+    .msg-meta { font-size: 11px; color: var(--text-muted); display: flex; align-items: center; justify-content: flex-end; gap: 4px; margin-top: 4px; }
     .msg-meta.seen { color: var(--brand-green); }
+    .chat-reply-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 12px; background: var(--bg-card); border-top: 1px solid var(--divider); border-left: 3px solid var(--brand-green); font-size: 12.5px; flex-shrink: 0; }
 
     .voice-bubble { display: flex; align-items: center; gap: 10px; min-width: 215px; }
     .voice-play-btn { width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,0.2); color: #fff; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .bubble.in .voice-play-btn { background: var(--brand-green-solid); color: #fff; }
     .waveform { display: flex; align-items: center; gap: 2.5px; height: 26px; flex: 1; }
-    .wave-bar { width: 3px; border-radius: 2px; background: rgba(255,255,255,0.35); transition: background 0.1s; }
+    .wave-bar { width: 3px; border-radius: 2px; background: rgba(255,255,255,0.35); }
     .wave-bar.played { background: #ffffff; }
     .bubble.in .wave-bar { background: rgba(255,255,255,0.28); }
     .bubble.in .wave-bar.played { background: var(--brand-green); }
 
-    .chat-composer { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-top: 1px solid var(--divider); background: var(--bg-card); }
-    .chat-input { flex: 1; background: var(--bg-hover); border: none; border-radius: var(--radius-pill); padding: 10px 14px; outline: none; color: var(--text-main); }
+    .chat-composer { display: flex; align-items: center; gap: 6px; padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--divider); background: var(--bg-card); flex-shrink: 0; width: 100%; }
+    .chat-composer .icon-btn { width: 36px; height: 36px; flex-shrink: 0; }
+    .chat-input { flex: 1; min-width: 0; width: 100%; background: var(--bg-hover); border: none; border-radius: var(--radius-pill); padding: 9px 13px; outline: none; color: var(--text-main); }
     .rec-bar { flex: 1; display: flex; align-items: center; justify-content: space-between; background: rgba(240, 40, 73, 0.16); color: var(--red); border-radius: var(--radius-pill); padding: 8px 14px; font-weight: 700; font-size: 14px; }
     .sticker-tray { display: flex; gap: 6px; overflow-x: auto; padding: 6px 10px; border-top: 1px solid var(--divider); background: var(--bg-card); }
     .sticker-chip { padding: 6px 12px; border-radius: var(--radius-pill); background: var(--brand-green-soft); color: var(--brand-green); font-size: 13px; font-weight: 600; white-space: nowrap; }
 
-    /* Touch-Drag Photo Adjuster (No clumsy sliders!) */
+    /* Zero-Black-Bar Touch-Drag Photo Adjuster */
     .drag-stage {
       width: 100%; height: 240px; background: #000; border-radius: 14px;
       position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center;
       margin-bottom: 12px; touch-action: none; cursor: grab;
     }
-    .drag-stage img { position: absolute; pointer-events: none; max-width: none; }
+    .drag-stage img { position: absolute; pointer-events: none; max-width: none; min-width: 100%; min-height: 100%; object-fit: cover; }
     .crop-mask-avatar { position: relative; z-index: 2; width: 175px; height: 175px; border-radius: 50%; border: 3px solid var(--brand-green); box-shadow: 0 0 0 999px rgba(0,0,0,0.58); pointer-events: none; }
     .crop-mask-cover { position: relative; z-index: 2; width: 92%; height: 155px; border-radius: 10px; border: 2px solid var(--brand-green); box-shadow: 0 0 0 999px rgba(0,0,0,0.58); pointer-events: none; }
 
-    /* Marketplace, Story Viewer, Sheets */
     .cat-strip { display: flex; gap: 8px; overflow-x: auto; padding: 10px 14px; background: var(--bg-card); border-bottom: 1px solid var(--divider); scrollbar-width: none; }
     .cat-strip::-webkit-scrollbar { display: none; }
     .cat-pill { padding: 7px 14px; border-radius: var(--radius-pill); background: var(--bg-hover); font-size: 13px; font-weight: 600; white-space: nowrap; }
     .cat-pill.active { background: var(--brand-green-solid); color: #fff; }
     .market-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 12px 14px; }
-    .listing-card { border-radius: var(--radius-md); overflow: hidden; background: var(--bg-card); text-align: left; display: flex; flex-direction: column; }
+    .listing-card { border-radius: var(--radius-md); overflow: hidden; background: var(--bg-card); text-align: left; display: flex; flex-direction: column; width: 100%; }
     .listing-thumb { width: 100%; aspect-ratio: 4/3; background: var(--bg-hover); display: flex; align-items: center; justify-content: center; color: var(--brand-green); font-weight: 700; font-size: 13px; position: relative; overflow: hidden; }
     .listing-thumb img { width: 100%; height: 100%; object-fit: cover; }
     .listing-status-tag { position: absolute; top: 8px; left: 8px; padding: 2px 8px; border-radius: var(--radius-pill); font-size: 11px; font-weight: 700; background: rgba(0,0,0,0.75); color: #fff; }
@@ -314,7 +321,7 @@
       createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut
     } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
     import {
-      getDatabase, ref, set, push, update, remove, get, onValue, onDisconnect, serverTimestamp
+      getDatabase, ref, set, push, update, remove, get, onValue, onDisconnect, serverTimestamp, runTransaction
     } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js';
 
     const firebaseConfig = {
@@ -352,6 +359,7 @@
       screenStack: [],
       openSheet: null,
       postMenuId: null,
+      selectedListingId: null,
       authMode: 'login',
       marketCategory: 'All',
       peopleQuery: '',
@@ -361,13 +369,15 @@
       commentDraft: '',
       replyToComment: null,
       draftPostPhotos: [],
+      chatDrafts: {},
+      chatReplyMsg: null,
+      msgActionTarget: null,
+      recStartMs: 0,
       activeStoryId: null,
       lightboxPostId: null,
       lightboxIdx: 0,
       showStickers: false,
-      cropJob: null, // { kind, dataUrl, img, offsetX, offsetY }
-      sentReqUids: {},
-      // Real Voice Recording & Playback state
+      cropJob: null,
       recActive: false,
       recSeconds: 0,
       recRoomId: null,
@@ -376,7 +386,6 @@
       playingCurrentSec: 0,
       toastMsg: '',
       toastTimer: null,
-      // Live RTDB
       users: {},
       presence: {},
       posts: {},
@@ -389,29 +398,22 @@
       unreadCounts: {},
       notifications: {},
       allFriends: {},
-      friendRequests: {}
+      friendRequests: {},
+      sentFriendRequests: {}
     };
 
     const rootEl = document.getElementById('app');
-    let mediaRecorder = null;
-    let recChunks = [];
-    let recTimer = null;
-    let recStream = null;
-    let activeAudioEl = null;
+    let mediaRecorder = null, recChunks = [], recTimer = null, recStream = null, activeAudioEl = null;
+    let activeChatUnsub = null;
+    let activeChatRoomId = null;
 
     function esc(s) { return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
     function fmtMmk(n) { return `${(Number(n) || 0).toLocaleString('en-US')} ကျပ်`; }
     function fmtBadge(n) { return n <= 0 ? '' : n <= 9 ? String(n) : '9+'; }
-    function fmtSec(sec) {
-      const s = Math.max(0, Math.floor(Number(sec) || 0));
-      const m = Math.floor(s / 60);
-      const r = s % 60;
-      return `${m}:${r < 10 ? '0' : ''}${r}`;
-    }
+    function fmtSec(sec) { const s = Math.max(0, Math.floor(Number(sec) || 0)); return `${Math.floor(s / 60)}:${s % 60 < 10 ? '0' : ''}${s % 60}`; }
     function fmtTime(ts) {
       if (!ts) return 'ယခုလေးတင်';
-      const diff = Math.max(0, Date.now() - Number(ts));
-      const m = Math.floor(diff / 60000);
+      const m = Math.floor(Math.max(0, Date.now() - Number(ts)) / 60000);
       if (m < 1) return 'ယခုလေးတင်';
       if (m < 60) return `${m} မိနစ်`;
       const h = Math.floor(m / 60);
@@ -430,15 +432,24 @@
     }
     function cleanTg(raw) { return String(raw || '').trim().replace(/^https?:\/\/(t\.me|telegram\.me)\//i, '').replace(/^@+/, '').replace(/[^a-zA-Z0-9_]/g, ''); }
     function formatMentions(text) { return esc(text).replace(/(@[^\s]+)/g, '<span class="mention-tag">$1</span>'); }
+    function buildPledge(name) {
+      return `ကျွန်တော်/ကျွန်မ ${name || '[အမည်]'} ဖြစ်ပါတယ်။ ပေးထားတဲ့ အချက်အလက်တွေ မှန်ကန်ကြောင်း အတည်ပြုပြီး Bluemark အမှတ်အသား ခွင့်ပြုပေးပါရန် လျှောက်ထားအပ်ပါတယ်။`;
+    }
     function showToast(msg) {
       state.toastMsg = msg;
       clearTimeout(state.toastTimer);
-      state.toastTimer = setTimeout(() => { state.toastMsg = ''; render(); }, 3200);
-      render();
+      state.toastTimer = setTimeout(() => { state.toastMsg = ''; updateToastOnly(); }, 3200);
+      updateToastOnly();
+    }
+    function updateToastOnly() {
+      let el = document.getElementById('ppw-toast-el');
+      if (!state.toastMsg) { if (el) el.remove(); return; }
+      if (!el) { el = document.createElement('div'); el.id = 'ppw-toast-el'; el.className = 'toast'; document.body.appendChild(el); }
+      el.textContent = state.toastMsg;
     }
     function friendlyError(err) {
       const msg = String(err?.message || err || '');
-      if (/PERMISSION_DENIED|Permission denied/i.test(msg)) return 'Firebase Database Rules ကို Publish လုပ်ပေးပါ။';
+      if (/PERMISSION_DENIED|Permission denied/i.test(msg)) return 'Firebase Database Rules အသစ်ကို Publish လုပ်ပေးပါ။';
       if (/email-already-in-use/i.test(msg)) return 'ဒီဖုန်းနံပါတ်နဲ့ အကောင့်ရှိပြီးသားဖြစ်ပါတယ်။ Login ဝင်ပါ။';
       if (/invalid-credential|wrong-password|user-not-found/i.test(msg)) return 'ဖုန်းနံပါတ် သို့မဟုတ် စကားဝှက် မှားယွင်းနေပါသည်။';
       return msg || 'အမှားတစ်ခု ဖြစ်ပွားခဲ့ပါသည်။';
@@ -451,7 +462,7 @@
     function genFriId() { let s = 'PPW-'; for (let i = 0; i < 6; i++) s += FRI_CHARS[Math.floor(Math.random() * FRI_CHARS.length)]; return s; }
     function requireAuth(label = 'ဆက်လုပ်ရန်') {
       if (state.authUser) return true;
-      state.authMode = 'login'; state.openSheet = 'auth_sheet';
+      state.authMode = 'login'; state.openSheet = 'auth_sheet'; render();
       showToast(`${label} အကောင့်ဝင်ပါ သို့မဟုတ် အသစ်ဖွင့်ပါ။`);
       return false;
     }
@@ -459,25 +470,22 @@
     async function pushNotification(targetUid, type, message) {
       if (!targetUid || (state.authUser && targetUid === state.authUser.uid)) return;
       const nRef = push(ref(db, `notifications/${targetUid}`));
-      await set(nRef, {
-        id: nRef.key, type, actorUid: state.authUser?.uid || '', message, read: false, createdAt: Date.now()
-      }).catch(() => {});
+      await set(nRef, { id: nRef.key, type, actorUid: state.authUser?.uid || '', message, read: false, createdAt: Date.now() }).catch(() => {});
+    }
+
+    async function incrementOtherUnread(roomId) {
+      const room = state.chats[roomId];
+      if (!room?.members || !state.authUser) return;
+      for (const uid of Object.keys(room.members)) {
+        if (uid === state.authUser.uid) continue;
+        runTransaction(ref(db, `unreadCounts/${uid}/${roomId}`), (c) => (Number(c) || 0) + 1).catch(() => {});
+      }
     }
 
     async function compressFileToDataUrl(file, maxDim = 820, quality = 0.76) {
       if (file.size > 12 * 1024 * 1024) throw new Error('ပုံအရွယ်အစား 12MB ထက် မကျော်ရပါ။');
-      const dataUrl = await new Promise((res, rej) => {
-        const fr = new FileReader();
-        fr.onload = () => res(fr.result);
-        fr.onerror = () => rej(new Error('ပုံဖတ်မရပါ။'));
-        fr.readAsDataURL(file);
-      });
-      const img = await new Promise((res, rej) => {
-        const i = new Image();
-        i.onload = () => res(i);
-        i.onerror = () => rej(new Error('ပုံဖွင့်မရပါ။'));
-        i.src = dataUrl;
-      });
+      const dataUrl = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = () => rej(new Error('ပုံဖတ်မရပါ။')); fr.readAsDataURL(file); });
+      const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('ပုံဖွင့်မရပါ။')); i.src = dataUrl; });
       const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
       const c = document.createElement('canvas');
       c.width = Math.max(1, Math.round(img.width * scale));
@@ -487,46 +495,34 @@
     }
 
     async function openDragAdjuster(file, kind) {
-      const dataUrl = await new Promise((res, rej) => {
-        const fr = new FileReader();
-        fr.onload = () => res(fr.result);
-        fr.onerror = () => rej(new Error('ပုံဖတ်မရပါ။'));
-        fr.readAsDataURL(file);
-      });
-      const img = await new Promise((res, rej) => {
-        const i = new Image();
-        i.onload = () => res(i);
-        i.onerror = () => rej(new Error('ပုံဖွင့်မရပါ။'));
-        i.src = dataUrl;
-      });
+      const dataUrl = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = () => rej(new Error('ပုံဖတ်မရပါ။')); fr.readAsDataURL(file); });
+      const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('ပုံဖွင့်မရပါ။')); i.src = dataUrl; });
       state.cropJob = { kind, dataUrl, img, offsetX: 0, offsetY: 0 };
       state.openSheet = 'crop_sheet';
       render();
     }
 
+    // Zero black bars: clamp offsetX/offsetY strictly inside image bounds!
     function exportDraggedPhoto(job) {
-      const outW = job.kind === 'avatar' ? 380 : 820;
-      const outH = job.kind === 'avatar' ? 380 : 420;
+      const outW = job.kind === 'avatar' ? 400 : 820;
+      const outH = job.kind === 'avatar' ? 400 : 420;
       const c = document.createElement('canvas');
       c.width = outW; c.height = outH;
       const ctx = c.getContext('2d');
-      ctx.fillStyle = '#18191A';
-      ctx.fillRect(0, 0, outW, outH);
-      const scale = Math.max(outW / job.img.width, outH / job.img.height);
+      const scale = Math.max(outW / job.img.width, outH / job.img.height) * 1.15;
       const drawW = job.img.width * scale;
       const drawH = job.img.height * scale;
-      const dx = (outW - drawW) / 2 + job.offsetX * 1.8;
-      const dy = (outH - drawH) / 2 + job.offsetY * 1.8;
-      ctx.drawImage(job.img, dx, dy, drawW, drawH);
-      return c.toDataURL('image/jpeg', 0.78);
+      const maxShiftX = Math.max(0, (drawW - outW) / 2);
+      const maxShiftY = Math.max(0, (drawH - outH) / 2);
+      const shiftX = Math.max(-maxShiftX, Math.min(maxShiftX, job.offsetX * 1.8));
+      const shiftY = Math.max(-maxShiftY, Math.min(maxShiftY, job.offsetY * 1.8));
+      ctx.drawImage(job.img, (outW - drawW) / 2 + shiftX, (outH - drawH) / 2 + shiftY, drawW, drawH);
+      return c.toDataURL('image/jpeg', 0.8);
     }
 
-    // Real Voice Recording (MediaRecorder Opus/WebM + fallback)
+    // Real Voice Recording & Playback
     async function startVoiceRec(roomId) {
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        showToast('ဒီ Browser မှာ မိုက်ခရိုဖုန်း အသံဖမ်းလို့ မရပါ။');
-        return;
-      }
+      if (!navigator.mediaDevices?.getUserMedia) { showToast('ဒီ Browser မှာ မိုက်ခရိုဖုန်း အသံဖမ်းလို့ မရပါ။'); return; }
       try {
         recStream = await navigator.mediaDevices.getUserMedia({ audio: true });
         const mime = MediaRecorder.isTypeSupported('audio/webm;codecs=opus') ? 'audio/webm;codecs=opus' :
@@ -534,26 +530,22 @@
                      MediaRecorder.isTypeSupported('audio/mp4') ? 'audio/mp4' : '';
         mediaRecorder = mime ? new MediaRecorder(recStream, { mimeType: mime }) : new MediaRecorder(recStream);
         recChunks = [];
-        mediaRecorder.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) recChunks.push(ev.data); };
+        mediaRecorder.ondataavailable = (ev) => { if (ev.data?.size > 0) recChunks.push(ev.data); };
         mediaRecorder.start();
-        state.recActive = true;
-        state.recSeconds = 0;
-        state.recRoomId = roomId;
+        state.recActive = true; state.recSeconds = 0; state.recStartMs = Date.now(); state.recRoomId = roomId;
         clearInterval(recTimer);
         recTimer = setInterval(() => {
           state.recSeconds += 1;
           if (state.recSeconds >= 60) stopAndSendVoiceRec();
-          else render();
+          else { const t = document.getElementById('ppw-rec-timer'); if (t) t.textContent = fmtSec(state.recSeconds); }
         }, 1000);
         render();
-      } catch (err) {
-        showToast('မိုက်ခရိုဖုန်း ခွင့်ပြုချက် (Allow) ပေးပါ။');
-      }
+      } catch (_) { showToast('မိုက်ခရိုဖုန်း ခွင့်ပြုချက် (Allow) ပေးပါ။'); }
     }
 
     function cancelVoiceRec() {
       clearInterval(recTimer);
-      try { if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop(); } catch (_) {}
+      try { if (mediaRecorder?.state !== 'inactive') mediaRecorder.stop(); } catch (_) {}
       try { recStream?.getTracks().forEach((t) => t.stop()); } catch (_) {}
       state.recActive = false; state.recSeconds = 0; state.recRoomId = null;
       render();
@@ -562,7 +554,7 @@
     async function stopAndSendVoiceRec() {
       if (!mediaRecorder || !state.recActive) return;
       clearInterval(recTimer);
-      const dur = Math.max(1, state.recSeconds);
+      const dur = Math.max(1, Math.round((Date.now() - (state.recStartMs || Date.now())) / 1000) || state.recSeconds || 1);
       const roomId = state.recRoomId;
       state.recActive = false; state.recSeconds = 0; state.recRoomId = null;
       render();
@@ -572,84 +564,95 @@
         mediaRecorder.stop();
       });
       try { recStream?.getTracks().forEach((t) => t.stop()); } catch (_) {}
-
-      const audioData = await new Promise((res, rej) => {
-        const fr = new FileReader();
-        fr.onload = () => res(fr.result);
-        fr.onerror = () => rej(new Error('အသံဖိုင် ဖတ်မရပါ။'));
-        fr.readAsDataURL(blob);
-      });
-
+      const audioData = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = () => rej(new Error('အသံဖိုင် ဖတ်မရပါ။')); fr.readAsDataURL(blob); });
       const mRef = push(ref(db, `messages/${roomId}`));
-      await set(mRef, {
-        id: mRef.key, senderUid: state.authUser.uid, type: 'voice',
-        audioData, durationSec: dur, createdAt: Date.now(), seenBy: { [state.authUser.uid]: true }
-      });
+      await set(mRef, { id: mRef.key, senderUid: state.authUser.uid, type: 'voice', audioData, durationSec: dur, createdAt: Date.now(), seenBy: { [state.authUser.uid]: true } });
+      await incrementOtherUnread(roomId);
       showToast(`အသံမက်ဆေ့ချ် (${fmtSec(dur)}) ပို့ပြီးပါပြီ`);
     }
 
     function stopActiveAudio() {
-      if (activeAudioEl) {
-        try { activeAudioEl.pause(); activeAudioEl.src = ''; } catch (_) {}
-        activeAudioEl = null;
-      }
-      state.playingMsgId = null;
-      state.playingProgress = 0;
-      state.playingCurrentSec = 0;
+      if (activeAudioEl) { try { activeAudioEl.pause(); activeAudioEl.src = ''; } catch (_) {} activeAudioEl = null; }
+      state.playingMsgId = null; state.playingProgress = 0; state.playingCurrentSec = 0;
     }
 
     function togglePlayVoice(roomId, msgId) {
-      if (state.playingMsgId === msgId) {
-        stopActiveAudio(); render(); return;
-      }
+      if (state.playingMsgId === msgId) { stopActiveAudio(); updateChatMessagesDom(roomId); return; }
       stopActiveAudio();
       const msg = state.messages[roomId]?.[msgId];
-      if (!msg || !msg.audioData) { showToast('အသံဖိုင် မရှိပါ။'); return; }
+      if (!msg?.audioData) { showToast('အသံဖိုင် မရှိပါ။'); return; }
       const audio = new Audio(msg.audioData);
       activeAudioEl = audio;
-      state.playingMsgId = msgId;
-      state.playingProgress = 0;
-      state.playingCurrentSec = 0;
+      state.playingMsgId = msgId; state.playingProgress = 0; state.playingCurrentSec = 0;
       audio.ontimeupdate = () => {
-        const dur = audio.duration && isFinite(audio.duration) ? audio.duration : (msg.durationSec || 1);
+        const dur = (audio.duration && isFinite(audio.duration) && audio.duration > 0) ? audio.duration : Math.max(1, Number(msg.durationSec) || 1);
         state.playingProgress = Math.min(1, audio.currentTime / dur);
-        state.playingCurrentSec = Math.floor(audio.currentTime);
-        render();
+        state.playingCurrentSec = Math.min(Math.round(dur), Math.floor(audio.currentTime));
+        updateChatMessagesDom(roomId);
       };
-      audio.onended = () => { stopActiveAudio(); render(); };
+      audio.onended = () => { stopActiveAudio(); updateChatMessagesDom(roomId); };
       audio.play().catch(() => { stopActiveAudio(); showToast('အသံဖွင့်မရပါ။'); });
-      render();
+      updateChatMessagesDom(roomId);
     }
 
-    // Persistent Android file inputs
-    document.getElementById('ppw-avatar-file').addEventListener('change', async (e) => {
-      const f = e.target.files?.[0]; e.target.value = '';
-      if (f) openDragAdjuster(f, 'avatar').catch((err) => showToast(friendlyError(err)));
-    });
-    document.getElementById('ppw-cover-file').addEventListener('change', async (e) => {
-      const f = e.target.files?.[0]; e.target.value = '';
-      if (f) openDragAdjuster(f, 'cover').catch((err) => showToast(friendlyError(err)));
-    });
+    // Send Chat Message WITHOUT losing keyboard focus
+    async function sendChatTextNow(roomId) {
+      if (!requireAuth('စာပို့ရန်')) return;
+      const inp = document.getElementById('ppw-chat-input');
+      const text = String((inp ? inp.value : state.chatDrafts[roomId]) || '').trim();
+      if (!text) return;
+      if (inp) inp.value = '';
+      state.chatDrafts[roomId] = '';
+      try {
+        const mRef = push(ref(db, `messages/${roomId}`));
+        const payload = { id: mRef.key, senderUid: state.authUser.uid, type: 'text', text, createdAt: Date.now(), seenBy: { [state.authUser.uid]: true } };
+        if (state.chatReplyMsg) { payload.replyTo = state.chatReplyMsg; state.chatReplyMsg = null; updateChatReplyBarDom(); }
+        await set(mRef, payload);
+        await incrementOtherUnread(roomId);
+      } catch (err) { showToast(friendlyError(err)); }
+    }
+
+    function subscribeToChatRoom(roomId) {
+      if (activeChatUnsub) { try { activeChatUnsub(); } catch (_) {} activeChatUnsub = null; }
+      activeChatRoomId = roomId;
+      activeChatUnsub = onValue(ref(db, `messages/${roomId}`), (s) => {
+        state.messages[roomId] = s.val() || {};
+        markRoomMessagesSeen(roomId);
+        // Update ONLY the messages container so input & keyboard NEVER lose focus!
+        if (!updateChatMessagesDom(roomId)) render();
+      }, (err) => showToast(friendlyError(err)));
+    }
+
+    // Persistent file input handlers
+    document.getElementById('ppw-avatar-file').addEventListener('change', (e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) openDragAdjuster(f, 'avatar').catch((err) => showToast(friendlyError(err))); });
+    document.getElementById('ppw-cover-file').addEventListener('change', (e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) openDragAdjuster(f, 'cover').catch((err) => showToast(friendlyError(err))); });
     document.getElementById('ppw-post-files').addEventListener('change', async (e) => {
       const files = Array.from(e.target.files || []); e.target.value = '';
       if (!files.length) return;
       if (state.draftPostPhotos.length + files.length > 6) { showToast('ဓာတ်ပုံ အများဆုံး ၆ ပုံသာ ထည့်နိုင်ပါသည်။'); return; }
       showToast('ပုံများ ပြင်ဆင်နေပါသည်...');
-      try {
-        for (const f of files) state.draftPostPhotos.push(await compressFileToDataUrl(f, 820, 0.76));
-        render();
-      } catch (err) { showToast(friendlyError(err)); }
+      try { for (const f of files) state.draftPostPhotos.push(await compressFileToDataUrl(f, 820, 0.76)); render(); }
+      catch (err) { showToast(friendlyError(err)); }
     });
 
-    // Live RTDB subscriptions
-    onValue(ref(db, 'users'), (s) => { state.users = s.val() || {}; render(); }, () => {});
-    onValue(ref(db, 'presence'), (s) => { state.presence = s.val() || {}; render(); }, () => {});
-    onValue(ref(db, 'posts'), (s) => { state.posts = s.val() || {}; render(); }, () => {});
-    onValue(ref(db, 'postReactions'), (s) => { state.postReactions = s.val() || {}; render(); }, () => {});
-    onValue(ref(db, 'postComments'), (s) => { state.postComments = s.val() || {}; render(); }, () => {});
-    onValue(ref(db, 'stories'), (s) => { state.stories = s.val() || {}; render(); }, () => {});
-    onValue(ref(db, 'listings'), (s) => { state.listings = s.val() || {}; render(); }, () => {});
-    onValue(ref(db, 'friends'), (s) => { state.allFriends = s.val() || {}; render(); }, () => {});
+    // Smart re-render guard: don't clobber active typing in chat or search inputs!
+    function safeRender() {
+      const activeEl = document.activeElement;
+      if (activeEl && (activeEl.id === 'ppw-chat-input' || activeEl.id === 'ppw-people-search' || activeEl.id === 'ppw-global-search')) {
+        if (activeEl.id === 'ppw-chat-input' && activeChatRoomId) updateChatMessagesDom(activeChatRoomId);
+        return;
+      }
+      render();
+    }
+
+    onValue(ref(db, 'users'), (s) => { state.users = s.val() || {}; safeRender(); }, () => {});
+    onValue(ref(db, 'presence'), (s) => { state.presence = s.val() || {}; safeRender(); }, () => {});
+    onValue(ref(db, 'posts'), (s) => { state.posts = s.val() || {}; safeRender(); }, () => {});
+    onValue(ref(db, 'postReactions'), (s) => { state.postReactions = s.val() || {}; safeRender(); }, () => {});
+    onValue(ref(db, 'postComments'), (s) => { state.postComments = s.val() || {}; safeRender(); }, () => {});
+    onValue(ref(db, 'stories'), (s) => { state.stories = s.val() || {}; safeRender(); }, () => {});
+    onValue(ref(db, 'listings'), (s) => { state.listings = s.val() || {}; safeRender(); }, () => {});
+    onValue(ref(db, 'friends'), (s) => { state.allFriends = s.val() || {}; safeRender(); }, () => {});
 
     let authedUnsubs = [];
     onAuthStateChanged(auth, async (user) => {
@@ -663,24 +666,23 @@
           await set(ref(db, `users/${user.uid}`), {
             uid: user.uid, friId, displayName: user.displayName || 'အသုံးပြုသူ',
             bio: '', location: '', avatarUrl: '', coverUrl: '',
-            telegram: { username: '', showOnProfile: false },
-            bluemark: { status: 'none' }, mediatorOptIn: false, createdAt: Date.now()
+            telegram: { username: '', showOnProfile: false }, bluemark: { status: 'none' }, mediatorOptIn: false, createdAt: Date.now()
           }).catch(() => {});
         }
-        // Real Online / Last Seen Presence
         const connUnsub = onValue(ref(db, '.info/connected'), (snap) => {
           if (snap.val() === true) {
             const pRef = ref(db, `presence/${user.uid}`);
             onDisconnect(pRef).set({ online: false, lastSeen: serverTimestamp() });
-            set(pRef, { online: true, lastSeen: serverTimestamp() });
+            set(pRef, { online: true, lastSeen: serverTimestamp() }).catch(() => {});
           }
         });
         authedUnsubs.push(
           connUnsub,
-          onValue(ref(db, 'chats'), (s) => { state.chats = s.val() || {}; render(); }, () => {}),
-          onValue(ref(db, `unreadCounts/${user.uid}`), (s) => { state.unreadCounts = s.val() || {}; render(); }, () => {}),
-          onValue(ref(db, `notifications/${user.uid}`), (s) => { state.notifications = s.val() || {}; render(); }, () => {}),
-          onValue(ref(db, `friendRequests/${user.uid}`), (s) => { state.friendRequests = s.val() || {}; render(); }, () => {})
+          onValue(ref(db, 'chats'), (s) => { state.chats = s.val() || {}; safeRender(); }, () => {}),
+          onValue(ref(db, `unreadCounts/${user.uid}`), (s) => { state.unreadCounts = s.val() || {}; safeRender(); }, () => {}),
+          onValue(ref(db, `notifications/${user.uid}`), (s) => { state.notifications = s.val() || {}; safeRender(); }, () => {}),
+          onValue(ref(db, `friendRequests/${user.uid}`), (s) => { state.friendRequests = s.val() || {}; safeRender(); }, () => {}),
+          onValue(ref(db, `sentFriendRequests/${user.uid}`), (s) => { state.sentFriendRequests = s.val() || {}; safeRender(); }, () => {})
         );
       }
       render();
@@ -695,8 +697,12 @@
       stopActiveAudio();
       if (state.activeStoryId) { state.activeStoryId = null; render(); return 'handled'; }
       if (state.lightboxPostId) { state.lightboxPostId = null; render(); return 'handled'; }
-      if (state.openSheet) { state.openSheet = null; state.cropJob = null; state.postMenuId = null; render(); return 'handled'; }
-      if (state.screenStack.length) { state.screenStack.pop(); render(); return 'handled'; }
+      if (state.openSheet) { state.openSheet = null; state.cropJob = null; state.postMenuId = null; state.selectedListingId = null; render(); return 'handled'; }
+      if (state.screenStack.length) {
+        const popped = state.screenStack.pop();
+        if (popped?.view === 'chat' && activeChatUnsub) { try { activeChatUnsub(); } catch (_) {} activeChatUnsub = null; activeChatRoomId = null; }
+        render(); return 'handled';
+      }
       if (state.activeTab !== 'home') { state.activeTab = 'home'; render(); return 'handled'; }
       return 'exit_app';
     };
@@ -720,6 +726,42 @@
       return `<div class="photo-grid cnt-${Math.min(photos.length, 6)}">${shown.map((url, idx) => `<button class="photo-cell" data-action="open-lightbox" data-post-id="${esc(post.id)}" data-idx="${idx}"><img src="${esc(typeof url === 'string' ? url : url.url)}" />${idx === 3 && extra > 0 ? `<div class="photo-more-overlay">+${extra}</div>` : ''}</button>`).join('')}</div>`;
     }
 
+    // Shared Post Card used identically on BOTH Home AND Profile (Zero missing Like/Comment!)
+    function renderPostCard(post) {
+      const author = state.users[post.authorUid] || { displayName: 'အသုံးပြုသူ' };
+      const rMap = state.postReactions[post.id] || {};
+      const myR = state.authUser ? rMap[state.authUser.uid] : null;
+      const myRObj = REACTIONS.find((x) => x.id === myR);
+      const cCount = Object.keys(state.postComments[post.id] || {}).length;
+      const pickerOpen = state.reactionPickerPostId === post.id;
+      return `
+        <article class="post-card">
+          <div class="post-head">
+            <button class="post-author-info" data-action="open-profile" data-uid="${esc(post.authorUid)}" style="text-align:left;">
+              ${avatarHtml(author, 'avatar ring-green')}
+              <div>
+                <div class="post-name">${esc(author.displayName)} ${bluemarkHtml(author)}</div>
+                <div class="post-meta"><span>${esc(fmtTime(post.createdAt))}</span><span>·</span><i data-lucide="${post.visibility === 'friends' ? 'users' : 'globe'}"></i></div>
+              </div>
+            </button>
+            <button class="post-more-btn" data-action="open-post-menu" data-post-id="${esc(post.id)}"><i data-lucide="more-horizontal"></i></button>
+          </div>
+          ${post.text ? `<div class="post-body">${esc(post.text)}</div>` : ''}
+          ${post.priceMmk ? `<div class="post-price-pill"><i data-lucide="tag" style="width:14px;height:14px;"></i> ${esc(fmtMmk(post.priceMmk))}</div>` : ''}
+          ${renderPhotoGrid(post)}
+          <div class="post-stats"><span style="display:inline-flex;align-items:center;gap:5px;"><i data-lucide="thumbs-up" style="width:14px;height:14px;color:var(--brand-green);"></i> ${Object.keys(rMap).length}</span><span>${cCount} မှတ်ချက်</span></div>
+          <div class="post-action-bar">
+            <div class="like-wrap">
+              ${pickerOpen ? `<div class="reaction-picker">${REACTIONS.map((r) => `<button data-action="pick-reaction" data-post-id="${esc(post.id)}" data-reaction="${r.id}"><i data-lucide="${r.icon}"></i></button>`).join('')}</div>` : ''}
+              <button class="post-action-btn ${myR ? 'liked' : ''}" data-action="like-tap" data-post-id="${esc(post.id)}" data-longpress-post="${esc(post.id)}"><i data-lucide="${myRObj ? myRObj.icon : 'thumbs-up'}"></i><span>${myRObj ? myRObj.label : 'ကြိုက်တယ်'}</span></button>
+            </div>
+            <button class="post-action-btn" data-action="open-comments" data-post-id="${esc(post.id)}"><i data-lucide="message-circle"></i><span>မှတ်ချက်</span></button>
+            <button class="post-action-btn" data-action="save-post"><i data-lucide="bookmark"></i><span>သိမ်းမည်</span></button>
+            <button class="post-action-btn" data-action="copy-link"><i data-lucide="share-2"></i><span>မျှဝေမည်</span></button>
+          </div>
+        </article>`;
+    }
+
     function renderHeader() {
       const nBadge = fmtBadge(unreadNotifCount());
       return `<header class="ppw-header"><div class="ppw-header-top"><div class="ppw-brand-left"><button class="menu-btn" data-action="open-menu"><i data-lucide="menu"></i></button><div class="ppw-brand">ဖြေးဖြေး ဝယ်</div></div><div class="ppw-header-actions"><button class="icon-btn" data-action="open-create"><i data-lucide="plus"></i></button><button class="icon-btn" data-action="open-search"><i data-lucide="search"></i></button><button class="icon-btn" data-action="open-notifications"><i data-lucide="bell"></i>${nBadge ? `<span class="badge-red">${esc(nBadge)}</span>` : ''}</button></div></div></header>`;
@@ -738,7 +780,6 @@
       const now = Date.now();
       const stories = Object.values(state.stories || {}).filter((s) => s && (!s.expiresAt || s.expiresAt > now)).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
       const posts = Object.values(state.posts || {}).filter(Boolean).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-
       return `
         <section class="composer-card"><div class="composer-row">${avatarHtml(me, 'avatar ring-green')}<button class="composer-input-btn" data-action="open-post-composer">သင့်စိတ်ထဲ ဘာတွေရှိလဲ…</button><button class="icon-btn" style="color:var(--brand-green);" data-action="open-post-composer"><i data-lucide="image"></i></button></div></section>
         <section class="stories-strip">
@@ -754,40 +795,7 @@
             return `<button class="story-card" data-action="view-story" data-story-id="${esc(s.id)}">${s.imageUrl ? `<img class="story-bg" src="${esc(s.imageUrl)}" />` : ''}${avatarHtml(author, 'avatar ring-green')}<div>${isOwn ? `<div style="font-size:11px;background:rgba(0,0,0,0.55);padding:2px 7px;border-radius:999px;display:inline-flex;align-items:center;gap:4px;margin-bottom:4px;"><i data-lucide="eye" style="width:12px;height:12px;"></i> ${vCount}</div>` : ''}<div style="font-size:12.5px;font-weight:700;">${esc(author?.displayName || 'အသုံးပြုသူ')}</div></div></button>`;
           }).join('')}
         </section>
-        ${posts.map((post) => {
-          const author = state.users[post.authorUid] || { displayName: 'အသုံးပြုသူ' };
-          const rMap = state.postReactions[post.id] || {};
-          const myR = state.authUser ? rMap[state.authUser.uid] : null;
-          const myRObj = REACTIONS.find((x) => x.id === myR);
-          const cCount = Object.keys(state.postComments[post.id] || {}).length;
-          const pickerOpen = state.reactionPickerPostId === post.id;
-          return `
-            <article class="post-card">
-              <div class="post-head">
-                <button class="post-author-info" data-action="open-profile" data-uid="${esc(post.authorUid)}" style="text-align:left;">
-                  ${avatarHtml(author, 'avatar ring-green')}
-                  <div>
-                    <div class="post-name">${esc(author.displayName)} ${bluemarkHtml(author)}</div>
-                    <div class="post-meta"><span>${esc(fmtTime(post.createdAt))}</span><span>·</span><i data-lucide="${post.visibility === 'friends' ? 'users' : 'globe'}"></i></div>
-                  </div>
-                </button>
-                <button class="post-more-btn" data-action="open-post-menu" data-post-id="${esc(post.id)}"><i data-lucide="more-horizontal"></i></button>
-              </div>
-              ${post.text ? `<div class="post-body">${esc(post.text)}</div>` : ''}
-              ${post.priceMmk ? `<div class="post-price-pill"><i data-lucide="tag" style="width:14px;height:14px;"></i> ${esc(fmtMmk(post.priceMmk))}</div>` : ''}
-              ${renderPhotoGrid(post)}
-              <div class="post-stats"><span style="display:inline-flex;align-items:center;gap:5px;"><i data-lucide="thumbs-up" style="width:14px;height:14px;color:var(--brand-green);"></i> ${Object.keys(rMap).length}</span><span>${cCount} မှတ်ချက်</span></div>
-              <div class="post-action-bar">
-                <div class="like-wrap">
-                  ${pickerOpen ? `<div class="reaction-picker">${REACTIONS.map((r) => `<button data-action="pick-reaction" data-post-id="${esc(post.id)}" data-reaction="${r.id}"><i data-lucide="${r.icon}"></i></button>`).join('')}</div>` : ''}
-                  <button class="post-action-btn ${myR ? 'liked' : ''}" data-action="like-tap" data-post-id="${esc(post.id)}" data-longpress-post="${esc(post.id)}"><i data-lucide="${myRObj ? myRObj.icon : 'thumbs-up'}"></i><span>${myRObj ? myRObj.label : 'ကြိုက်တယ်'}</span></button>
-                </div>
-                <button class="post-action-btn" data-action="open-comments" data-post-id="${esc(post.id)}"><i data-lucide="message-circle"></i><span>မှတ်ချက်</span></button>
-                <button class="post-action-btn" data-action="save-post"><i data-lucide="bookmark"></i><span>သိမ်းမည်</span></button>
-                <button class="post-action-btn" data-action="copy-link"><i data-lucide="share-2"></i><span>မျှဝေမည်</span></button>
-              </div>
-            </article>`;
-        }).join('')}`;
+        ${posts.map(renderPostCard).join('')}`;
     }
 
     function renderProfile(targetUid) {
@@ -801,7 +809,7 @@
       const targetFriendIds = Object.keys(state.allFriends[uid] || {}).filter((fid) => state.allFriends[uid][fid] === true);
       const sixFriends = targetFriendIds.slice(0, 6).map((fid) => state.users[fid]).filter(Boolean);
       const isAlreadyFriend = state.authUser && state.allFriends[state.authUser.uid]?.[uid] === true;
-      const isPending = Boolean(state.sentReqUids[uid]);
+      const isPending = Boolean(state.sentFriendRequests[uid]);
       const userPosts = Object.values(state.posts || {}).filter((p) => p && p.authorUid === uid).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
       const tgUser = cleanTg(prof.telegram?.username);
       const showTg = tgUser && (isOwner || prof.telegram?.showOnProfile);
@@ -817,7 +825,7 @@
               ${avatarHtml(prof, 'avatar profile-avatar-lg')}
               ${isOwner ? `<button class="avatar-edit-btn" data-action="pick-avatar"><i data-lucide="camera"></i></button>` : ''}
             </div>
-            <div style="padding-bottom:6px;">
+            <div style="padding-bottom:4px;">
               <div style="font-size:20px;font-weight:700;display:flex;align-items:center;gap:6px;">${esc(prof.displayName)} ${bluemarkHtml(prof)}</div>
               <div style="font-size:12.5px;color:${pres.online ? 'var(--brand-green)' : 'var(--text-muted)'};">${esc(pres.label)}</div>
               <div style="font-size:12.5px;color:var(--text-muted);">Fri ID: ${esc(prof.friId)}</div>
@@ -843,7 +851,62 @@
             ? `<div class="fb-friends-grid">${sixFriends.map((f) => `<button class="fb-friend-tile" data-action="open-profile" data-uid="${esc(f.uid)}"><div class="fb-friend-photo">${f.avatarUrl ? `<img src="${esc(f.avatarUrl)}" />` : `<i data-lucide="user"></i>`}</div><div class="fb-friend-name">${esc(f.displayName)}</div></button>`).join('')}</div>`
             : `<div style="padding:12px 0 4px;font-size:13px;color:var(--text-muted);">သူငယ်ချင်း မရှိသေးပါ။</div>`}
         </section>
-        <div>${userPosts.map((p) => `<article class="post-card"><div class="post-head"><div class="post-author-info">${avatarHtml(prof, 'avatar ring-green')}<div><div class="post-name">${esc(prof.displayName)} ${bluemarkHtml(prof)}</div><div class="post-meta">${esc(fmtTime(p.createdAt))}</div></div></div><button class="post-more-btn" data-action="open-post-menu" data-post-id="${esc(p.id)}"><i data-lucide="more-horizontal"></i></button></div>${p.text ? `<div class="post-body">${esc(p.text)}</div>` : ''}${renderPhotoGrid(p)}</article>`).join('')}</div>`;
+        <div>${userPosts.map(renderPostCard).join('')}</div>`;
+    }
+
+    const MSG_EMOJI_MAP = { like: '👍', love: '❤️', haha: '😂', wow: '😮', sad: '😢' };
+
+    function renderChatMessagesHtml(roomId) {
+      const room = state.chats[roomId] || { members: {} };
+      const otherUid = Object.keys(room.members || {}).find((u) => !state.authUser || u !== state.authUser.uid);
+      const msgs = Object.values(state.messages[roomId] || {}).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+      const bars = [10, 18, 13, 24, 15, 22, 11, 20, 16, 12, 18, 9, 14, 10];
+      return msgs.map((m) => {
+        const isOut = state.authUser && m.senderUid === state.authUser.uid;
+        const senderName = state.users[m.senderUid]?.displayName || 'အသုံးပြုသူ';
+        const isSeen = isOut && otherUid && m.seenBy?.[otherUid] === true;
+        const isPlaying = state.playingMsgId === m.id;
+        const totalDur = Math.max(1, Number(m.durationSec) || 1);
+        const playedBars = isPlaying ? Math.ceil(state.playingProgress * bars.length) : 0;
+        const reacts = Object.values(m.reactions || {});
+        const reactStr = reacts.length ? [...new Set(reacts.map((r) => MSG_EMOJI_MAP[r] || '👍'))].slice(0, 3).join('') + (reacts.length > 1 ? ' ' + reacts.length : '') : '';
+        const quoteHtml = m.replyTo
+          ? `<div class="reply-quote"><div style="font-weight:700;">${esc(m.replyTo.senderName)}</div><div style="opacity:0.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:210px;">${esc(m.replyTo.text)}</div></div>`
+          : '';
+        const content = m.type === 'voice'
+          ? `<div class="voice-bubble">
+              <button class="voice-play-btn" data-action="toggle-voice-play" data-room-id="${esc(roomId)}" data-msg-id="${esc(m.id)}"><i data-lucide="${isPlaying ? 'pause' : 'play'}" style="width:16px;height:16px;"></i></button>
+              <div class="waveform">${bars.map((h, i) => `<span class="wave-bar ${i < playedBars ? 'played' : ''}" style="height:${h}px;"></span>`).join('')}</div>
+              <span style="font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap;">${isPlaying ? `${fmtSec(state.playingCurrentSec)} / ${fmtSec(totalDur)}` : fmtSec(totalDur)}</span>
+            </div>`
+          : esc(m.text);
+        return `
+          <div class="msg-row ${isOut ? 'out' : 'in'}" data-msg-row="${esc(m.id)}" data-room-id="${esc(roomId)}" data-sender-name="${esc(senderName)}" data-msg-preview="${esc(m.type === 'voice' ? 'အသံမက်ဆေ့ချ် (' + fmtSec(totalDur) + ')' : m.text)}">
+            <div class="msg-wrap">
+              <div class="bubble ${isOut ? 'out' : 'in'}">${quoteHtml}${content}</div>
+              ${reactStr ? `<div class="msg-react-badge">${reactStr}</div>` : ''}
+              ${isOut ? `<div class="msg-meta ${isSeen ? 'seen' : ''}"><span>${esc(fmtTime(m.createdAt))}</span><span>${isSeen ? '✓✓' : '✓'}</span></div>` : ''}
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function updateChatReplyBarDom() {
+      const bar = document.getElementById('ppw-chat-reply-bar');
+      if (!bar) return;
+      if (!state.chatReplyMsg) { bar.style.display = 'none'; bar.innerHTML = ''; return; }
+      bar.style.display = 'flex';
+      bar.innerHTML = `<div style="min-width:0;overflow:hidden;"><div style="font-weight:700;color:var(--brand-green);">Replying to ${esc(state.chatReplyMsg.senderName)}</div><div style="color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(state.chatReplyMsg.text)}</div></div><button type="button" data-action="cancel-chat-reply" style="padding:4px;"><i data-lucide="x" style="width:16px;height:16px;"></i></button>`;
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function updateChatMessagesDom(roomId) {
+      const box = document.getElementById('ppw-chat-messages');
+      if (!box) return false;
+      box.innerHTML = renderChatMessagesHtml(roomId);
+      box.scrollTop = box.scrollHeight;
+      if (window.lucide) window.lucide.createIcons();
+      return true;
     }
 
     function renderChatRoom(roomId) {
@@ -851,92 +914,65 @@
       const otherUid = Object.keys(room.members || {}).find((u) => !state.authUser || u !== state.authUser.uid);
       const other = otherUid ? state.users[otherUid] : null;
       const pres = otherUid ? getPresence(otherUid) : { online: false, label: '' };
-      const msgs = Object.values(state.messages[roomId] || {}).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
-
       return `
         <div class="chat-screen">
           <div class="chat-topbar">
-            <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+            <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
               <button data-action="go-back" style="padding:4px;"><i data-lucide="chevron-left"></i></button>
-              <div class="avatar-wrap">
-                ${avatarHtml(other, 'avatar')}
-                ${pres.online ? '<span class="online-dot"></span>' : ''}
-              </div>
-              <div style="min-width:0;">
-                <div style="font-weight:700;font-size:14.5px;display:flex;align-items:center;gap:4px;">${esc(other?.displayName || room.title || 'Chat')} ${bluemarkHtml(other)}</div>
-                <div style="font-size:11.5px;color:${pres.online ? 'var(--brand-green)' : 'var(--text-muted)'};">${esc(pres.label)}</div>
-              </div>
+              <button data-action="open-profile" data-uid="${esc(otherUid || '')}" style="display:flex;align-items:center;gap:8px;min-width:0;text-align:left;flex:1;">
+                <div class="avatar-wrap">${avatarHtml(other, 'avatar')}${pres.online ? '<span class="online-dot"></span>' : ''}</div>
+                <div style="min-width:0;">
+                  <div style="font-weight:700;font-size:14.5px;display:flex;align-items:center;gap:4px;">${esc(other?.displayName || room.title || 'Chat')} ${bluemarkHtml(other)}</div>
+                  <div style="font-size:11.5px;color:${pres.online ? 'var(--brand-green)' : 'var(--text-muted)'};">${esc(pres.label)}</div>
+                </div>
+              </button>
             </div>
-            <span></span>
           </div>
-          <div class="chat-messages">
-            ${msgs.map((m) => {
-              const isOut = state.authUser && m.senderUid === state.authUser.uid;
-              const isSeen = isOut && otherUid && m.seenBy?.[otherUid] === true;
-              const isPlaying = state.playingMsgId === m.id;
-              const bars = [10, 18, 13, 24, 15, 22, 11, 20, 16, 12, 18, 9, 14, 10];
-              const playedBars = isPlaying ? Math.ceil(state.playingProgress * bars.length) : 0;
-              const content = m.type === 'voice'
-                ? `<div class="voice-bubble">
-                    <button class="voice-play-btn" data-action="toggle-voice-play" data-room-id="${esc(roomId)}" data-msg-id="${esc(m.id)}">
-                      <i data-lucide="${isPlaying ? 'pause' : 'play'}" style="width:16px;height:16px;"></i>
-                    </button>
-                    <div class="waveform">${bars.map((h, i) => `<span class="wave-bar ${i < playedBars ? 'played' : ''}" style="height:${h}px;"></span>`).join('')}</div>
-                    <span style="font-size:12px;font-variant-numeric:tabular-nums;">${isPlaying ? fmtSec(state.playingCurrentSec) : fmtSec(m.durationSec || 1)}</span>
-                  </div>`
-                : esc(m.text);
-
-              return `
-                <div class="msg-row ${isOut ? 'out' : 'in'}">
-                  <div>
-                    <div class="bubble ${isOut ? 'out' : 'in'}">${content}</div>
-                    ${isOut ? `<div class="msg-meta ${isSeen ? 'seen' : ''}"><span>${esc(fmtTime(m.createdAt))}</span><span>${isSeen ? '✓✓' : '✓'}</span></div>` : ''}
-                  </div>
-                </div>`;
-            }).join('')}
-          </div>
+          <div class="chat-messages" id="ppw-chat-messages">${renderChatMessagesHtml(roomId)}</div>
+          <div id="ppw-chat-reply-bar" class="chat-reply-bar" style="display:${state.chatReplyMsg ? 'flex' : 'none'};"></div>
           ${state.showStickers ? `<div class="sticker-tray">${STICKERS.map((t) => `<button class="sticker-chip" data-action="send-sticker" data-room-id="${esc(roomId)}" data-text="${esc(t)}">${esc(t)}</button>`).join('')}</div>` : ''}
           ${state.recActive
-            ? `<div class="chat-composer">
-                <button class="icon-btn" style="color:var(--red);" data-action="cancel-voice"><i data-lucide="x"></i></button>
-                <div class="rec-bar"><span>● အသံဖမ်းနေသည်</span><span>${esc(fmtSec(state.recSeconds))}</span></div>
-                <button class="icon-btn" style="background:var(--brand-green-solid);color:#fff;" data-action="send-voice"><i data-lucide="send"></i></button>
-              </div>`
-            : `<form class="chat-composer" data-form="send-chat" data-room-id="${esc(roomId)}">
+            ? `<div class="chat-composer"><button class="icon-btn" style="color:var(--red);" data-action="cancel-voice"><i data-lucide="x"></i></button><div class="rec-bar"><span>● အသံဖမ်းနေသည်</span><span id="ppw-rec-timer">${esc(fmtSec(state.recSeconds))}</span></div><button class="icon-btn" style="background:var(--brand-green-solid);color:#fff;" data-action="send-voice"><i data-lucide="send"></i></button></div>`
+            : `<div class="chat-composer">
                 <button type="button" class="icon-btn" data-action="toggle-stickers"><i data-lucide="plus"></i></button>
-                <input class="chat-input" name="text" placeholder="စာရေးပါ..." />
+                <input id="ppw-chat-input" class="chat-input" value="${esc(state.chatDrafts[roomId] || '')}" data-room-id="${esc(roomId)}" placeholder="စာရေးပါ..." />
                 <button type="button" class="icon-btn" style="color:var(--brand-green);" data-action="start-voice" data-room-id="${esc(roomId)}"><i data-lucide="mic"></i></button>
-                <button type="submit" class="icon-btn" style="background:var(--brand-green-solid);color:#fff;"><i data-lucide="send"></i></button>
-              </form>`}
+                <button type="button" class="icon-btn" style="background:var(--brand-green-solid);color:#fff;" data-action="send-chat-now" data-room-id="${esc(roomId)}"><i data-lucide="send"></i></button>
+              </div>`}
         </div>`;
     }
 
-    function renderPeople() {
+    function renderPeopleListHtml() {
       const q = state.peopleQuery.trim().toLowerCase();
       const reqIds = Object.keys(state.friendRequests || {});
       const list = Object.values(state.users || {})
         .filter((u) => u && (!state.authUser || u.uid !== state.authUser.uid))
         .filter((u) => !q || (u.displayName || '').toLowerCase().includes(q) || (u.friId || '').toLowerCase().includes(q));
       return `
-        <div style="padding:12px 14px;background:var(--bg-card);border-bottom:1px solid var(--divider);">
-          <strong style="font-size:18px;display:block;margin-bottom:8px;">သူငယ်ချင်းများ</strong>
-          <input class="field-input" style="border-radius:999px;" placeholder="အမည် / Fri ID နဲ့ ရှာရန်" value="${esc(state.peopleQuery)}" data-input="people-search" />
-        </div>
         ${reqIds.length ? `<div style="padding:8px 14px;font-size:13px;font-weight:700;color:var(--brand-green);">ဖိတ်ခေါ်မှုများ (${reqIds.length})</div>` + reqIds.map((fid) => {
           const u = state.users[fid] || { uid: fid, displayName: 'အသုံးပြုသူ' };
           return `<div class="list-row"><button style="display:flex;align-items:center;gap:10px;text-align:left;flex:1;" data-action="open-profile" data-uid="${esc(fid)}">${avatarHtml(u)}<div><div style="font-weight:700;">${esc(u.displayName)}</div><div style="font-size:12px;color:var(--text-muted);">${esc(u.friId)}</div></div></button><button class="btn btn-green btn-sm" data-action="accept-friend" data-uid="${esc(fid)}">လက်ခံမည်</button></div>`;
         }).join('') : ''}
         ${list.map((u) => {
           const isFri = state.authUser && state.allFriends[state.authUser.uid]?.[u.uid] === true;
-          const isPend = Boolean(state.sentReqUids[u.uid]);
+          const isPend = Boolean(state.sentFriendRequests[u.uid]);
           const pres = getPresence(u.uid);
           return `<div class="list-row"><button style="display:flex;align-items:center;gap:10px;text-align:left;flex:1;" data-action="open-profile" data-uid="${esc(u.uid)}"><div class="avatar-wrap">${avatarHtml(u)}${pres.online ? '<span class="online-dot"></span>' : ''}</div><div><div style="font-weight:700;">${esc(u.displayName)} ${bluemarkHtml(u)}</div><div style="font-size:12px;color:var(--text-muted);">${esc(u.friId)}</div></div></button>${isFri ? `<button class="btn btn-gray btn-sm" data-action="start-dm" data-uid="${esc(u.uid)}">စာပို့</button>` : `<button class="btn ${isPend ? 'btn-gray' : 'btn-green'} btn-sm" data-action="add-friend" data-uid="${esc(u.uid)}">${isPend ? 'ဖိတ်ပြီး' : 'ပေါင်းမည်'}</button>`}</div>`;
         }).join('')}`;
     }
 
+    function renderPeople() {
+      return `
+        <div style="padding:12px 14px;background:var(--bg-card);border-bottom:1px solid var(--divider);">
+          <strong style="font-size:18px;display:block;margin-bottom:8px;">သူငယ်ချင်းများ</strong>
+          <input id="ppw-people-search" class="field-input" style="border-radius:999px;" placeholder="အမည် / Fri ID နဲ့ ရှာရန်" value="${esc(state.peopleQuery)}" />
+        </div>
+        <div id="ppw-people-results">${renderPeopleListHtml()}</div>`;
+    }
+
     function renderMarketplace() {
       const items = Object.values(state.listings || {}).filter((l) => l && (state.marketCategory === 'All' || l.category === state.marketCategory)).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-      return `<div style="padding:10px 14px 4px;display:flex;justify-content:space-between;align-items:center;background:var(--bg-card);"><strong style="font-size:17px;">Marketplace</strong><button class="btn btn-green btn-sm" data-action="open-listing-composer"><i data-lucide="plus" style="width:15px;height:15px;"></i> ရောင်းမည်</button></div><div class="cat-strip">${CATEGORIES.map((c) => `<button class="cat-pill ${state.marketCategory === c ? 'active' : ''}" data-action="select-cat" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}</div><div class="market-grid">${items.map((l) => `<div class="listing-card"><div class="listing-thumb">${l.photoUrl ? `<img src="${esc(l.photoUrl)}" />` : `<span>${esc(l.category)}</span>`}<span class="listing-status-tag">${l.status === 'sold' ? 'ရောင်းပြီး' : 'ရောင်းရန်'}</span></div><div class="listing-body"><div class="listing-price">${esc(fmtMmk(l.priceMmk))}</div><div class="listing-title">${esc(l.title)}</div><div class="listing-loc"><i data-lucide="map-pin"></i> ${esc(l.location || 'မြန်မာ')}</div></div></div>`).join('')}</div>`;
+      return `<div style="padding:10px 14px 4px;display:flex;justify-content:space-between;align-items:center;background:var(--bg-card);"><strong style="font-size:17px;">Marketplace</strong><button class="btn btn-green btn-sm" data-action="open-listing-composer"><i data-lucide="plus" style="width:15px;height:15px;"></i> ရောင်းမည်</button></div><div class="cat-strip">${CATEGORIES.map((c) => `<button class="cat-pill ${state.marketCategory === c ? 'active' : ''}" data-action="select-cat" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}</div><div class="market-grid">${items.map((l) => `<button class="listing-card" data-action="open-listing" data-id="${esc(l.id)}"><div class="listing-thumb">${l.photoUrl ? `<img src="${esc(l.photoUrl)}" />` : `<span>${esc(l.category)}</span>`}<span class="listing-status-tag">${l.status === 'sold' ? 'ရောင်းပြီး' : 'ရောင်းရန်'}</span></div><div class="listing-body"><div class="listing-price">${esc(fmtMmk(l.priceMmk))}</div><div class="listing-title">${esc(l.title)}</div><div class="listing-loc"><i data-lucide="map-pin"></i> ${esc(l.location || 'မြန်မာ')}</div></div></button>`).join('')}</div>`;
     }
 
     function renderMessengerList() {
@@ -946,7 +982,8 @@
         const otherUid = Object.keys(r.members || {}).find((u) => u !== state.authUser.uid);
         const other = otherUid ? state.users[otherUid] : null;
         const pres = otherUid ? getPresence(otherUid) : { online: false, label: '' };
-        return `<button class="list-row" style="width:100%;text-align:left;" data-action="open-chat" data-room-id="${esc(r.id)}"><div style="display:flex;align-items:center;gap:10px;"><div class="avatar-wrap">${avatarHtml(other)}${pres.online ? '<span class="online-dot"></span>' : ''}</div><div><div style="font-weight:700;">${esc(other?.displayName || r.title || 'Chat')}</div><div style="font-size:12px;color:${pres.online ? 'var(--brand-green)' : 'var(--text-muted)'};">${esc(pres.label)}</div></div></div><i data-lucide="chevron-right"></i></button>`;
+        const unread = fmtBadge(state.unreadCounts[r.id] || 0);
+        return `<button class="list-row" style="width:100%;text-align:left;" data-action="open-chat" data-room-id="${esc(r.id)}"><div style="display:flex;align-items:center;gap:10px;"><div class="avatar-wrap">${avatarHtml(other)}${pres.online ? '<span class="online-dot"></span>' : ''}</div><div><div style="font-weight:700;">${esc(other?.displayName || r.title || 'Chat')}</div><div style="font-size:12px;color:${pres.online ? 'var(--brand-green)' : 'var(--text-muted)'};">${esc(pres.label)}</div></div></div>${unread ? `<span class="badge-red" style="position:static;">${esc(unread)}</span>` : `<i data-lucide="chevron-right"></i>`}</button>`;
       }).join('')}`;
     }
 
@@ -983,9 +1020,45 @@
       return `<div class="fb-cmt-row ${isReply ? 'reply' : ''}"><button data-action="open-profile" data-uid="${esc(c.authorUid)}">${avatarHtml(author, 'avatar')}</button><div class="fb-cmt-content"><div class="fb-cmt-bubble"><div class="fb-cmt-author">${esc(author.displayName)} ${bluemarkHtml(author)}</div><div class="fb-cmt-text">${formatMentions(c.text)}</div></div><div class="fb-cmt-actions"><span>${esc(fmtTime(c.createdAt))}</span><button class="${myR === 'like' ? 'active-react' : ''}" data-action="react-cmt" data-cid="${esc(c.id)}" data-react="like"><i data-lucide="thumbs-up"></i> Like</button><button class="${myR === 'love' ? 'active-react' : ''}" data-action="react-cmt" data-cid="${esc(c.id)}" data-react="love"><i data-lucide="heart"></i> Love</button><button class="${myR === 'haha' ? 'active-react' : ''}" data-action="react-cmt" data-cid="${esc(c.id)}" data-react="haha"><i data-lucide="laugh"></i> Haha</button><button data-action="reply-cmt" data-cid="${esc(c.parentId || c.id)}" data-name="${esc(author.displayName)}" data-uid="${esc(c.authorUid)}">Reply</button>${rCount ? `<span class="fb-cmt-react-pill">${rCount}</span>` : ''}</div></div></div>`;
     }
 
+    function renderSearchResultsHtml() {
+      const q = state.searchQuery.trim().toLowerCase();
+      if (!q) return '';
+      const people = Object.values(state.users || {}).filter((u) => u && ((u.displayName || '').toLowerCase().includes(q) || (u.friId || '').toLowerCase().includes(q)));
+      const items = Object.values(state.listings || {}).filter((l) => l && (l.title || '').toLowerCase().includes(q));
+      return `${people.map((u) => `<button class="list-row" style="width:100%;" data-action="open-profile" data-uid="${esc(u.uid)}"><span style="display:inline-flex;align-items:center;gap:8px;"><i data-lucide="user"></i> ${esc(u.displayName)} (${esc(u.friId)})</span><i data-lucide="chevron-right"></i></button>`).join('')}${items.map((l) => `<button class="list-row" style="width:100%;" data-action="open-listing" data-id="${esc(l.id)}"><span style="display:inline-flex;align-items:center;gap:8px;"><i data-lucide="store"></i> ${esc(l.title)} · ${esc(fmtMmk(l.priceMmk))}</span><i data-lucide="chevron-right"></i></button>`).join('')}`;
+    }
+
     function renderSheets() {
       const sh = state.openSheet;
       if (!sh) return '';
+
+      if (sh === 'msg_action' && state.msgActionTarget) {
+        const t = state.msgActionTarget;
+        const m = state.messages[t.roomId]?.[t.msgId];
+        const canDel = state.authUser && m && m.senderUid === state.authUser.uid;
+        return `<div class="sheet-backdrop" data-action="close-sheet"><div class="sheet-panel" data-stop-prop="1"><div class="sheet-handle"></div>
+          <div style="display:flex;justify-content:space-around;padding:6px 0 14px;border-bottom:1px solid var(--divider);margin-bottom:12px;">
+            ${Object.entries(MSG_EMOJI_MAP).map(([k, emo]) => `<button data-action="react-msg" data-room-id="${esc(t.roomId)}" data-msg-id="${esc(t.msgId)}" data-react="${k}" style="font-size:26px;width:44px;height:44px;border-radius:50%;background:var(--bg-hover);">${emo}</button>`).join('')}
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <button class="btn btn-gray btn-block" data-action="reply-msg-from-sheet"><i data-lucide="corner-up-left"></i> Reply ပြန်မည်</button>
+            ${canDel ? `<button class="btn btn-danger btn-block" data-action="delete-msg" data-room-id="${esc(t.roomId)}" data-msg-id="${esc(t.msgId)}"><i data-lucide="trash-2"></i> စာဖျက်မည်</button>` : ''}
+          </div>
+        </div></div>`;
+      }
+
+      if (sh === 'bluemark_apply') {
+        const me = meProfile();
+        return `<div class="sheet-backdrop" data-action="close-sheet"><div class="sheet-panel" data-stop-prop="1"><div class="sheet-handle"></div><strong style="display:block;font-size:17px;margin-bottom:8px;">Bluemark လျှောက်ထားရန်</strong><div style="font-size:12.5px;color:var(--text-muted);margin-bottom:10px;">${esc(me?.displayName)} · Fri ID: ${esc(me?.friId)}</div><form data-form="bluemark-apply"><div class="field-group"><label class="field-label">Telegram username / link *</label><input class="field-input" name="telegram" required placeholder="@username" value="${esc(me?.telegram?.username ? '@' + me.telegram.username : '')}" /></div><div class="field-group"><label class="field-label">အထောက်အထား link</label><input class="field-input" name="supportingLink" placeholder="Page သို့မဟုတ် Profile လင့်ခ်" /></div><div class="field-group"><label class="field-label">အတည်ပြုချက်</label><textarea class="field-textarea" name="pledge">${esc(buildPledge(me?.displayName))}</textarea></div><label style="display:flex;align-items:center;gap:8px;margin-bottom:14px;font-size:13px;"><input type="checkbox" name="consent" required checked /><span>စစ်ဆေးသူထံ အချက်အလက်ပေးပို့ရန် သဘောတူပါတယ်။</span></label><button class="btn btn-green btn-block" type="submit">လျှောက်လွှာ ပေးပို့မည်</button></form></div></div>`;
+      }
+
+      if (sh === 'listing_detail' && state.selectedListingId) {
+        const l = state.listings[state.selectedListingId];
+        if (!l) return '';
+        const seller = state.users[l.sellerUid];
+        const isMine = state.authUser && l.sellerUid === state.authUser.uid;
+        return `<div class="sheet-backdrop" data-action="close-sheet"><div class="sheet-panel" data-stop-prop="1"><div class="sheet-handle"></div>${l.photoUrl ? `<img src="${esc(l.photoUrl)}" style="width:100%;max-height:220px;object-fit:cover;border-radius:12px;margin-bottom:10px;" />` : ''}<div style="font-size:18px;font-weight:700;">${esc(l.title)}</div><div style="color:var(--brand-green);font-size:17px;font-weight:700;margin:4px 0;">${esc(fmtMmk(l.priceMmk))}</div><div style="font-size:13px;color:var(--text-muted);margin-bottom:8px;">${esc(l.category)} · ${esc(l.location || 'မြန်မာ')} · ${l.status === 'sold' ? 'ရောင်းပြီး' : 'ရောင်းရန်'}</div><p style="font-size:14px;margin:0 0 12px;">${esc(l.description || '')}</p><div style="font-size:12px;color:var(--text-muted);margin-bottom:12px;">App သည် ငွေလက်ခံထိန်းသိမ်းခြင်း (Escrow) မပြုလုပ်ပါ။</div>${isMine ? `<button class="btn btn-green btn-block" data-action="toggle-sold" data-id="${esc(l.id)}">${l.status === 'sold' ? 'ပြန်ရောင်းမည် (Active)' : 'ရောင်းပြီးပါပြီ (Sold)'}</button>` : `<button class="btn btn-green btn-block" data-action="start-dm" data-uid="${esc(l.sellerUid)}"><i data-lucide="message-circle"></i> Message Seller (${esc(seller?.displayName || 'ရောင်းသူ')})</button>`}</div></div>`;
+      }
 
       if (sh === 'post_menu' && state.postMenuId) {
         const post = state.posts[state.postMenuId];
@@ -995,22 +1068,7 @@
 
       if (sh === 'crop_sheet' && state.cropJob) {
         const j = state.cropJob;
-        return `
-          <div class="sheet-backdrop" data-action="close-sheet">
-            <div class="sheet-panel" data-stop-prop="1">
-              <div class="sheet-handle"></div>
-              <strong style="display:block;margin-bottom:4px;">${j.kind === 'avatar' ? 'Profile ပုံ ချိန်ညှိရန်' : 'Cover ပုံ ချိန်ညှိရန်'}</strong>
-              <div style="font-size:12.5px;color:var(--text-muted);margin-bottom:10px;">ပုံပေါ်မှာ လက်နဲ့ အပေါ်/အောက်/ဘယ်/ညာ ဆွဲရွှေ့နိုင်ပါသည်</div>
-              <div class="drag-stage" id="ppw-drag-stage">
-                <img id="ppw-drag-img" src="${esc(j.dataUrl)}" style="width:280px;transform:translate(${j.offsetX}px, ${j.offsetY}px);" />
-                <div class="${j.kind === 'avatar' ? 'crop-mask-avatar' : 'crop-mask-cover'}"></div>
-              </div>
-              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-                <button class="btn btn-gray" data-action="close-sheet">မလုပ်တော့ပါ</button>
-                <button class="btn btn-green" data-action="save-crop"><i data-lucide="check" style="width:16px;height:16px;"></i> သိမ်းမည်</button>
-              </div>
-            </div>
-          </div>`;
+        return `<div class="sheet-backdrop" data-action="close-sheet"><div class="sheet-panel" data-stop-prop="1"><div class="sheet-handle"></div><strong style="display:block;margin-bottom:4px;">${j.kind === 'avatar' ? 'Profile ပုံ ချိန်ညှိရန်' : 'Cover ပုံ ချိန်ညှိရန်'}</strong><div style="font-size:12.5px;color:var(--text-muted);margin-bottom:10px;">ပုံပေါ်မှာ လက်နဲ့ အပေါ်/အောက်/ဘယ်/ညာ ဆွဲရွှေ့နိုင်ပါသည်</div><div class="drag-stage" id="ppw-drag-stage"><img id="ppw-drag-img" src="${esc(j.dataUrl)}" style="transform:translate(${j.offsetX}px, ${j.offsetY}px);" /><div class="${j.kind === 'avatar' ? 'crop-mask-avatar' : 'crop-mask-cover'}"></div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><button class="btn btn-gray" data-action="close-sheet">မလုပ်တော့ပါ</button><button class="btn btn-green" data-action="save-crop"><i data-lucide="check" style="width:16px;height:16px;"></i> သိမ်းမည်</button></div></div></div>`;
       }
 
       if (sh === 'edit_profile') {
@@ -1018,24 +1076,7 @@
         const lastChg = Number(me?.lastNameBioChangeAt || 0);
         const daysLeft = lastChg ? Math.ceil((THIRTY_DAYS_MS - (Date.now() - lastChg)) / 86400000) : 0;
         const locked = daysLeft > 0;
-        return `
-          <div class="sheet-backdrop" data-action="close-sheet">
-            <div class="sheet-panel" data-stop-prop="1">
-              <div class="sheet-handle"></div>
-              <strong style="display:block;margin-bottom:8px;">Profile ပြင်ဆင်ရန်</strong>
-              <div style="background:var(--brand-green-soft);color:var(--brand-green);padding:8px 10px;border-radius:10px;font-size:12px;margin-bottom:10px;">
-                ${locked ? `နာမည်နှင့် Bio ပြောင်းရန် ${daysLeft} ရက် ထပ်စောင့်ရပါမည်။ (Location နှင့် Telegram ကို အချိန်မရွေး ပြင်နိုင်သည်)` : 'နာမည်နှင့် Bio ကို ရက် ၃၀ လျှင် တစ်ကြိမ်သာ ပြောင်းနိုင်ပါသည်။'}
-              </div>
-              <form data-form="edit-profile">
-                <div class="field-group"><label class="field-label">အမည်</label><input class="field-input" name="displayName" required ${locked ? 'readonly style="opacity:0.6;"' : ''} value="${esc(me?.displayName || '')}" /></div>
-                <div class="field-group"><label class="field-label">ကိုယ်ရေးအကျဉ်း (Bio)</label><textarea class="field-textarea" name="bio" ${locked ? 'readonly style="opacity:0.6;"' : ''}>${esc(me?.bio || '')}</textarea></div>
-                <div class="field-group"><label class="field-label">တည်နေရာ</label><input class="field-input" name="location" value="${esc(me?.location || '')}" placeholder="ဥပမာ - ရန်ကုန်" /></div>
-                <div class="field-group"><label class="field-label">Telegram Username / Link</label><input class="field-input" name="telegram" value="${esc(me?.telegram?.username ? '@' + me.telegram.username : '')}" placeholder="@username" /></div>
-                <label style="display:flex;align-items:center;gap:8px;margin-bottom:14px;font-size:13.5px;"><input type="checkbox" name="showTelegram" ${me?.telegram?.showOnProfile ? 'checked' : ''} /><span>Profile မှာ Telegram လင့်ခ် ပြမည်</span></label>
-                <button class="btn btn-green btn-block" type="submit">သိမ်းမည်</button>
-              </form>
-            </div>
-          </div>`;
+        return `<div class="sheet-backdrop" data-action="close-sheet"><div class="sheet-panel" data-stop-prop="1"><div class="sheet-handle"></div><strong style="display:block;margin-bottom:8px;">Profile ပြင်ဆင်ရန်</strong><div style="background:var(--brand-green-soft);color:var(--brand-green);padding:8px 10px;border-radius:10px;font-size:12px;margin-bottom:10px;">${locked ? `နာမည်နှင့် Bio ပြောင်းရန် ${daysLeft} ရက် ထပ်စောင့်ရပါမည်။` : 'နာမည်နှင့် Bio ကို ရက် ၃၀ လျှင် တစ်ကြိမ်သာ ပြောင်းနိုင်ပါသည်။'}</div><form data-form="edit-profile"><div class="field-group"><label class="field-label">အမည်</label><input class="field-input" name="displayName" required ${locked ? 'readonly style="opacity:0.6;"' : ''} value="${esc(me?.displayName || '')}" /></div><div class="field-group"><label class="field-label">ကိုယ်ရေးအကျဉ်း (Bio)</label><textarea class="field-textarea" name="bio" ${locked ? 'readonly style="opacity:0.6;"' : ''}>${esc(me?.bio || '')}</textarea></div><div class="field-group"><label class="field-label">တည်နေရာ</label><input class="field-input" name="location" value="${esc(me?.location || '')}" placeholder="ဥပမာ - ရန်ကုန်" /></div><div class="field-group"><label class="field-label">Telegram Username / Link</label><input class="field-input" name="telegram" value="${esc(me?.telegram?.username ? '@' + me.telegram.username : '')}" placeholder="@username" /></div><label style="display:flex;align-items:center;gap:8px;margin-bottom:14px;font-size:13.5px;"><input type="checkbox" name="showTelegram" ${me?.telegram?.showOnProfile ? 'checked' : ''} /><span>Profile မှာ Telegram လင့်ခ် ပြမည်</span></label><button class="btn btn-green btn-block" type="submit">သိမ်းမည်</button></form></div></div>`;
       }
 
       if (sh === 'auth_sheet') {
@@ -1057,16 +1098,14 @@
 
       if (sh === 'menu_drawer') {
         const me = meProfile();
-        return `<div class="sheet-backdrop" data-action="close-sheet"><div class="sheet-panel" data-stop-prop="1"><div class="sheet-handle"></div>${me ? `<div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">${avatarHtml(me, 'avatar ring-green')}<div><div style="font-weight:700;">${esc(me.displayName)}</div><div style="font-size:12px;color:var(--text-muted);">Fri ID: ${esc(me.friId)}</div></div></div>` : ''}<div style="display:flex;flex-direction:column;gap:8px;"><button class="btn btn-gray btn-block" data-action="toggle-theme"><i data-lucide="${state.lightMode ? 'moon' : 'sun'}"></i> ${state.lightMode ? 'Dark Mode ပြောင်းမည်' : 'Light Mode ပြောင်းမည်'}</button>${me ? `<button class="btn btn-gray btn-block" data-action="open-edit-profile"><i data-lucide="edit-3"></i> Edit Profile & Telegram</button><button class="btn btn-danger btn-block" data-action="logout"><i data-lucide="log-out"></i> ထွက်မည် (Sign Out)</button>` : `<button class="btn btn-green btn-block" data-action="open-auth"><i data-lucide="log-in"></i> Login / အကောင့်အသစ်ဖွင့်မည်</button>`}</div></div></div>`;
+        return `<div class="sheet-backdrop" data-action="close-sheet"><div class="sheet-panel" data-stop-prop="1"><div class="sheet-handle"></div>${me ? `<div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">${avatarHtml(me, 'avatar ring-green')}<div><div style="font-weight:700;">${esc(me.displayName)}</div><div style="font-size:12px;color:var(--text-muted);">Fri ID: ${esc(me.friId)}</div></div></div>` : ''}<div style="display:flex;flex-direction:column;gap:8px;"><button class="btn btn-gray btn-block" data-action="toggle-theme"><i data-lucide="${state.lightMode ? 'moon' : 'sun'}"></i> ${state.lightMode ? 'Dark Mode ပြောင်းမည်' : 'Light Mode ပြောင်းမည်'}</button>${me ? `<button class="btn btn-gray btn-block" data-action="open-edit-profile"><i data-lucide="edit-3"></i> Edit Profile & Telegram</button><button class="btn btn-soft-green btn-block" data-action="open-bluemark-apply"><i data-lucide="shield-check"></i> Bluemark လျှောက်ထားရန်</button><button class="btn btn-danger btn-block" data-action="logout"><i data-lucide="log-out"></i> ထွက်မည် (Sign Out)</button>` : `<button class="btn btn-green btn-block" data-action="open-auth"><i data-lucide="log-in"></i> Login / အကောင့်အသစ်ဖွင့်မည်</button>`}</div></div></div>`;
       }
 
       if (sh === 'create_menu') return `<div class="sheet-backdrop" data-action="close-sheet"><div class="sheet-panel" data-stop-prop="1"><div class="sheet-handle"></div><div style="display:flex;flex-direction:column;gap:8px;"><button class="btn btn-gray btn-block" data-action="open-post-composer"><i data-lucide="image-plus"></i> ပို့စ်တင်မည် (ဓာတ်ပုံ ၆ ပုံအထိ)</button><button class="btn btn-gray btn-block" data-action="open-story-composer"><i data-lucide="sparkles"></i> My Day Story</button><button class="btn btn-green btn-block" data-action="open-listing-composer"><i data-lucide="store"></i> ပစ္စည်းရောင်းမည်</button></div></div></div>`;
       if (sh === 'story_composer') return `<div class="sheet-backdrop" data-action="close-sheet"><div class="sheet-panel" data-stop-prop="1"><div class="sheet-handle"></div><strong style="display:block;margin-bottom:10px;">My Day တင်မည်</strong><form data-form="create-story"><div class="field-group"><label class="field-label">My Day ဓာတ်ပုံ</label><input type="file" name="storyPhoto" accept="image/*" class="field-input" /></div><div class="field-group"><textarea class="field-textarea" name="storyText" placeholder="My Day စာသား..."></textarea></div><button class="btn btn-green btn-block" type="submit">My Day တင်မည်</button></form></div></div>`;
       if (sh === 'listing_composer') return `<div class="sheet-backdrop" data-action="close-sheet"><div class="sheet-panel" data-stop-prop="1"><div class="sheet-handle"></div><strong style="display:block;margin-bottom:10px;">ပစ္စည်း / ဝန်ဆောင်မှု ရောင်းမည်</strong><form data-form="create-listing"><div class="field-group"><input class="field-input" name="title" required placeholder="ခေါင်းစဉ်" /></div><div class="field-group" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><select class="field-select" name="category">${CATEGORIES.filter((c) => c !== 'All').map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join('')}</select><input class="field-input" name="priceMmk" type="number" required placeholder="ဈေးနှုန်း (MMK)" /></div><div class="field-group"><input class="field-input" name="location" placeholder="တည်နေရာ" /></div><div class="field-group"><input type="file" name="photo" accept="image/*" class="field-input" /></div><div class="field-group"><textarea class="field-textarea" name="description" placeholder="အသေးစိတ်"></textarea></div><button class="btn btn-green btn-block" type="submit">ရောင်းမည်</button></form></div></div>`;
       if (sh === 'search_sheet') {
-        const q = state.searchQuery.trim().toLowerCase();
-        const people = q ? Object.values(state.users || {}).filter((u) => u && ((u.displayName || '').toLowerCase().includes(q) || (u.friId || '').toLowerCase().includes(q))) : [];
-        return `<div class="sheet-backdrop" data-action="close-sheet"><div class="sheet-panel" data-stop-prop="1"><div class="sheet-handle"></div><input class="field-input" placeholder="အမည် / Fri ID ရှာရန်..." value="${esc(state.searchQuery)}" data-input="global-search" /><div style="margin-top:10px;">${people.map((u) => `<button class="list-row" style="width:100%;" data-action="open-profile" data-uid="${esc(u.uid)}"><span style="display:inline-flex;align-items:center;gap:8px;"><i data-lucide="user"></i> ${esc(u.displayName)} (${esc(u.friId)})</span><i data-lucide="chevron-right"></i></button>`).join('')}</div></div></div>`;
+        return `<div class="sheet-backdrop" data-action="close-sheet"><div class="sheet-panel" data-stop-prop="1"><div class="sheet-handle"></div><input id="ppw-global-search" class="field-input" placeholder="အမည် / Fri ID / Marketplace ရှာရန်..." value="${esc(state.searchQuery)}" /><div id="ppw-search-results" style="margin-top:10px;">${renderSearchResultsHtml()}</div></div></div>`;
       }
       return '';
     }
@@ -1101,21 +1140,85 @@
       });
       stage.addEventListener('pointermove', (e) => {
         if (!dragging) return;
-        state.cropJob.offsetX = Math.max(-140, Math.min(140, origX + (e.clientX - startX)));
-        state.cropJob.offsetY = Math.max(-140, Math.min(140, origY + (e.clientY - startY)));
+        state.cropJob.offsetX = Math.max(-80, Math.min(80, origX + (e.clientX - startX)));
+        state.cropJob.offsetY = Math.max(-80, Math.min(80, origY + (e.clientY - startY)));
         img.style.transform = `translate(${state.cropJob.offsetX}px, ${state.cropJob.offsetY}px)`;
       });
       stage.addEventListener('pointerup', () => { dragging = false; });
       stage.addEventListener('pointercancel', () => { dragging = false; });
     }
 
+    function bindChatGestures() {
+      const box = document.getElementById('ppw-chat-messages');
+      if (!box) return;
+      let startX = 0, startY = 0, activeRow = null, swiping = false, holdTimer = null;
+
+      box.addEventListener('touchstart', (e) => {
+        const row = e.target.closest('[data-msg-row]');
+        if (!row || e.target.closest('button')) return;
+        const t = e.touches[0];
+        if (t.clientX < 24) return; // Keep Android edge-back gesture untouched
+        startX = t.clientX; startY = t.clientY; activeRow = row; swiping = false;
+        clearTimeout(holdTimer);
+        holdTimer = setTimeout(() => {
+          if (!activeRow) return;
+          state.msgActionTarget = {
+            roomId: activeRow.getAttribute('data-room-id'),
+            msgId: activeRow.getAttribute('data-msg-row'),
+            senderName: activeRow.getAttribute('data-sender-name'),
+            text: activeRow.getAttribute('data-msg-preview')
+          };
+          state.openSheet = 'msg_action';
+          activeRow = null;
+          render();
+        }, 360);
+      }, { passive: true });
+
+      box.addEventListener('touchmove', (e) => {
+        if (!activeRow) return;
+        const t = e.touches[0];
+        const dx = t.clientX - startX;
+        const dy = t.clientY - startY;
+        if (Math.abs(dx) > 10 || Math.abs(dy) > 10) clearTimeout(holdTimer);
+        if (dx > 12 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          swiping = true;
+          activeRow.style.transform = `translateX(${Math.min(54, dx)}px)`;
+        }
+      }, { passive: true });
+
+      box.addEventListener('touchend', (e) => {
+        clearTimeout(holdTimer);
+        if (!activeRow) return;
+        const row = activeRow; activeRow = null;
+        const dx = (e.changedTouches[0]?.clientX || startX) - startX;
+        row.style.transform = '';
+        if (swiping && dx >= 42) {
+          state.chatReplyMsg = {
+            id: row.getAttribute('data-msg-row'),
+            senderName: row.getAttribute('data-sender-name'),
+            text: row.getAttribute('data-msg-preview')
+          };
+          updateChatReplyBarDom();
+          document.getElementById('ppw-chat-input')?.focus();
+        }
+        swiping = false;
+      }, { passive: true });
+    }
+
     function render() {
       document.documentElement.setAttribute('data-theme', state.lightMode ? 'light' : 'dark');
       const locked = Boolean(state.openSheet || state.activeStoryId || state.lightboxPostId);
       document.body.classList.toggle('scroll-locked', locked);
-      rootEl.innerHTML = `<div class="ppw-shell">${renderHeader()}<main class="ppw-main">${renderMain()}</main>${renderBottomNav()}${renderSheets()}${renderStoryViewer()}${renderLightbox()}${state.toastMsg ? `<div class="toast">${esc(state.toastMsg)}</div>` : ''}</div>`;
+      const inChat = topScreen()?.view === 'chat';
+      rootEl.innerHTML = `<div class="ppw-shell">${inChat ? '' : renderHeader()}<main class="ppw-main" style="${inChat ? 'padding-bottom:0;' : ''}">${renderMain()}</main>${inChat ? '' : renderBottomNav()}${renderSheets()}${renderStoryViewer()}${renderLightbox()}</div>`;
       if (window.lucide) window.lucide.createIcons();
       if (state.openSheet === 'crop_sheet') bindDragCropper();
+      if (inChat) {
+        updateChatReplyBarDom();
+        bindChatGestures();
+        const cBox = document.getElementById('ppw-chat-messages');
+        if (cBox) cBox.scrollTop = cBox.scrollHeight;
+      }
     }
 
     let lpTimer = null;
@@ -1128,25 +1231,54 @@
     rootEl.addEventListener('pointercancel', () => clearTimeout(lpTimer));
 
     rootEl.addEventListener('input', (e) => {
-      if (e.target.matches('[data-input="people-search"]')) { state.peopleQuery = e.target.value; render(); }
-      else if (e.target.matches('[data-input="global-search"]')) { state.searchQuery = e.target.value; render(); }
-      else if (e.target.matches('[data-input="comment-draft"]')) { state.commentDraft = e.target.value; }
+      if (e.target.id === 'ppw-chat-input') {
+        state.chatDrafts[e.target.getAttribute('data-room-id')] = e.target.value;
+      } else if (e.target.id === 'ppw-people-search') {
+        state.peopleQuery = e.target.value;
+        const box = document.getElementById('ppw-people-results');
+        if (box) { box.innerHTML = renderPeopleListHtml(); if (window.lucide) window.lucide.createIcons(); }
+      } else if (e.target.id === 'ppw-global-search') {
+        state.searchQuery = e.target.value;
+        const box = document.getElementById('ppw-search-results');
+        if (box) { box.innerHTML = renderSearchResultsHtml(); if (window.lucide) window.lucide.createIcons(); }
+      } else if (e.target.matches('[data-input="comment-draft"]')) {
+        state.commentDraft = e.target.value;
+      }
+    });
+
+    rootEl.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && e.target.id === 'ppw-chat-input') {
+        e.preventDefault();
+        sendChatTextNow(e.target.getAttribute('data-room-id'));
+      }
     });
 
     rootEl.addEventListener('click', async (e) => {
       const tab = e.target.closest('[data-tab]');
-      if (tab) { stopActiveAudio(); state.screenStack = []; state.openSheet = null; state.activeTab = tab.getAttribute('data-tab'); render(); return; }
+      if (tab) {
+        stopActiveAudio();
+        if (activeChatUnsub) { try { activeChatUnsub(); } catch (_) {} activeChatUnsub = null; activeChatRoomId = null; }
+        state.screenStack = []; state.openSheet = null; state.activeTab = tab.getAttribute('data-tab'); render(); return;
+      }
       const el = e.target.closest('[data-action]');
       if (!el) return;
       if (el.getAttribute('data-action') === 'close-sheet' && e.target.closest('[data-stop-prop]')) return;
       const action = el.getAttribute('data-action');
 
       try {
-        if (action === 'close-sheet') { state.openSheet = null; state.cropJob = null; state.postMenuId = null; state.replyToComment = null; render(); }
+        if (action === 'close-sheet') { state.openSheet = null; state.cropJob = null; state.postMenuId = null; state.selectedListingId = null; state.replyToComment = null; render(); }
         else if (action === 'go-back') { window.PPW_HANDLE_BACK(); }
         else if (action === 'open-menu') { state.openSheet = 'menu_drawer'; render(); }
         else if (action === 'open-search') { state.openSheet = 'search_sheet'; render(); }
         else if (action === 'open-post-menu') { state.postMenuId = el.getAttribute('data-post-id'); state.openSheet = 'post_menu'; render(); }
+        else if (action === 'open-bluemark-apply') { if (!requireAuth('Bluemark လျှောက်ထားရန်')) return; state.openSheet = 'bluemark_apply'; render(); }
+        else if (action === 'open-listing') { state.selectedListingId = el.getAttribute('data-id'); state.openSheet = 'listing_detail'; render(); }
+        else if (action === 'toggle-sold') {
+          const lid = el.getAttribute('data-id');
+          const cur = state.listings[lid]?.status;
+          await update(ref(db, `listings/${lid}`), { status: cur === 'sold' ? 'active' : 'sold' });
+          state.openSheet = null; showToast('အခြေအနေ ပြောင်းပြီးပါပြီ');
+        }
         else if (action === 'open-auth') { state.authMode = 'login'; state.openSheet = 'auth_sheet'; render(); }
         else if (action === 'set-auth-mode') { state.authMode = el.getAttribute('data-mode'); render(); }
         else if (action === 'toggle-theme') { state.lightMode = !state.lightMode; localStorage.setItem('ppw_light', state.lightMode ? '1' : '0'); state.openSheet = null; render(); }
@@ -1158,8 +1290,7 @@
         else if (action === 'open-edit-profile') { if (!requireAuth()) return; state.openSheet = 'edit_profile'; render(); }
         else if (action === 'open-notifications') { if (!requireAuth()) return; state.screenStack.push({ view: 'notifications' }); render(); }
         else if (action === 'mark-notifs-read' && state.authUser) {
-          const ups = {};
-          Object.keys(state.notifications || {}).forEach((nid) => { ups[`notifications/${state.authUser.uid}/${nid}/read`] = true; });
+          const ups = {}; Object.keys(state.notifications || {}).forEach((nid) => { ups[`notifications/${state.authUser.uid}/${nid}/read`] = true; });
           if (Object.keys(ups).length) await update(ref(db), ups);
         }
         else if (action === 'open-create') { if (!requireAuth()) return; state.openSheet = 'create_menu'; render(); }
@@ -1171,7 +1302,7 @@
           const dataUrl = exportDraggedPhoto(state.cropJob);
           const field = state.cropJob.kind === 'avatar' ? 'avatarUrl' : 'coverUrl';
           await update(ref(db, `users/${state.authUser.uid}`), { [field]: dataUrl, updatedAt: Date.now() });
-          state.cropJob = null; state.openSheet = null;
+          state.cropJob = null; state.openSheet = null; render();
           showToast(field === 'avatarUrl' ? 'Profile ပုံ ပြောင်းပြီးပါပြီ' : 'Cover ပုံ ပြောင်းပြီးပါပြီ');
         } else if (action === 'like-tap') {
           if (!requireAuth('Like ပေးရန်')) return;
@@ -1205,30 +1336,47 @@
         else if (action === 'insert-mention') { state.commentDraft = `${state.commentDraft ? state.commentDraft + ' ' : ''}@${el.getAttribute('data-name')} `; render(); }
         else if (action === 'delete-post') {
           await remove(ref(db, `posts/${el.getAttribute('data-post-id')}`));
-          state.openSheet = null; state.postMenuId = null; showToast('ပို့စ်ဖျက်ပြီးပါပြီ');
+          state.openSheet = null; state.postMenuId = null; render(); showToast('ပို့စ်ဖျက်ပြီးပါပြီ');
         } else if (action === 'add-friend') {
           if (!requireAuth('သူငယ်ချင်းပေါင်းရန်')) return;
           const toUid = el.getAttribute('data-uid');
           await set(ref(db, `friendRequests/${toUid}/${state.authUser.uid}`), Date.now());
-          state.sentReqUids[toUid] = true;
+          await set(ref(db, `sentFriendRequests/${state.authUser.uid}/${toUid}`), Date.now()).catch(() => {});
           await pushNotification(toUid, 'friend_request', `${meProfile()?.displayName || 'အသုံးပြုသူ'} က သူငယ်ချင်းအဖြစ် ဖိတ်ခေါ်ထားပါသည်။`);
           showToast('သူငယ်ချင်း ဖိတ်ခေါ်ပြီး Notification ပို့ပြီးပါပြီ');
         } else if (action === 'accept-friend') {
           const fromUid = el.getAttribute('data-uid');
           await remove(ref(db, `friendRequests/${state.authUser.uid}/${fromUid}`));
+          await remove(ref(db, `sentFriendRequests/${fromUid}/${state.authUser.uid}`)).catch(() => {});
           await set(ref(db, `friends/${state.authUser.uid}/${fromUid}`), true);
           await set(ref(db, `friends/${fromUid}/${state.authUser.uid}`), true);
           await pushNotification(fromUid, 'friend_accept', `${meProfile()?.displayName || 'အသုံးပြုသူ'} က သင့်သူငယ်ချင်းဖိတ်ခေါ်မှုကို လက်ခံလိုက်ပါပြီ။`);
           showToast('သူငယ်ချင်း လက်ခံပြီးပါပြီ');
-        } else if (action === 'start-voice') {
-          if (!requireAuth('အသံပို့ရန်')) return;
-          await startVoiceRec(el.getAttribute('data-room-id'));
-        } else if (action === 'cancel-voice') { cancelVoiceRec(); }
+        } else if (action === 'send-chat-now') { await sendChatTextNow(el.getAttribute('data-room-id')); }
+        else if (action === 'cancel-chat-reply') { state.chatReplyMsg = null; updateChatReplyBarDom(); }
+        else if (action === 'react-msg') {
+          if (!requireAuth()) return;
+          const rid = el.getAttribute('data-room-id'), mid = el.getAttribute('data-msg-id'), react = el.getAttribute('data-react');
+          const rRef = ref(db, `messages/${rid}/${mid}/reactions/${state.authUser.uid}`);
+          const cur = state.messages[rid]?.[mid]?.reactions?.[state.authUser.uid];
+          if (cur === react) await remove(rRef); else await set(rRef, react);
+          state.openSheet = null; state.msgActionTarget = null; render();
+        }
+        else if (action === 'reply-msg-from-sheet' && state.msgActionTarget) {
+          state.chatReplyMsg = { id: state.msgActionTarget.msgId, senderName: state.msgActionTarget.senderName, text: state.msgActionTarget.text };
+          state.openSheet = null; state.msgActionTarget = null; render();
+          document.getElementById('ppw-chat-input')?.focus();
+        }
+        else if (action === 'delete-msg') {
+          await remove(ref(db, `messages/${el.getAttribute('data-room-id')}/${el.getAttribute('data-msg-id')}`));
+          state.openSheet = null; state.msgActionTarget = null; render(); showToast('စာဖျက်ပြီးပါပြီ');
+        }
+        else if (action === 'start-voice') { if (!requireAuth('အသံပို့ရန်')) return; await startVoiceRec(el.getAttribute('data-room-id')); }
+        else if (action === 'cancel-voice') { cancelVoiceRec(); }
         else if (action === 'send-voice') { await stopAndSendVoiceRec(); }
         else if (action === 'toggle-voice-play') { togglePlayVoice(el.getAttribute('data-room-id'), el.getAttribute('data-msg-id')); }
         else if (action === 'view-story') {
-          const sid = el.getAttribute('data-story-id');
-          state.activeStoryId = sid;
+          const sid = el.getAttribute('data-story-id'); state.activeStoryId = sid;
           const s = state.stories[sid];
           if (state.authUser && s && s.authorUid !== state.authUser.uid) set(ref(db, `stories/${sid}/viewers/${state.authUser.uid}`), Date.now()).catch(() => {});
           render();
@@ -1237,9 +1385,8 @@
           if (!requireAuth()) return;
           await set(ref(db, `stories/${el.getAttribute('data-story-id')}/reactions/${state.authUser.uid}`), el.getAttribute('data-react'));
           showToast('တုံ့ပြန်ပြီးပါပြီ');
-        } else if (action === 'open-lightbox') {
-          state.lightboxPostId = el.getAttribute('data-post-id'); state.lightboxIdx = Number(el.getAttribute('data-idx')) || 0; render();
-        } else if (action === 'close-lightbox') { state.lightboxPostId = null; render(); }
+        } else if (action === 'open-lightbox') { state.lightboxPostId = el.getAttribute('data-post-id'); state.lightboxIdx = Number(el.getAttribute('data-idx')) || 0; render(); }
+        else if (action === 'close-lightbox') { state.lightboxPostId = null; render(); }
         else if (action === 'lightbox-prev') { state.lightboxIdx = Math.max(0, state.lightboxIdx - 1); render(); }
         else if (action === 'lightbox-next') { const p = state.posts[state.lightboxPostId]; if (p?.photos) state.lightboxIdx = Math.min(p.photos.length - 1, state.lightboxIdx + 1); render(); }
         else if (action === 'open-profile') { state.openSheet = null; state.screenStack.push({ view: 'profile', params: { uid: el.getAttribute('data-uid') } }); render(); }
@@ -1251,20 +1398,24 @@
           if (!state.chats[roomId]) {
             await set(ref(db, `chats/${roomId}`), { id: roomId, type: 'direct', title: state.users[targetUid]?.displayName || 'Chat', members: { [state.authUser.uid]: true, [targetUid]: true }, createdAt: Date.now() });
           }
-          onValue(ref(db, `messages/${roomId}`), (s) => { state.messages[roomId] = s.val() || {}; markRoomMessagesSeen(roomId); render(); });
-          state.screenStack.push({ view: 'chat', params: { roomId } }); render();
+          state.openSheet = null;
+          state.screenStack.push({ view: 'chat', params: { roomId } });
+          render();
+          subscribeToChatRoom(roomId);
         } else if (action === 'open-chat') {
           const roomId = el.getAttribute('data-room-id');
-          onValue(ref(db, `messages/${roomId}`), (s) => { state.messages[roomId] = s.val() || {}; markRoomMessagesSeen(roomId); render(); });
-          state.screenStack.push({ view: 'chat', params: { roomId } }); render();
+          state.screenStack.push({ view: 'chat', params: { roomId } });
+          render();
+          subscribeToChatRoom(roomId);
         } else if (action === 'toggle-stickers') { state.showStickers = !state.showStickers; render(); }
         else if (action === 'send-sticker') {
           const roomId = el.getAttribute('data-room-id');
           const mRef = push(ref(db, `messages/${roomId}`));
           await set(mRef, { id: mRef.key, senderUid: state.authUser.uid, type: 'sticker', text: el.getAttribute('data-text'), createdAt: Date.now(), seenBy: { [state.authUser.uid]: true } });
+          await incrementOtherUnread(roomId);
           state.showStickers = false; render();
         } else if (action === 'copy-link' || action === 'save-post') {
-          state.openSheet = null; state.postMenuId = null;
+          state.openSheet = null; state.postMenuId = null; render();
           showToast(action === 'save-post' ? 'သိမ်းဆည်းပြီးပါပြီ' : 'လင့်ခ် ကူးယူပြီးပါပြီ');
         }
       } catch (err) { showToast(friendlyError(err)); }
@@ -1287,10 +1438,20 @@
             telegram: { username: '', showOnProfile: false }, bluemark: { status: 'none' }, mediatorOptIn: false,
             createdAt: Date.now(), private: { phone }
           });
-          state.openSheet = null; showToast(`အကောင့်ဖွင့်ပြီးပါပြီ (${friId})`);
+          state.openSheet = null; render(); showToast(`အကောင့်ဖွင့်ပြီးပါပြီ (${friId})`);
         } else if (ft === 'login') {
           await signInWithEmailAndPassword(auth, phoneToAuthEmail(fd.get('phone')), String(fd.get('password')));
-          state.openSheet = null; showToast('Login ဝင်ပြီးပါပြီ');
+          state.openSheet = null; render(); showToast('Login ဝင်ပြီးပါပြီ');
+        } else if (ft === 'bluemark-apply' && state.authUser) {
+          const tg = cleanTg(fd.get('telegram'));
+          if (tg.length < 3) throw new Error('Telegram username မှန်ကန်စွာ ထည့်ပါ။');
+          const me = meProfile();
+          await set(ref(db, `bluemarkApplications/${state.authUser.uid}`), {
+            uid: state.authUser.uid, displayName: me.displayName, friId: me.friId,
+            telegramUsername: `@${tg}`, supportingLink: String(fd.get('supportingLink') || '').slice(0, 300),
+            pledge: String(fd.get('pledge') || '').trim(), consent: true, status: 'pending', submittedAt: Date.now()
+          });
+          state.openSheet = null; render(); showToast('Bluemark လျှောက်လွှာ ပေးပို့ပြီးပါပြီ');
         } else if (ft === 'edit-profile' && state.authUser) {
           const cur = meProfile() || {};
           const newName = String(fd.get('displayName') || '').trim().slice(0, 60);
@@ -1301,23 +1462,15 @@
             const left = Math.ceil((THIRTY_DAYS_MS - (Date.now() - lastChg)) / 86400000);
             throw new Error(`နာမည်နှင့် Bio ကို ရက် ၃၀ ပြည့်မှ တစ်ကြိမ်သာ ပြောင်းနိုင်ပါသည်။ (ကျန်ရှိရက်: ${left} ရက်)`);
           }
-          const patch = {
-            location: String(fd.get('location') || '').slice(0, 60),
-            telegram: { username: cleanTg(fd.get('telegram')), showOnProfile: fd.get('showTelegram') === 'on' },
-            updatedAt: Date.now()
-          };
-          if (changedNameOrBio) {
-            patch.displayName = newName;
-            patch.bio = newBio;
-            patch.lastNameBioChangeAt = Date.now();
-          }
+          const patch = { location: String(fd.get('location') || '').slice(0, 60), telegram: { username: cleanTg(fd.get('telegram')), showOnProfile: fd.get('showTelegram') === 'on' }, updatedAt: Date.now() };
+          if (changedNameOrBio) { patch.displayName = newName; patch.bio = newBio; patch.lastNameBioChangeAt = Date.now(); }
           await update(ref(db, `users/${state.authUser.uid}`), patch);
-          state.openSheet = null; showToast('Profile သိမ်းပြီးပါပြီ');
+          state.openSheet = null; render(); showToast('Profile သိမ်းပြီးပါပြီ');
         } else if (ft === 'create-post') {
           if (!requireAuth()) return;
           const pRef = push(ref(db, 'posts'));
           await set(pRef, { id: pRef.key, authorUid: state.authUser.uid, text: String(fd.get('text') || '').slice(0, 5000), photos: [...state.draftPostPhotos], visibility: fd.get('visibility') || 'public', priceMmk: fd.get('priceMmk') ? Number(fd.get('priceMmk')) : null, createdAt: Date.now() });
-          state.draftPostPhotos = []; state.openSheet = null; showToast('ပို့စ်တင်ပြီးပါပြီ');
+          state.draftPostPhotos = []; state.openSheet = null; render(); showToast('ပို့စ်တင်ပြီးပါပြီ');
         } else if (ft === 'create-story') {
           if (!requireAuth()) return;
           const f = fd.get('storyPhoto');
@@ -1328,7 +1481,7 @@
           const sRef = push(ref(db, 'stories'));
           const now = Date.now();
           await set(sRef, { id: sRef.key, authorUid: state.authUser.uid, imageUrl, text, visibility: 'public', createdAt: now, expiresAt: now + 86400000 });
-          state.openSheet = null; showToast('My Day တင်ပြီးပါပြီ');
+          state.openSheet = null; render(); showToast('My Day တင်ပြီးပါပြီ');
         } else if (ft === 'add-comment') {
           if (!requireAuth('မှတ်ချက်ရေးရန်')) return;
           const text = String(fd.get('text') || state.commentDraft || '').trim().slice(0, 1500);
@@ -1337,6 +1490,7 @@
           await set(cRef, { id: cRef.key, authorUid: state.authUser.uid, text, parentId: state.replyToComment ? state.replyToComment.id : null, createdAt: Date.now() });
           const post = state.posts[state.commentPostId];
           if (post) pushNotification(post.authorUid, 'comment', `${meProfile()?.displayName || 'အသုံးပြုသူ'} က သင့်ပို့စ်တွင် မှတ်ချက်ရေးခဲ့ပါသည်။`);
+          if (state.replyToComment?.authorUid) pushNotification(state.replyToComment.authorUid, 'reply', `${meProfile()?.displayName || 'အသုံးပြုသူ'} က သင့်မှတ်ချက်ကို Reply ပြန်ခဲ့ပါသည်။`);
           state.commentDraft = ''; state.replyToComment = null; render();
         } else if (ft === 'create-listing') {
           if (!requireAuth()) return;
@@ -1345,15 +1499,7 @@
           if (f && f.size > 0) photoUrl = await compressFileToDataUrl(f, 820, 0.76);
           const lRef = push(ref(db, 'listings'));
           await set(lRef, { id: lRef.key, sellerUid: state.authUser.uid, title: String(fd.get('title') || ''), category: fd.get('category'), priceMmk: Number(fd.get('priceMmk')) || 0, location: String(fd.get('location') || ''), description: String(fd.get('description') || ''), photoUrl, status: 'active', createdAt: Date.now() });
-          state.openSheet = null; showToast('Marketplace တွင် တင်ပြီးပါပြီ');
-        } else if (ft === 'send-chat') {
-          if (!requireAuth()) return;
-          const roomId = form.getAttribute('data-room-id');
-          const text = String(fd.get('text') || '').trim();
-          if (!text) return;
-          const mRef = push(ref(db, `messages/${roomId}`));
-          await set(mRef, { id: mRef.key, senderUid: state.authUser.uid, type: 'text', text, createdAt: Date.now(), seenBy: { [state.authUser.uid]: true } });
-          form.reset();
+          state.openSheet = null; render(); showToast('Marketplace တွင် တင်ပြီးပါပြီ');
         }
       } catch (err) { showToast(friendlyError(err)); }
     });
