@@ -6,19 +6,19 @@
   <meta name="theme-color" content="#008743" />
   <title>ဖြေးဖြေး ဝယ် — Phay Phay Wae (Interactive Preview)</title>
   <style>
-/* ဖြေးဖြေး ဝယ် (Phay Phay Wae) — White & Green Mobile-First Design System */
+/* ဖြေးဖြေး ဝယ် (Phay Phay Wae) — Soft Sky-Blue Backdrop + White Cards + Green (#008743) */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Padauk:wght@400;700&display=swap');
 
 :root {
-  --bg: #ffffff;
+  --bg: #edf5ff;
   --surface: #ffffff;
-  --surface-alt: #f2f4f7;
+  --surface-alt: #e6f0fb;
   --surface-green: #edf7f1;
-  --surface-blue: #eef5ff;
-  --divider: #e5e7eb;
-  --border: #dfe3e8;
+  --surface-blue: #e3f0ff;
+  --divider: #d7e5f5;
+  --border: #cfe0f3;
   --text: #111827;
-  --text-muted: #6b7280;
+  --text-muted: #5b6b7f;
   --green: #008743;
   --green-hover: #006e36;
   --green-ring: #00a854;
@@ -27,8 +27,8 @@
   --red: #e53935;
   --amber-bg: #fef3c7;
   --amber-text: #92400e;
-  --shadow-sm: 0 1px 2px rgba(17, 24, 39, 0.06);
-  --shadow-md: 0 8px 24px rgba(17, 24, 39, 0.14);
+  --shadow-sm: 0 1px 3px rgba(17, 24, 39, 0.06);
+  --shadow-md: 0 10px 28px rgba(17, 24, 39, 0.16);
   --radius-sm: 10px;
   --radius-md: 14px;
   --radius-lg: 20px;
@@ -37,15 +37,15 @@
 }
 
 [data-theme="dark"] {
-  --bg: #0f1419;
-  --surface: #161d24;
-  --surface-alt: #222b35;
+  --bg: #0e1621;
+  --surface: #17212b;
+  --surface-alt: #212e3c;
   --surface-green: #122c1f;
-  --surface-blue: #15253a;
-  --divider: #26313d;
-  --border: #2e3a48;
+  --surface-blue: #182b42;
+  --divider: #263647;
+  --border: #2e4054;
   --text: #f3f4f6;
-  --text-muted: #9ca3af;
+  --text-muted: #94a3b8;
   --amber-bg: #3b2f10;
   --amber-text: #fcd34d;
 }
@@ -54,7 +54,7 @@
 html, body {
   margin: 0;
   padding: 0;
-  background: var(--surface-alt);
+  background: var(--bg);
   color: var(--text);
   font-family: var(--font-main);
   font-size: 15px;
@@ -87,11 +87,10 @@ button {
   display: flex;
   flex-direction: column;
   padding-top: env(safe-area-inset-top, 0px);
-  padding-bottom: env(safe-area-inset-bottom, 0px);
   box-shadow: 0 0 0 1px var(--divider);
 }
 
-/* Sticky Top Header + Single 6-Tab Navigation (never two stacked nav bars) */
+/* Single Clean Sticky Top Header: ☰ + Brand on Left | + Search Bell on Far Right */
 .ppw-header {
   position: sticky;
   top: 0;
@@ -104,8 +103,27 @@ button {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 14px 6px;
+  padding: 8px 12px;
   gap: 8px;
+}
+
+.ppw-brand-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.menu-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--surface-alt);
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  font-weight: 700;
 }
 
 .ppw-brand {
@@ -119,7 +137,7 @@ button {
 .ppw-header-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
 }
 
 .icon-btn {
@@ -133,6 +151,7 @@ button {
   justify-content: center;
   position: relative;
   flex-shrink: 0;
+  font-size: 18px;
 }
 
 .icon-btn:active { opacity: 0.8; }
@@ -155,65 +174,98 @@ button {
   border: 2px solid var(--surface);
 }
 
-.ppw-tabs {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  padding: 0 4px;
-}
-
-.ppw-tab {
-  height: 44px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  color: var(--text-muted);
-  position: relative;
-  border-bottom: 3px solid transparent;
-  font-size: 11px;
-  gap: 2px;
-}
-
-.ppw-tab.active {
-  color: var(--green);
-  border-bottom-color: var(--green);
-  font-weight: 700;
-}
-
-.ppw-tab .tab-dot {
-  position: absolute;
-  top: 4px;
-  right: 12px;
-  min-width: 16px;
-  height: 16px;
-  padding: 0 4px;
-  border-radius: var(--radius-pill);
-  background: var(--red);
-  color: #fff;
-  font-size: 10px;
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
+/* Main Content Area with space for Fixed Bottom Bar */
 .ppw-main {
   flex: 1;
   background: var(--bg);
   overflow-x: hidden;
+  padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
 }
 
-/* Mode Banner (Local Preview vs Firebase Connected) */
+/* Facebook-style Bottom Navigation Dock (Large Crisp Icons, Zero Stacked Bars) */
+.ppw-bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 430px;
+  height: calc(58px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: var(--surface);
+  border-top: 1px solid var(--divider);
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  z-index: 45;
+}
+
+.ppw-bnav-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  color: var(--text-muted);
+  border-top: 3px solid transparent;
+}
+
+.ppw-bnav-btn.active {
+  color: var(--green);
+  border-top-color: var(--green);
+}
+
+.ppw-bnav-btn svg {
+  width: 26px;
+  height: 26px;
+  stroke-width: 2;
+}
+
+.bnav-badge {
+  position: absolute;
+  top: 6px;
+  right: 10px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: var(--radius-pill);
+  background: var(--red);
+  color: #ffffff;
+  font-size: 10.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--surface);
+}
+
+.bnav-avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--surface-green);
+  color: var(--green);
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--border);
+}
+
+.ppw-bnav-btn.active .bnav-avatar {
+  border-color: var(--green);
+}
+
+/* Mode Banner */
 .mode-strip {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 6px 14px;
-  background: var(--surface-green);
+  padding: 5px 12px;
+  background: var(--surface-blue);
   border-bottom: 1px solid var(--divider);
   font-size: 12px;
-  color: var(--green);
+  color: var(--text-muted);
 }
 
 .mode-strip select {
@@ -239,29 +291,11 @@ button {
   white-space: nowrap;
 }
 
-.btn-green {
-  background: var(--green);
-  color: #ffffff;
-}
+.btn-green { background: var(--green); color: #ffffff; }
 .btn-green:hover { background: var(--green-hover); }
-
-.btn-gray {
-  background: var(--surface-alt);
-  color: var(--text);
-}
-
-.btn-outline-green {
-  border: 1.5px solid var(--green);
-  color: var(--green);
-  background: transparent;
-}
-
-.btn-soft-green {
-  background: var(--surface-green);
-  color: var(--green);
-  border: 1px solid rgba(0, 135, 67, 0.2);
-}
-
+.btn-gray { background: var(--surface-alt); color: var(--text); }
+.btn-outline-green { border: 1.5px solid var(--green); color: var(--green); background: transparent; }
+.btn-soft-green { background: var(--surface-green); color: var(--green); border: 1px solid rgba(0, 135, 67, 0.2); }
 .btn-sm { height: 34px; padding: 0 12px; font-size: 13px; }
 .btn-block { width: 100%; }
 
@@ -302,17 +336,8 @@ button {
   box-shadow: 0 0 0 2.5px var(--green-ring);
 }
 
-.avatar img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.avatar-wrap {
-  position: relative;
-  display: inline-flex;
-  flex-shrink: 0;
-}
+.avatar img { width: 100%; height: 100%; object-fit: cover; }
+.avatar-wrap { position: relative; display: inline-flex; flex-shrink: 0; }
 
 .online-dot {
   position: absolute;
@@ -328,15 +353,12 @@ button {
 /* Composer & My Day */
 .composer-card {
   padding: 12px 14px;
-  border-bottom: 6px solid var(--surface-alt);
+  margin-bottom: 8px;
   background: var(--surface);
+  border-bottom: 1px solid var(--divider);
 }
 
-.composer-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
+.composer-row { display: flex; align-items: center; gap: 10px; }
 
 .composer-input-btn {
   flex: 1;
@@ -345,29 +367,7 @@ button {
   color: var(--text-muted);
   border-radius: var(--radius-pill);
   padding: 10px 16px;
-  font-size: 14px;
-}
-
-.composer-actions {
-  display: flex;
-  gap: 8px;
-  margin-top: 10px;
-  padding-top: 10px;
-  border-top: 1px solid var(--divider);
-}
-
-.composer-actions button {
-  flex: 1;
-  height: 34px;
-  border-radius: var(--radius-sm);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--text);
-  background: var(--surface-alt);
+  font-size: 14.5px;
 }
 
 .stories-strip {
@@ -375,19 +375,22 @@ button {
   gap: 10px;
   overflow-x: auto;
   padding: 12px 14px;
-  border-bottom: 6px solid var(--surface-alt);
+  margin-bottom: 8px;
+  background: var(--surface);
+  border-top: 1px solid var(--divider);
+  border-bottom: 1px solid var(--divider);
   scrollbar-width: none;
 }
 .stories-strip::-webkit-scrollbar { display: none; }
 
 .story-card {
-  width: 96px;
-  height: 152px;
+  width: 104px;
+  height: 168px;
   border-radius: var(--radius-md);
   flex-shrink: 0;
   position: relative;
   overflow: hidden;
-  background: linear-gradient(160deg, #008743, #0b3b24);
+  background: linear-gradient(155deg, #008743, #0b4a6f);
   color: #ffffff;
   display: flex;
   flex-direction: column;
@@ -396,6 +399,17 @@ button {
   border: 1px solid var(--divider);
   text-align: left;
 }
+
+.story-card img.story-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+}
+
+.story-card > *:not(.story-bg) { position: relative; z-index: 1; }
 
 .story-card.create {
   background: var(--surface-alt);
@@ -407,8 +421,8 @@ button {
 }
 
 .story-plus {
-  width: 36px;
-  height: 36px;
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
   background: var(--green);
   color: #ffffff;
@@ -418,11 +432,13 @@ button {
   justify-content: center;
 }
 
-/* Feed Post Card */
+/* Feed Post Card & 1..6 Multi-Photo Grid with +2 Overlay */
 .post-card {
   background: var(--surface);
-  border-bottom: 6px solid var(--surface-alt);
-  padding: 12px 0 8px;
+  margin-bottom: 8px;
+  border-top: 1px solid var(--divider);
+  border-bottom: 1px solid var(--divider);
+  padding: 12px 0 6px;
 }
 
 .post-head {
@@ -433,32 +449,10 @@ button {
   gap: 10px;
 }
 
-.post-author-info {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-}
-
-.post-name {
-  font-weight: 700;
-  font-size: 15px;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-}
-
-.post-meta {
-  font-size: 12px;
-  color: var(--text-muted);
-}
-
-.post-body {
-  padding: 0 14px 10px;
-  font-size: 15px;
-  white-space: pre-wrap;
-  word-break: break-word;
-}
+.post-author-info { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.post-name { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 5px; }
+.post-meta { font-size: 12px; color: var(--text-muted); }
+.post-body { padding: 0 14px 10px; font-size: 15px; white-space: pre-wrap; word-break: break-word; }
 
 .post-price-pill {
   display: inline-block;
@@ -471,12 +465,47 @@ button {
   font-size: 13px;
 }
 
-.post-photo {
+.photo-grid {
+  display: grid;
+  gap: 2px;
   width: 100%;
-  max-height: 380px;
+  background: var(--surface-alt);
+}
+
+.photo-grid.cnt-1 { grid-template-columns: 1fr; }
+.photo-grid.cnt-2 { grid-template-columns: repeat(2, 1fr); }
+.photo-grid.cnt-3 { grid-template-columns: repeat(2, 1fr); }
+.photo-grid.cnt-3 .photo-cell:first-child { grid-column: span 2; }
+.photo-grid.cnt-4,
+.photo-grid.cnt-5,
+.photo-grid.cnt-6 { grid-template-columns: repeat(2, 1fr); }
+
+.photo-cell {
+  position: relative;
+  overflow: hidden;
+  background: var(--surface-alt);
+  aspect-ratio: 4 / 3;
+}
+
+.photo-grid.cnt-1 .photo-cell { aspect-ratio: auto; max-height: 380px; }
+
+.photo-cell img {
+  width: 100%;
+  height: 100%;
   object-fit: cover;
   display: block;
-  background: var(--surface-alt);
+}
+
+.photo-more-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(17, 24, 39, 0.56);
+  color: #ffffff;
+  font-size: 28px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .post-stats {
@@ -496,12 +525,7 @@ button {
   position: relative;
 }
 
-/* Fixed Like button — zero layout shift, anchored picker */
-.like-wrap {
-  position: relative;
-  display: flex;
-  justify-content: center;
-}
+.like-wrap { position: relative; display: flex; justify-content: center; }
 
 .post-action-btn {
   height: 38px;
@@ -509,7 +533,7 @@ button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 5px;
   font-size: 13px;
   font-weight: 600;
   color: var(--text-muted);
@@ -542,8 +566,6 @@ button {
   justify-content: center;
 }
 
-.reaction-picker button:hover { background: var(--surface-alt); }
-
 /* Poll Card */
 .poll-box {
   margin: 0 14px 10px;
@@ -565,12 +587,13 @@ button {
   font-size: 14px;
 }
 
-/* Marketplace 2-Column Mobile Grid */
+/* Marketplace */
 .cat-strip {
   display: flex;
   gap: 8px;
   overflow-x: auto;
   padding: 10px 14px;
+  background: var(--surface);
   border-bottom: 1px solid var(--divider);
   scrollbar-width: none;
 }
@@ -586,10 +609,7 @@ button {
   white-space: nowrap;
 }
 
-.cat-pill.active {
-  background: var(--green);
-  color: #ffffff;
-}
+.cat-pill.active { background: var(--green); color: #ffffff; }
 
 .market-grid {
   display: grid;
@@ -611,8 +631,7 @@ button {
 .listing-thumb {
   width: 100%;
   aspect-ratio: 4 / 3;
-  object-fit: cover;
-  background: linear-gradient(135deg, #d7efe1, #eef5ff);
+  background: linear-gradient(135deg, #d7efe1, #dcecff);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -634,299 +653,131 @@ button {
   color: #ffffff;
 }
 
-.listing-body {
-  padding: 8px 10px 10px;
+.listing-body { padding: 8px 10px 10px; }
+.listing-price { color: var(--green); font-weight: 700; font-size: 15px; }
+.listing-title { font-weight: 600; font-size: 13.5px; margin-top: 2px; }
+.listing-loc { font-size: 12px; color: var(--text-muted); margin-top: 3px; }
+
+/* Profile */
+.profile-cover { height: 165px; background: linear-gradient(135deg, #1b4332, #2d6a4f, #52b788); position: relative; }
+.profile-head-body { padding: 0 16px 14px; background: var(--surface); border-bottom: 1px solid var(--divider); }
+.profile-avatar-row { display: flex; align-items: flex-end; gap: 14px; margin-top: -46px; position: relative; z-index: 2; }
+.profile-avatar-lg { width: 94px; height: 94px; font-size: 30px; border: 3px solid var(--surface); box-shadow: 0 0 0 3px var(--green-ring); }
+.profile-stats-row { display: flex; gap: 16px; margin-top: 8px; font-size: 14px; }
+.profile-actions-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+.friend-tiles-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+.friend-tile { text-align: left; border: 1px solid var(--divider); border-radius: var(--radius-sm); padding: 8px; background: var(--surface); }
+
+/* Chat & Mediator */
+.chat-screen { display: flex; flex-direction: column; height: calc(100dvh - 114px); background: var(--surface); }
+.chat-topbar { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; border-bottom: 1px solid var(--divider); gap: 8px; background: var(--surface); }
+.linked-listing-card { margin: 8px 12px 4px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--bg); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.role-cards-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 10px 12px 6px; }
+.role-card { background: var(--surface-alt); border-radius: var(--radius-sm); padding: 8px 6px; text-align: center; font-size: 12.5px; }
+.fee-banner { margin: 6px 12px 8px; padding: 12px; border-radius: var(--radius-md); background: var(--surface-green); border: 1px solid rgba(0, 135, 67, 0.22); color: var(--green); }
+.fee-pills { display: flex; gap: 8px; margin: 8px 0 6px; flex-wrap: wrap; }
+.fee-pill { background: var(--surface); color: var(--green); padding: 4px 12px; border-radius: var(--radius-pill); font-weight: 700; font-size: 13px; }
+.chat-messages { flex: 1; overflow-y: auto; padding: 8px 12px; display: flex; flex-direction: column; gap: 8px; }
+.msg-row { display: flex; align-items: flex-end; gap: 8px; max-width: 85%; }
+.msg-row.out { align-self: flex-end; flex-direction: row-reverse; }
+.msg-row.sys { align-self: center; max-width: 100%; font-size: 12px; color: var(--text-muted); padding: 4px 10px; }
+.bubble { padding: 9px 13px; border-radius: 18px; font-size: 14.5px; line-height: 1.45; word-break: break-word; }
+.bubble.in { background: var(--surface-alt); color: var(--text); border-bottom-left-radius: 6px; }
+.bubble.out { background: var(--green); color: #ffffff; border-bottom-right-radius: 6px; }
+.voice-bubble { display: flex; align-items: center; gap: 10px; min-width: 210px; }
+.voice-play-btn { width: 34px; height: 34px; border-radius: 50%; background: var(--green); color: #ffffff; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.bubble.out .voice-play-btn { background: #ffffff; color: var(--green); }
+.waveform { display: flex; align-items: center; gap: 2.5px; height: 26px; flex: 1; }
+.wave-bar { width: 3px; border-radius: 2px; background: #9ca3af; }
+.wave-bar.played { background: var(--green); }
+.chat-composer { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-top: 1px solid var(--divider); background: var(--surface); }
+.chat-input { flex: 1; background: var(--surface-alt); border: none; border-radius: var(--radius-pill); padding: 10px 14px; outline: none; }
+.sticker-tray { display: flex; gap: 6px; overflow-x: auto; padding: 6px 10px; border-top: 1px solid var(--divider); background: var(--surface); }
+.sticker-chip { padding: 6px 12px; border-radius: var(--radius-pill); background: var(--surface-green); color: var(--green); font-size: 13px; font-weight: 600; white-space: nowrap; }
+
+/* Full-Screen My Day Story Viewer & Photo Lightbox */
+.story-viewer {
+  position: fixed;
+  inset: 0;
+  background: #0b1220;
+  color: #ffffff;
+  z-index: 80;
+  display: flex;
+  flex-direction: column;
+  max-width: 430px;
+  margin: 0 auto;
 }
 
-.listing-price {
-  color: var(--green);
-  font-weight: 700;
-  font-size: 15px;
-}
-
-.listing-title {
-  font-weight: 600;
-  font-size: 13.5px;
-  margin-top: 2px;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
+.story-progress {
+  height: 3px;
+  background: rgba(255, 255, 255, 0.28);
+  margin: 10px 12px 6px;
+  border-radius: 2px;
   overflow: hidden;
 }
 
-.listing-loc {
-  font-size: 12px;
-  color: var(--text-muted);
-  margin-top: 3px;
-}
-
-/* Profile (matches 37068.png) */
-.profile-cover {
-  height: 170px;
-  background: linear-gradient(135deg, #1b4332, #2d6a4f, #52b788);
-  position: relative;
-}
-
-.profile-cover img {
-  width: 100%;
+.story-progress-fill {
   height: 100%;
-  object-fit: cover;
+  width: 68%;
+  background: #ffffff;
 }
 
-.profile-head-body {
-  padding: 0 16px 14px;
-  border-bottom: 1px solid var(--divider);
-}
-
-.profile-avatar-row {
-  display: flex;
-  align-items: flex-end;
-  gap: 14px;
-  margin-top: -46px;
-  position: relative;
-  z-index: 2;
-}
-
-.profile-avatar-lg {
-  width: 96px;
-  height: 96px;
-  font-size: 30px;
-  border: 3px solid var(--surface);
-  box-shadow: 0 0 0 3px var(--green-ring);
-}
-
-.profile-stats-row {
-  display: flex;
-  gap: 16px;
-  margin-top: 8px;
-  font-size: 14px;
-}
-
-.profile-actions-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  margin-top: 14px;
-}
-
-.friend-tiles-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  margin-top: 10px;
-}
-
-.friend-tile {
-  text-align: left;
-  border: 1px solid var(--divider);
-  border-radius: var(--radius-sm);
-  padding: 8px;
-  background: var(--surface);
-}
-
-/* Messenger & Mediator Chat (matches 37064.png, 37065.png, 37066.png) */
-.chat-screen {
-  display: flex;
-  flex-direction: column;
-  height: calc(100dvh - 102px);
-  background: var(--bg);
-}
-
-.chat-topbar {
+.story-viewer-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 12px;
-  border-bottom: 1px solid var(--divider);
-  gap: 8px;
-  background: var(--surface);
+  padding: 6px 14px;
 }
 
-.linked-listing-card {
-  margin: 10px 12px 4px;
-  padding: 10px 12px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--surface);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.role-cards-row {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  padding: 10px 12px 6px;
-}
-
-.role-card {
-  background: var(--surface-alt);
-  border-radius: var(--radius-sm);
-  padding: 8px 6px;
-  text-align: center;
-  font-size: 12.5px;
-}
-
-.fee-banner {
-  margin: 6px 12px 8px;
-  padding: 12px;
-  border-radius: var(--radius-md);
-  background: var(--surface-green);
-  border: 1px solid rgba(0, 135, 67, 0.22);
-  color: var(--green);
-}
-
-.fee-pills {
-  display: flex;
-  gap: 8px;
-  margin: 8px 0 6px;
-  flex-wrap: wrap;
-}
-
-.fee-pill {
-  background: var(--surface);
-  color: var(--green);
-  padding: 4px 12px;
-  border-radius: var(--radius-pill);
-  font-weight: 700;
-  font-size: 13px;
-}
-
-.chat-messages {
+.story-viewer-body {
   flex: 1;
-  overflow-y: auto;
-  padding: 8px 12px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-}
-
-.msg-row {
-  display: flex;
-  align-items: flex-end;
-  gap: 8px;
-  max-width: 85%;
-}
-
-.msg-row.out {
-  align-self: flex-end;
-  flex-direction: row-reverse;
-}
-
-.msg-row.sys {
-  align-self: center;
-  max-width: 100%;
-  font-size: 12px;
-  color: var(--text-muted);
-  padding: 4px 10px;
-}
-
-.bubble {
-  padding: 9px 13px;
-  border-radius: 18px;
-  font-size: 14.5px;
-  line-height: 1.45;
-  word-break: break-word;
-}
-
-.bubble.in {
-  background: var(--surface-alt);
-  color: var(--text);
-  border-bottom-left-radius: 6px;
-}
-
-.bubble.out {
-  background: var(--green);
-  color: #ffffff;
-  border-bottom-right-radius: 6px;
-}
-
-.voice-bubble {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 210px;
-}
-
-.voice-play-btn {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background: var(--green);
-  color: #ffffff;
-  display: inline-flex;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
+  padding: 20px;
+  text-align: center;
+  background: linear-gradient(160deg, #008743, #11385e);
+  position: relative;
 }
 
-.bubble.out .voice-play-btn {
-  background: #ffffff;
-  color: var(--green);
+.story-viewer-body img {
+  max-width: 100%;
+  max-height: 62dvh;
+  border-radius: 14px;
+  object-fit: contain;
 }
 
-.waveform {
+.story-viewer-foot {
+  padding: 12px 14px calc(14px + env(safe-area-inset-bottom, 0px));
+  background: rgba(0, 0, 0, 0.72);
   display: flex;
-  align-items: center;
-  gap: 2.5px;
-  height: 26px;
-  flex: 1;
+  flex-direction: column;
+  gap: 10px;
 }
 
-.wave-bar {
-  width: 3px;
-  border-radius: 2px;
-  background: #9ca3af;
-}
-
-.wave-bar.played { background: var(--green); }
-.bubble.out .wave-bar { background: rgba(255, 255, 255, 0.45); }
-.bubble.out .wave-bar.played { background: #ffffff; }
-
-.chat-composer {
+.story-react-row {
   display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 10px;
-  border-top: 1px solid var(--divider);
-  background: var(--surface);
+  gap: 10px;
+  justify-content: center;
 }
 
-.chat-input {
-  flex: 1;
-  background: var(--surface-alt);
-  border: none;
+.story-react-btn {
+  padding: 8px 16px;
   border-radius: var(--radius-pill);
-  padding: 10px 14px;
-  outline: none;
-}
-
-.sticker-tray {
-  display: flex;
-  gap: 6px;
-  overflow-x: auto;
-  padding: 6px 10px;
-  border-top: 1px solid var(--divider);
-  background: var(--surface);
-}
-
-.sticker-chip {
-  padding: 6px 12px;
-  border-radius: var(--radius-pill);
-  background: var(--surface-green);
-  color: var(--green);
-  font-size: 13px;
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  font-size: 15px;
   font-weight: 600;
-  white-space: nowrap;
-  border: 1px solid rgba(0, 135, 67, 0.18);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
-/* Reels Full-Height Vertical Card */
+/* Reels */
 .reel-card {
-  height: calc(100dvh - 140px);
-  min-height: 460px;
+  height: calc(100dvh - 130px);
+  min-height: 450px;
   background: #0d1117;
   color: #ffffff;
   position: relative;
@@ -937,12 +788,12 @@ button {
   border-bottom: 2px solid #1f2937;
 }
 
-/* Bottom Sheets & Overlays */
+/* Sheets & Drawers */
 .sheet-backdrop {
   position: fixed;
   inset: 0;
   background: rgba(17, 24, 39, 0.5);
-  z-index: 60;
+  z-index: 65;
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -960,48 +811,16 @@ button {
   box-shadow: var(--shadow-md);
 }
 
-.sheet-handle {
-  width: 40px;
-  height: 4px;
-  border-radius: 2px;
-  background: var(--border);
-  margin: 0 auto 12px;
-}
-
-.field-group {
-  margin-bottom: 12px;
-}
-
-.field-label {
-  display: block;
-  font-weight: 600;
-  font-size: 13.5px;
-  margin-bottom: 5px;
-}
-
-.field-input, .field-textarea, .field-select {
-  width: 100%;
-  padding: 10px 12px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--text);
-}
-
-.field-textarea { min-height: 92px; resize: vertical; }
-
-.list-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 10px 14px;
-  border-bottom: 1px solid var(--divider);
-}
+.sheet-handle { width: 40px; height: 4px; border-radius: 2px; background: var(--border); margin: 0 auto 12px; }
+.field-group { margin-bottom: 12px; }
+.field-label { display: block; font-weight: 600; font-size: 13.5px; margin-bottom: 5px; }
+.field-input, .field-textarea, .field-select { width: 100%; padding: 10px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+.field-textarea { min-height: 90px; resize: vertical; }
+.list-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; background: var(--surface); border-bottom: 1px solid var(--divider); }
 
 .toast {
   position: fixed;
-  bottom: 24px;
+  bottom: 72px;
   left: 50%;
   transform: translateX(-50%);
   background: #111827;
@@ -1009,20 +828,16 @@ button {
   padding: 10px 16px;
   border-radius: var(--radius-pill);
   font-size: 13px;
-  z-index: 90;
+  z-index: 95;
   box-shadow: var(--shadow-md);
   max-width: 90%;
   text-align: center;
 }
 
-/* 320px Small-Phone Safe Refinements */
 @media (max-width: 340px) {
   .ppw-brand { font-size: 17px; }
-  .icon-btn { width: 34px; height: 34px; }
-  .ppw-tab { font-size: 10px; }
+  .icon-btn, .menu-btn { width: 34px; height: 34px; }
   .profile-avatar-lg { width: 80px; height: 80px; }
-  .btn { padding: 0 11px; font-size: 13px; }
-  .market-grid { gap: 8px; padding: 10px; }
 }
 
   </style>
@@ -1633,6 +1448,9 @@ class PPWEngine {
     if (!['public', 'friends'].includes(visibility)) {
       throw new Error('Invalid visibility');
     }
+    if (photos.length > 6) {
+      throw new Error('ပို့စ်တစ်ခုလျှင် ဓာတ်ပုံ အများဆုံး ၆ ပုံသာ တင်နိုင်ပါသည်။');
+    }
     const validatedPhotos = photos.map((p) => {
       if (typeof p === 'string') return { url: p, compressed: true };
       const check = validatePhotoFile(p);
@@ -1842,11 +1660,64 @@ class PPWEngine {
       visibility,
       createdAt: now,
       expiresAt: now + STORY_TTL_MS,
+      viewers: [],
       reactions: [],
       replies: []
     };
     this.stories.set(id, story);
     return story;
+  }
+
+  viewStory(storyId, viewerUid) {
+    const story = this.stories.get(storyId);
+    if (!story) throw new Error('Story not found');
+    if (viewerUid !== story.authorUid && !story.viewers.includes(viewerUid)) {
+      story.viewers.push(viewerUid);
+    }
+    const isOwner = viewerUid === story.authorUid;
+    return {
+      story,
+      isOwner,
+      viewerCount: isOwner ? story.viewers.length : null,
+      viewers: isOwner ? story.viewers.map((uid) => this.users.get(uid)).filter(Boolean) : []
+    };
+  }
+
+  reactToStory(storyId, uid, reaction) {
+    const allowed = ['like', 'love', 'haha'];
+    if (!allowed.includes(reaction)) throw new Error('Invalid story reaction');
+    const story = this.stories.get(storyId);
+    if (!story) throw new Error('Story not found');
+    story.reactions.push({ uid, reaction, createdAt: this.nowFn() });
+    if (story.authorUid !== uid) {
+      const actor = this.users.get(uid);
+      const emoji = reaction === 'love' ? '❤️' : reaction === 'haha' ? '😂' : '👍';
+      this._pushNotification(story.authorUid, {
+        type: 'story_reaction',
+        actorUid: uid,
+        storyId,
+        message: `${actor?.displayName || 'အသုံးပြုသူ'} က သင့် My Day ကို ${emoji} တုံ့ပြန်ခဲ့ပါသည်။`
+      });
+    }
+    return story.reactions;
+  }
+
+  replyToStory(storyId, uid, text) {
+    const story = this.stories.get(storyId);
+    if (!story) throw new Error('Story not found');
+    const clean = String(text || '').trim().slice(0, 300);
+    if (!clean) throw new Error('စာသားထည့်သွင်းပါ။');
+    story.replies.push({ uid, text: clean, createdAt: this.nowFn() });
+    if (story.authorUid !== uid) {
+      const actor = this.users.get(uid);
+      this._pushNotification(story.authorUid, {
+        type: 'story_reply',
+        actorUid: uid,
+        storyId,
+        message: `${actor?.displayName || 'အသုံးပြုသူ'} က သင့် My Day ကို စာပြန်ခဲ့ပါသည်: "${clean}"`
+      });
+    }
+    return story.replies;
   }
 
   getActiveStories(viewerUid) {
@@ -2430,7 +2301,6 @@ function seedLocalFixtures(engine) {
   kolin.profile.telegram = { username: 'kolin_med', showOnProfile: true };
   engine.presence.set(kolin.uid, { online: false, lastSeen: now - 2 * 3600 * 1000 });
 
-  // Pending Bluemark application for Admin Review demo
   engine.submitBluemarkApplication({
     uid: may.uid,
     telegramUsername: '@maythae_sample',
@@ -2439,7 +2309,6 @@ function seedLocalFixtures(engine) {
     consent: true
   });
 
-  // Friendships
   engine.sendFriendRequest(may.uid, thiha.uid);
   engine.acceptFriendRequest(thiha.uid, may.uid);
   engine.sendFriendRequest(may.uid, nway.uid);
@@ -2447,7 +2316,6 @@ function seedLocalFixtures(engine) {
   engine.sendFriendRequest(may.uid, kolin.uid);
   engine.acceptFriendRequest(kolin.uid, may.uid);
 
-  // Sample Post + Poll + Story + Reel + Marketplace Listing + Sales Chat
   engine.createPost({
     authorUid: may.uid,
     text: 'ဖြေးဖြေး ဝယ်ကနေ မင်္ဂလာပါ။ ညနေခင်းလေးက ဒီနေ့ ပိုလှတယ် ☕',
@@ -2463,7 +2331,12 @@ function seedLocalFixtures(engine) {
       options: ['Logo & Banner Package', 'Social Media Management']
     }
   });
-  engine.createStory({ authorUid: may.uid, text: 'ညနေခင်း အမှတ်တရ ✨', visibility: 'public' });
+
+  const s1 = engine.createStory({ authorUid: may.uid, text: 'ညနေခင်း အမှတ်တရ ✨', visibility: 'public' });
+  engine.viewStory(s1.id, thiha.uid);
+  engine.viewStory(s1.id, nway.uid);
+  engine.createStory({ authorUid: thiha.uid, text: 'ဒီဇိုင်းအသစ်တွေ ရောက်ပါပြီ 🎨', visibility: 'public' });
+
   engine.publishReel({ authorUid: founder.uid, videoUrl: 'local://reel-intro.mp4', caption: 'ဖြေးဖြေး ဝယ် ၁၅ စက္ကန့် မိတ်ဆက်', durationSec: 12 });
 
   const listing = engine.createListing({
@@ -2492,7 +2365,28 @@ function seedLocalFixtures(engine) {
   engine.sendMessage({ roomId: salesChat.id, senderUid: thiha.uid, type: 'voice', voiceUrl: 'local://voice_sample.webm', voiceDurationSec: 8 });
   engine.sendMessage({ roomId: salesChat.id, senderUid: may.uid, text: 'အဆင်ပြေပါတယ်။ ကြားခံနဲ့ ဆက်လုပ်ရအောင်။' });
 
-  return { founderUid: founder.uid, buyerUid: may.uid, sellerUid: thiha.uid, medOnlineUid: nway.uid, medOfflineUid: kolin.uid, salesChatId: salesChat.id };
+  return { founderUid: founder.uid, buyerUid: may.uid, sellerUid: thiha.uid };
+}
+
+function renderPhotoGrid(post) {
+  const photos = post.photos || [];
+  if (!photos.length) return '';
+  const total = photos.length;
+  const shown = photos.slice(0, 4);
+  const extra = total > 4 ? total - 4 : 0;
+
+  return `
+    <div class="photo-grid cnt-${Math.min(total, 6)}">
+      ${shown
+        .map(
+          (ph, idx) => `
+        <button class="photo-cell" data-action="open-lightbox" data-post-id="${esc(post.id)}" data-photo-idx="${idx}">
+          <img src="${esc(ph.url)}" alt="Post photo ${idx + 1}" />
+          ${idx === 3 && extra > 0 ? `<div class="photo-more-overlay">+${extra}</div>` : ''}
+        </button>`
+        )
+        .join('')}
+    </div>`;
 }
 
 async function mountPPWApp(rootEl) {
@@ -2509,6 +2403,8 @@ async function mountPPWApp(rootEl) {
     reactionPickerPostId: null,
     commentPostId: null,
     activeStoryId: null,
+    lightboxPostId: null,
+    lightboxIdx: 0,
     activeChatId: null,
     profileViewUid: null,
     selectedListingId: null,
@@ -2516,7 +2412,6 @@ async function mountPPWApp(rootEl) {
     recordingVoice: false,
     toastMsg: '',
     toastTimer: null,
-    pendingPhoto: null,
     firebaseConnected: Boolean(live && live.connected)
   };
 
@@ -2530,12 +2425,20 @@ async function mountPPWApp(rootEl) {
     render();
   }
 
-  // Android WebView Back & Audio Lifecycle Bridges
   window.PPW_HANDLE_BACK = () => {
+    if (uiState.activeStoryId) {
+      uiState.activeStoryId = null;
+      render();
+      return 'handled';
+    }
+    if (uiState.lightboxPostId) {
+      uiState.lightboxPostId = null;
+      render();
+      return 'handled';
+    }
     const res = engine.nav.handleBack();
     if (res.action === 'closed_sheet') {
       uiState.commentPostId = null;
-      uiState.activeStoryId = null;
       uiState.selectedListingId = null;
       uiState.reactionPickerPostId = null;
       render();
@@ -2566,11 +2469,8 @@ async function mountPPWApp(rootEl) {
   };
 
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) {
-      window.PPW_PAUSE_ALL_MEDIA();
-    } else {
-      engine.audio.onForeground();
-    }
+    if (document.hidden) window.PPW_PAUSE_ALL_MEDIA();
+    else engine.audio.onForeground();
   });
 
   function currentUser() {
@@ -2581,49 +2481,31 @@ async function mountPPWApp(rootEl) {
     return engine.nav.screenStack[engine.nav.screenStack.length - 1] || null;
   }
 
+  // Clean Top Header: ☰ + ဖြေးဖြေး ဝယ် | + Search Bell (Far Right)
   function renderHeader() {
-    const unread = formatUnreadBadge(engine.getUnreadMessageCount(uiState.currentUid));
     const unreadNotifs = (engine.notifications.get(uiState.currentUid) || []).filter((n) => !n.read).length;
     const notifBadge = formatUnreadBadge(unreadNotifs);
-    const tabs = [
-      { id: 'home', label: 'Home', icon: '⌂' },
-      { id: 'reels', label: 'Reels', icon: '▶' },
-      { id: 'marketplace', label: 'Market', icon: '🛍' },
-      { id: 'people', label: 'People', icon: '👥' },
-      { id: 'notifications', label: 'Alerts', icon: '🔔', badge: notifBadge },
-      { id: 'profile', label: 'Profile', icon: '👤' }
-    ];
 
     return `
       <header class="ppw-header">
         <div class="ppw-header-top">
-          <div class="ppw-brand">ဖြေးဖြေး ဝယ်</div>
+          <div class="ppw-brand-left">
+            <button class="menu-btn" data-action="open-menu" aria-label="Menu">☰</button>
+            <div class="ppw-brand">ဖြေးဖြေး ဝယ်</div>
+          </div>
           <div class="ppw-header-actions">
             <button class="icon-btn" data-action="open-create" aria-label="Create">＋</button>
             <button class="icon-btn" data-action="open-search" aria-label="Search">🔍</button>
-            <button class="icon-btn" data-action="open-messenger" aria-label="Messenger">
-              💬
-              ${unread ? `<span class="badge-red">${esc(unread)}</span>` : ''}
+            <button class="icon-btn" data-action="open-notifications" aria-label="Notifications">
+              🔔
+              ${notifBadge ? `<span class="badge-red">${esc(notifBadge)}</span>` : ''}
             </button>
-            <button class="icon-btn" data-action="toggle-dark" aria-label="Dark Mode">${uiState.darkMode ? '☀️' : '🌙'}</button>
           </div>
         </div>
-        <nav class="ppw-tabs" role="tablist">
-          ${tabs
-            .map(
-              (t) => `
-            <button class="ppw-tab ${engine.nav.activeTab === t.id && !topScreen() ? 'active' : ''}" data-tab="${t.id}">
-              <span>${t.icon}</span>
-              <span>${t.label}</span>
-              ${t.badge ? `<span class="tab-dot">${esc(t.badge)}</span>` : ''}
-            </button>`
-            )
-            .join('')}
-        </nav>
       </header>
       <div class="mode-strip">
-        <span>${uiState.firebaseConnected ? '🟢 Firebase Live Connected' : '🧪 Local Test Mode (Firebase config not set)'}</span>
-        <select data-action="switch-account" aria-label="Switch test account">
+        <span>${uiState.firebaseConnected ? '🟢 Firebase Live' : '🧪 Preview Mode'}</span>
+        <select data-action="switch-account" aria-label="Switch account">
           ${[...engine.users.values()]
             .map(
               (u) =>
@@ -2637,6 +2519,38 @@ async function mountPPWApp(rootEl) {
     `;
   }
 
+  // Facebook-Style Bottom 6-Icon Dock: Home, Reels, Marketplace, People, Messenger, Profile
+  function renderBottomNav() {
+    const unreadChat = formatUnreadBadge(engine.getUnreadMessageCount(uiState.currentUid));
+    const me = currentUser();
+    const scr = topScreen();
+    const active = scr ? scr.view : engine.nav.activeTab;
+
+    return `
+      <nav class="ppw-bottom-nav" role="tablist" aria-label="Main navigation">
+        <button class="ppw-bnav-btn ${active === 'home' ? 'active' : ''}" data-tab="home" aria-label="Home">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>
+        </button>
+        <button class="ppw-bnav-btn ${active === 'reels' ? 'active' : ''}" data-tab="reels" aria-label="Reels">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="16" rx="3"/><polygon points="10 9 16 12 10 15 10 9" fill="currentColor" stroke="none"/></svg>
+        </button>
+        <button class="ppw-bnav-btn ${active === 'marketplace' ? 'active' : ''}" data-tab="marketplace" aria-label="Marketplace">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 9l1.5-5h15L21 9M4 9h16v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V9z"/><path d="M9 14h6"/></svg>
+        </button>
+        <button class="ppw-bnav-btn ${active === 'people' ? 'active' : ''}" data-tab="people" aria-label="People">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.2 2.9-5.5 6.5-5.5s6.5 2.3 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17.5 14.5c2.2.3 4 1.8 4 4.5"/></svg>
+        </button>
+        <button class="ppw-bnav-btn ${active === 'messenger' || active === 'chat' ? 'active' : ''}" data-tab="messenger" aria-label="Messenger">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.4 0-2.7-.3-3.9-.9L3 21l1.9-5.1A8.5 8.5 0 1 1 21 11.5z"/></svg>
+          ${unreadChat ? `<span class="bnav-badge">${esc(unreadChat)}</span>` : ''}
+        </button>
+        <button class="ppw-bnav-btn ${active === 'profile' ? 'active' : ''}" data-tab="profile" aria-label="Profile">
+          <span class="bnav-avatar">${esc(initials(me.displayName))}</span>
+        </button>
+      </nav>
+    `;
+  }
+
   function renderHome() {
     const me = currentUser();
     const stories = engine.getActiveStories(uiState.currentUid);
@@ -2647,25 +2561,27 @@ async function mountPPWApp(rootEl) {
         <div class="composer-row">
           <div class="avatar ring-green">${esc(initials(me.displayName))}</div>
           <button class="composer-input-btn" data-action="open-post-composer">သင့်စိတ်ထဲ ဘာတွေရှိလဲ…</button>
-        </div>
-        <div class="composer-actions">
-          <button data-action="open-post-composer">🖼️ ဓာတ်ပုံ / ဗီဒီယို</button>
-          <button data-action="open-post-composer">😊 ခံစားချက် / Poll</button>
+          <button class="icon-btn" style="color:var(--green);" data-action="open-post-composer" title="ပုံ ၆ ပုံအထိ တင်မည်">🖼️</button>
         </div>
       </section>
 
       <section class="stories-strip" aria-label="My Day">
         <button class="story-card create" data-action="open-story-composer">
           <span class="story-plus">+</span>
-          <span style="font-size:12px;font-weight:700;">Story တင်မည်</span>
+          <span style="font-size:12.5px;font-weight:700;">My Day တင်မည်</span>
         </button>
         ${stories
           .map((s) => {
             const author = engine.users.get(s.authorUid);
+            const isOwn = s.authorUid === uiState.currentUid;
             return `
             <button class="story-card" data-action="view-story" data-story-id="${esc(s.id)}">
+              ${s.imageUrl ? `<img class="story-bg" src="${esc(s.imageUrl)}" alt="My Day" />` : ''}
               <div class="avatar ring-green" style="width:32px;height:32px;font-size:12px;">${esc(initials(author?.displayName))}</div>
-              <div style="font-size:12px;font-weight:700;">${esc(author?.displayName)}</div>
+              <div>
+                ${isOwn ? `<div style="font-size:10.5px;background:rgba(0,0,0,0.45);padding:2px 6px;border-radius:999px;display:inline-block;margin-bottom:3px;">👁 ${s.viewers.length}</div>` : ''}
+                <div style="font-size:12px;font-weight:700;text-shadow:0 1px 3px rgba(0,0,0,0.6);">${esc(author?.displayName)}</div>
+              </div>
             </button>`;
           })
           .join('')}
@@ -2699,11 +2615,7 @@ async function mountPPWApp(rootEl) {
               </div>
               ${post.text ? `<div class="post-body">${esc(post.text)}</div>` : ''}
               ${post.priceMmk ? `<div class="post-price-pill">💰 ${esc(formatMmk(post.priceMmk))}</div>` : ''}
-              ${
-                post.photos.length
-                  ? `<img class="post-photo" src="${esc(post.photos[0].url)}" alt="Post photo" />`
-                  : ''
-              }
+              ${renderPhotoGrid(post)}
               ${
                 post.poll
                   ? `<div class="poll-box">
@@ -2754,7 +2666,7 @@ async function mountPPWApp(rootEl) {
   function renderReels() {
     const reels = [...engine.reels.values()].sort((a, b) => b.createdAt - a.createdAt);
     return `
-      <div style="padding:10px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--divider);">
+      <div style="padding:10px 14px;display:flex;justify-content:space-between;align-items:center;background:var(--surface);border-bottom:1px solid var(--divider);">
         <strong>Reels (အများဆုံး ၁၅ စက္ကန့်)</strong>
         <button class="btn btn-green btn-sm" data-action="open-reel-composer">+ Reel တင်မည်</button>
       </div>
@@ -2790,7 +2702,7 @@ async function mountPPWApp(rootEl) {
   function renderMarketplace() {
     const items = engine.listMarketplace({ category: uiState.marketCategory });
     return `
-      <div style="padding:10px 14px 4px;display:flex;justify-content:space-between;align-items:center;">
+      <div style="padding:10px 14px 4px;display:flex;justify-content:space-between;align-items:center;background:var(--surface);">
         <strong style="font-size:17px;">Marketplace</strong>
         <button class="btn btn-green btn-sm" data-action="open-listing-composer">+ ရောင်းမည်</button>
       </div>
@@ -2825,16 +2737,16 @@ async function mountPPWApp(rootEl) {
     const people = engine.findPeople(uiState.peopleQuery).filter((u) => u.uid !== uiState.currentUid);
 
     return `
-      <div style="padding:12px 14px;display:flex;justify-content:space-between;align-items:center;">
+      <div style="padding:12px 14px;display:flex;justify-content:space-between;align-items:center;background:var(--surface);">
         <strong style="font-size:18px;">သူငယ်ချင်းများ</strong>
         <button class="btn btn-outline-green btn-sm" data-action="copy-invite">ဖိတ်မည်</button>
       </div>
-      <div style="padding:0 14px 10px;">
+      <div style="padding:0 14px 10px;background:var(--surface);border-bottom:1px solid var(--divider);">
         <input class="field-input" style="border-radius:999px;background:var(--surface-alt);border:none;" placeholder="🔍 အမည် / Fri ID နဲ့ ရှာရန်" value="${esc(uiState.peopleQuery)}" data-input="people-search" />
       </div>
       ${
         reqs.length
-          ? `<div style="padding:6px 14px;font-size:13px;font-weight:700;color:var(--green);">သူငယ်ချင်း ဖိတ်ခေါ်မှုများ (${reqs.length})</div>
+          ? `<div style="padding:8px 14px;font-size:13px;font-weight:700;color:var(--green);">သူငယ်ချင်း ဖိတ်ခေါ်မှုများ (${reqs.length})</div>
              ${reqs
                .map((r) => {
                  const sender = engine.users.get(r.fromUid);
@@ -2881,9 +2793,10 @@ async function mountPPWApp(rootEl) {
   function renderNotifications() {
     const list = engine.notifications.get(uiState.currentUid) || [];
     return `
-      <div style="padding:12px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--divider);">
-        <strong style="font-size:17px;">အသိပေးချက်များ</strong>
-        <button class="btn btn-gray btn-sm" data-action="mark-notifs-read">အားလုံးဖတ်ပြီး</button>
+      <div class="chat-topbar">
+        <button class="btn btn-gray btn-sm" data-action="go-back">← နောက်သို့</button>
+        <strong>အသိပေးချက်များ</strong>
+        <button class="btn btn-gray btn-sm" data-action="mark-notifs-read">ဖတ်ပြီး</button>
       </div>
       ${
         list.length === 0
@@ -2931,44 +2844,34 @@ async function mountPPWApp(rootEl) {
         <div class="profile-actions-row">
           ${
             isOwner
-              ? `<button class="btn btn-green" data-action="open-story-composer">+ Add to Story</button>
-                 <button class="btn btn-gray" data-action="open-edit-profile">Edit Profile</button>`
+              ? `<button class="btn btn-green" data-action="open-story-composer">+ My Day</button>
+                 <button class="btn btn-gray" data-action="open-bluemark-apply">🛡️ Bluemark</button>`
               : `<button class="btn btn-green" data-action="follow-user" data-uid="${esc(targetUid)}">${prof.isFollowing ? 'Following' : '+ Follow'}</button>
                  <button class="btn btn-gray" data-action="start-dm" data-uid="${esc(targetUid)}">💬 စာပို့မည်</button>`
           }
         </div>
         ${
-          isOwner
-            ? `<div style="display:flex;flex-direction:column;gap:8px;margin-top:10px;">
-                <button class="btn btn-soft-green btn-block" data-action="open-bluemark-apply">🛡️ Bluemark လျှောက်ထားရန် (${esc(prof.bluemark?.status || 'none')})</button>
-                ${
-                  uiState.currentUid === FOUNDER_UID
-                    ? `<button class="btn btn-outline-green btn-block" data-action="open-bluemark-review">🔒 Bluemark စစ်ဆေးရန် (Admin · ပိုင်ဇော်ထက်)</button>`
-                    : ''
-                }
-                ${
-                  prof.bluemark?.status === 'approved'
-                    ? `<button class="btn btn-gray btn-block" data-action="toggle-mediator-optin">
-                        ကြားခံအဖြစ် ပါဝင်မည်: ${prof.mediatorOptIn ? '✅ ဖွင့်ထားသည်' : '⚪ ပိတ်ထားသည်'}
-                      </button>`
-                    : ''
-                }
-              </div>`
-            : `<div style="display:flex;gap:8px;margin-top:8px;">
+          isOwner && uiState.currentUid === FOUNDER_UID
+            ? `<button class="btn btn-outline-green btn-block" style="margin-top:8px;" data-action="open-bluemark-review">🔒 Bluemark စစ်ဆေးရန် (Admin · ပိုင်ဇော်ထက်)</button>`
+            : ''
+        }
+        ${
+          isOwner && prof.bluemark?.status === 'approved'
+            ? `<button class="btn btn-gray btn-block" style="margin-top:8px;" data-action="toggle-mediator-optin">ကြားခံအဖြစ် ပါဝင်မည်: ${prof.mediatorOptIn ? '✅ ဖွင့်ထားသည်' : '⚪ ပိတ်ထားသည်'}</button>`
+            : ''
+        }
+        ${
+          !isOwner
+            ? `<div style="display:flex;gap:8px;margin-top:8px;">
                 ${!prof.isFriend ? `<button class="btn btn-outline-green btn-sm" style="flex:1;" data-action="add-friend" data-uid="${esc(targetUid)}">သူငယ်ချင်းပေါင်း</button>` : ''}
                 <button class="btn btn-gray btn-sm" data-action="block-user" data-uid="${esc(targetUid)}">Block</button>
                 <button class="btn btn-gray btn-sm" data-action="report-user" data-uid="${esc(targetUid)}">Report</button>
               </div>`
+            : ''
         }
       </div>
 
-      <div style="padding:12px 16px;border-bottom:1px solid var(--divider);">
-        <strong style="font-size:15px;">ကိုယ်ရေးအကျဉ်း</strong>
-        ${prof.location ? `<div style="margin-top:6px;font-size:14px;color:var(--text-muted);">📍 ${esc(prof.location)}</div>` : ''}
-        ${prof.telegram?.username ? `<div style="margin-top:4px;font-size:14px;color:var(--bluemark);">🔗 Telegram: @${esc(prof.telegram.username)}</div>` : ''}
-      </div>
-
-      <div style="padding:12px 16px;border-bottom:6px solid var(--surface-alt);">
+      <div style="padding:12px 16px;background:var(--surface);margin-top:8px;border-top:1px solid var(--divider);border-bottom:1px solid var(--divider);">
         <div style="display:flex;justify-content:space-between;align-items:center;">
           <strong>သူငယ်ချင်း: <span style="color:var(--green);">${prof.friendCount}</span></strong>
           <span style="font-size:12px;color:var(--text-muted);">${esc(prof.displayName)} ၏ သူငယ်ချင်းများ</span>
@@ -2986,7 +2889,7 @@ async function mountPPWApp(rootEl) {
         </div>
       </div>
 
-      <div>
+      <div style="margin-top:8px;">
         ${userPosts
           .map(
             (p) => `
@@ -3001,6 +2904,7 @@ async function mountPPWApp(rootEl) {
               </div>
             </div>
             <div class="post-body">${esc(p.text)}</div>
+            ${renderPhotoGrid(p)}
           </div>`
           )
           .join('')}
@@ -3015,9 +2919,8 @@ async function mountPPWApp(rootEl) {
 
     return `
       <div class="chat-topbar">
-        <button class="btn btn-gray btn-sm" data-action="go-back">← နောက်သို့</button>
-        <strong>Messenger</strong>
-        <span></span>
+        <strong style="font-size:18px;">Messenger</strong>
+        <span style="font-size:12px;color:var(--text-muted);">Chats</span>
       </div>
       ${rooms
         .map((r) => {
@@ -3071,13 +2974,8 @@ async function mountPPWApp(rootEl) {
               <div style="font-size:11.5px;color:${presence.activeNow ? 'var(--green)' : 'var(--text-muted)'};">${esc(presence.label)}</div>
             </div>
           </div>
-          ${
-            room.listingId
-              ? `<button class="btn btn-soft-green btn-sm" data-action="open-mediator-picker" data-room-id="${esc(roomId)}">🛡️ ကြားခံခေါ်မည်</button>`
-              : ''
-          }
+          ${room.listingId ? `<button class="btn btn-soft-green btn-sm" data-action="open-mediator-picker" data-room-id="${esc(roomId)}">🛡️ ကြားခံခေါ်မည်</button>` : ''}
         </div>`;
-
       if (room.listingId) {
         topBannerHtml = `
           <div class="linked-listing-card">
@@ -3110,19 +3008,11 @@ async function mountPPWApp(rootEl) {
         </div>
         <div class="fee-banner">
           <div style="font-weight:700;font-size:13.5px;">ⓘ ကြားခံဝန်ဆောင်ခ စုစုပေါင်း ၁၀%</div>
-          <div class="fee-pills">
-            <span class="fee-pill">ဝယ်သူ ၅%</span>
-            <span class="fee-pill">ရောင်းသူ ၅%</span>
-          </div>
+          <div class="fee-pills"><span class="fee-pill">ဝယ်သူ ၅%</span><span class="fee-pill">ရောင်းသူ ၅%</span></div>
           <div style="font-size:12px;">ငွေပေးချေမှုကို App က လက်ခံသိမ်းထားခြင်း မရှိပါ။</div>
         </div>`;
     } else {
-      headerHtml = `
-        <div class="chat-topbar">
-          <button data-action="go-back" style="font-size:20px;padding:4px 6px;">‹</button>
-          <strong>${esc(room.title)}</strong>
-          <span></span>
-        </div>`;
+      headerHtml = `<div class="chat-topbar"><button data-action="go-back" style="font-size:20px;padding:4px 6px;">‹</button><strong>${esc(room.title)}</strong><span></span></div>`;
     }
 
     return `
@@ -3132,9 +3022,7 @@ async function mountPPWApp(rootEl) {
         <div class="chat-messages">
           ${msgs
             .map((m) => {
-              if (m.type === 'system') {
-                return `<div class="msg-row sys">${esc(m.text)}</div>`;
-              }
+              if (m.type === 'system') return `<div class="msg-row sys">${esc(m.text)}</div>`;
               const isOut = m.senderUid === uiState.currentUid;
               const sender = engine.users.get(m.senderUid);
               const playing = engine.audio.isPlaying(m.id);
@@ -3175,7 +3063,7 @@ async function mountPPWApp(rootEl) {
         <div class="chat-composer">
           <button class="icon-btn" data-action="toggle-stickers" title="Stickers">＋</button>
           <input class="chat-input" placeholder="စာရေးပါ..." value="${esc(draft)}" data-input="chat-draft" data-room-id="${esc(roomId)}" />
-          <button class="icon-btn" style="color:var(--green);" data-action="send-voice" data-room-id="${esc(roomId)}" title="Voice">${uiState.recordingVoice ? '⏹' : '🎤'}</button>
+          <button class="icon-btn" style="color:var(--green);" data-action="send-voice" data-room-id="${esc(roomId)}" title="Voice">🎤</button>
           <button class="icon-btn" style="background:var(--green);color:#fff;" data-action="send-chat" data-room-id="${esc(roomId)}" title="Send">➤</button>
         </div>
       </div>
@@ -3191,24 +3079,10 @@ async function mountPPWApp(rootEl) {
         <strong>Bluemark လျှောက်ထားရန်</strong>
         <span></span>
       </div>
-      <form style="padding:16px;" data-form="bluemark-apply">
-        <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
-          <div style="width:46px;height:46px;border-radius:12px;background:var(--surface-blue);color:var(--bluemark);display:flex;align-items:center;justify-content:center;font-size:22px;">🛡️</div>
-          <div>
-            <div style="font-weight:700;font-size:17px;">အပြာရောင် အမှန်ခြစ်</div>
-            <div style="font-size:12.5px;color:var(--text-muted);">ကိုယ်ရေးအချက်အလက် စစ်ဆေးပြီးမှ ပေးမည်။ (လုံခြုံမှုအာမခံချက်မဟုတ်ပါ)</div>
-          </div>
-        </div>
-        <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--border);border-radius:12px;margin-bottom:14px;">
-          <div class="avatar">${esc(initials(me.displayName))}</div>
-          <div>
-            <div style="font-weight:700;">${esc(me.displayName)}</div>
-            <div style="font-size:12px;color:var(--text-muted);">Fri ID · ${esc(me.friId)}</div>
-          </div>
-        </div>
+      <form style="padding:16px;background:var(--surface);" data-form="bluemark-apply">
         <div class="field-group">
           <label class="field-label">Telegram username / link *</label>
-          <input class="field-input" name="telegram" required placeholder="@username သို့မဟုတ် https://t.me/username" value="${esc(me.telegram?.username ? '@' + me.telegram.username : '')}" />
+          <input class="field-input" name="telegram" required placeholder="@username" value="${esc(me.telegram?.username ? '@' + me.telegram.username : '')}" />
         </div>
         <div class="field-group">
           <label class="field-label">အထောက်အထား link</label>
@@ -3254,9 +3128,7 @@ async function mountPPWApp(rootEl) {
               <span style="padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;background:var(--amber-bg);color:var(--amber-text);">${esc(a.status)}</span>
             </div>
             <div style="font-size:13px;margin-bottom:6px;"><strong>Telegram:</strong> <span style="color:var(--bluemark);">${esc(a.telegramUsername)}</span></div>
-            ${a.supportingLink ? `<div style="font-size:13px;margin-bottom:6px;"><strong>အထောက်အထား:</strong> ${esc(a.supportingLink)}</div>` : ''}
             <div style="font-size:13px;background:var(--surface-alt);padding:10px;border-radius:10px;margin-bottom:10px;">${esc(a.pledge)}</div>
-            <div style="padding:8px 10px;border-radius:10px;background:var(--surface-green);color:var(--green);font-size:12px;margin-bottom:12px;">🔒 ဒီစာမျက်နှာကို စစ်ဆေးခွင့်ရှိသူသာ မြင်နိုင်မယ်။</div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
               <button class="btn btn-gray" data-action="review-bluemark" data-uid="${esc(a.uid)}" data-decision="declined">ငြင်းပယ်မည်</button>
               <button class="btn btn-green" data-action="review-bluemark" data-uid="${esc(a.uid)}" data-decision="approved">✓ အတည်ပြုမည်</button>
@@ -3268,9 +3140,126 @@ async function mountPPWApp(rootEl) {
     `;
   }
 
+  function renderStoryViewer() {
+    if (!uiState.activeStoryId) return '';
+    const res = engine.viewStory(uiState.activeStoryId, uiState.currentUid);
+    const s = res.story;
+    const author = engine.users.get(s.authorUid);
+
+    return `
+      <div class="story-viewer">
+        <div class="story-progress"><div class="story-progress-fill"></div></div>
+        <div class="story-viewer-head">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div class="avatar ring-green" style="width:36px;height:36px;">${esc(initials(author?.displayName))}</div>
+            <div>
+              <div style="font-weight:700;">${esc(author?.displayName)} ${bluemarkHtml(author)}</div>
+              <div style="font-size:11.5px;opacity:0.8;">My Day · 24h</div>
+            </div>
+          </div>
+          <button data-action="close-story" style="color:#fff;font-size:24px;padding:4px 8px;">✕</button>
+        </div>
+        <div class="story-viewer-body">
+          ${s.imageUrl ? `<img src="${esc(s.imageUrl)}" alt="Story" style="margin-bottom:12px;" />` : ''}
+          ${s.text ? `<div style="font-size:20px;font-weight:700;line-height:1.5;">${esc(s.text)}</div>` : ''}
+        </div>
+        <div class="story-viewer-foot">
+          ${
+            res.isOwner
+              ? `<div style="background:rgba(255,255,255,0.12);padding:10px 12px;border-radius:12px;">
+                  <div style="font-weight:700;font-size:14px;">👁 ကြည့်ရှုသူ: ${res.viewerCount} ဦး · တုံ့ပြန်မှု: ${s.reactions.length}</div>
+                  <div style="font-size:12.5px;opacity:0.9;margin-top:4px;">
+                    ${res.viewers.length ? res.viewers.map((v) => esc(v.displayName)).join('၊ ') : 'ကြည့်ရှုသူ မရှိသေးပါ။'}
+                  </div>
+                </div>`
+              : `<div class="story-react-row">
+                  <button class="story-react-btn" data-action="react-story" data-story-id="${esc(s.id)}" data-react="like">👍 Like</button>
+                  <button class="story-react-btn" data-action="react-story" data-story-id="${esc(s.id)}" data-react="love">❤️ Love</button>
+                  <button class="story-react-btn" data-action="react-story" data-story-id="${esc(s.id)}" data-react="haha">😂 Haha</button>
+                </div>
+                <form data-form="story-reply" style="display:flex;gap:8px;">
+                  <input class="field-input" name="reply" placeholder="My Day ကို စာပြန်မည်..." style="background:rgba(255,255,255,0.15);color:#fff;border:none;border-radius:999px;" />
+                  <button class="btn btn-green btn-sm" type="submit">ပို့မည်</button>
+                </form>`
+          }
+        </div>
+      </div>
+    `;
+  }
+
+  function renderPhotoLightbox() {
+    if (!uiState.lightboxPostId) return '';
+    const post = engine.posts.get(uiState.lightboxPostId);
+    if (!post || !post.photos.length) return '';
+    const idx = Math.max(0, Math.min(uiState.lightboxIdx, post.photos.length - 1));
+    return `
+      <div class="story-viewer">
+        <div class="story-viewer-head" style="padding-top:12px;">
+          <strong>ပုံ ${idx + 1} / ${post.photos.length}</strong>
+          <button data-action="close-lightbox" style="color:#fff;font-size:24px;padding:4px 8px;">✕</button>
+        </div>
+        <div class="story-viewer-body" style="background:#000;">
+          <img src="${esc(post.photos[idx].url)}" alt="Photo ${idx + 1}" />
+        </div>
+        <div class="story-viewer-foot" style="flex-direction:row;justify-content:space-between;">
+          <button class="btn btn-gray btn-sm" data-action="lightbox-prev">‹ ရှေ့ပုံ</button>
+          <button class="btn btn-green btn-sm" data-action="lightbox-next">နောက်ပုံ ›</button>
+        </div>
+      </div>
+    `;
+  }
+
   function renderSheets() {
     const sheet = engine.nav.openSheet;
     if (!sheet) return '';
+
+    if (sheet === 'menu_drawer') {
+      const me = currentUser();
+      return `
+        <div class="sheet-backdrop" data-action="close-sheet">
+          <div class="sheet-panel" data-stop-prop="1">
+            <div class="sheet-handle"></div>
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+              <div class="avatar ring-green">${esc(initials(me.displayName))}</div>
+              <div>
+                <div style="font-weight:700;font-size:16px;">${esc(me.displayName)} ${bluemarkHtml(me)}</div>
+                <div style="font-size:12.5px;color:var(--text-muted);">Fri ID: ${esc(me.friId)}</div>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <button class="btn btn-gray btn-block" data-action="toggle-dark">
+                ${uiState.darkMode ? '☀️ Light Mode ပြောင်းမည်' : '🌙 Dark Mode ပြောင်းမည်'}
+              </button>
+              <button class="btn btn-soft-green btn-block" data-action="open-bluemark-apply">🛡️ Bluemark လျှောက်ထားရန်</button>
+              ${
+                uiState.currentUid === FOUNDER_UID
+                  ? `<button class="btn btn-outline-green btn-block" data-action="open-bluemark-review">🔒 Bluemark စစ်ဆေးရန် (Admin)</button>`
+                  : ''
+              }
+              <button class="btn btn-gray btn-block" data-action="open-profile" data-uid="${esc(me.uid)}">👤 ကိုယ့် Profile ကြည့်မည်</button>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    if (sheet === 'search_sheet') {
+      const q = uiState.searchQuery.trim().toLowerCase();
+      const matchedPeople = q ? engine.findPeople(q) : [];
+      const matchedListings = q ? engine.listMarketplace({ query: q }) : [];
+      return `
+        <div class="sheet-backdrop" data-action="close-sheet">
+          <div class="sheet-panel" data-stop-prop="1">
+            <div class="sheet-handle"></div>
+            <strong style="display:block;margin-bottom:10px;">ရှာဖွေရန် (လူ / Fri ID / Marketplace)</strong>
+            <input class="field-input" placeholder="🔍 အမည်၊ PPW-XXXXXX သို့မဟုတ် ပစ္စည်းအမည်..." value="${esc(uiState.searchQuery)}" data-input="global-search" />
+            <div style="margin-top:12px;">
+              ${matchedPeople.map((u) => `<button class="list-row" style="width:100%;" data-action="open-profile" data-uid="${esc(u.uid)}"><span>👤 ${esc(u.displayName)} (${esc(u.friId)})</span><span>›</span></button>`).join('')}
+              ${matchedListings.map((l) => `<button class="list-row" style="width:100%;" data-action="open-listing" data-listing-id="${esc(l.id)}"><span>🛍 ${esc(l.title)} · ${esc(formatMmk(l.priceMmk))}</span><span>›</span></button>`).join('')}
+              ${q && !matchedPeople.length && !matchedListings.length ? `<div style="padding:12px;color:var(--text-muted);text-align:center;">ရှာမတွေ့ပါ။</div>` : ''}
+            </div>
+          </div>
+        </div>`;
+    }
 
     if (sheet === 'create_menu') {
       return `
@@ -3279,8 +3268,8 @@ async function mountPPWApp(rootEl) {
             <div class="sheet-handle"></div>
             <strong style="display:block;margin-bottom:12px;">ဖန်တီးမည်</strong>
             <div style="display:flex;flex-direction:column;gap:8px;">
-              <button class="btn btn-gray btn-block" data-action="open-post-composer">📝 ပို့စ်တင်မည် (Post)</button>
-              <button class="btn btn-gray btn-block" data-action="open-story-composer">✨ My Day Story</button>
+              <button class="btn btn-gray btn-block" data-action="open-post-composer">📝 ပို့စ်တင်မည် (ဓာတ်ပုံ ၆ ပုံအထိ)</button>
+              <button class="btn btn-gray btn-block" data-action="open-story-composer">✨ My Day Story တင်မည်</button>
               <button class="btn btn-gray btn-block" data-action="open-reel-composer">🎬 Reel (Max 15s)</button>
               <button class="btn btn-green btn-block" data-action="open-listing-composer">🛍 ပစ္စည်းရောင်းမည် (Marketplace)</button>
             </div>
@@ -3299,8 +3288,8 @@ async function mountPPWApp(rootEl) {
                 <textarea class="field-textarea" name="text" placeholder="သင့်စိတ်ထဲ ဘာတွေရှိလဲ…"></textarea>
               </div>
               <div class="field-group">
-                <label class="field-label">ဓာတ်ပုံရွေးရန် (JPG/PNG/WebP, max 8MB)</label>
-                <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" class="field-input" />
+                <label class="field-label">ဓာတ်ပုံရွေးရန် (အများဆုံး ၆ ပုံ · ၄ ပုံအထက် +2 ပြမည်)</label>
+                <input type="file" name="photos" accept="image/jpeg,image/png,image/webp" multiple class="field-input" />
               </div>
               <div class="field-group" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
                 <select class="field-select" name="visibility">
@@ -3310,6 +3299,32 @@ async function mountPPWApp(rootEl) {
                 <input class="field-input" name="priceMmk" type="number" placeholder="ဈေးနှုန်း (MMK)" />
               </div>
               <button class="btn btn-green btn-block" type="submit">တင်မည်</button>
+            </form>
+          </div>
+        </div>`;
+    }
+
+    if (sheet === 'story_composer') {
+      return `
+        <div class="sheet-backdrop" data-action="close-sheet">
+          <div class="sheet-panel" data-stop-prop="1">
+            <div class="sheet-handle"></div>
+            <strong style="display:block;margin-bottom:10px;">My Day Story တင်မည်</strong>
+            <form data-form="create-story">
+              <div class="field-group">
+                <label class="field-label">My Day ဓာတ်ပုံ (ရွေးချယ်နိုင်)</label>
+                <input type="file" name="storyPhoto" accept="image/jpeg,image/png,image/webp" class="field-input" />
+              </div>
+              <div class="field-group">
+                <textarea class="field-textarea" name="storyText" placeholder="My Day စာသားရေးပါ..."></textarea>
+              </div>
+              <div class="field-group">
+                <select class="field-select" name="visibility">
+                  <option value="public">🌍 Public</option>
+                  <option value="friends">👥 Friends Only</option>
+                </select>
+              </div>
+              <button class="btn btn-green btn-block" type="submit">My Day တင်မည်</button>
             </form>
           </div>
         </div>`;
@@ -3329,17 +3344,13 @@ async function mountPPWApp(rootEl) {
                   : comments
                       .map((c) => {
                         const author = engine.users.get(c.authorUid);
-                        return `
-                        <div style="padding:8px 10px;border-radius:12px;background:var(--surface-alt);margin-bottom:8px;">
-                          <div style="font-weight:700;font-size:13px;">${esc(author?.displayName)}</div>
-                          <div style="font-size:14px;">${c.voiceUrl ? `🎤 အသံမှတ်ချက် (${c.voiceDurationSec}s)` : esc(c.text)}</div>
-                        </div>`;
+                        return `<div style="padding:8px 10px;border-radius:12px;background:var(--surface-alt);margin-bottom:8px;"><div style="font-weight:700;font-size:13px;">${esc(author?.displayName)}</div><div style="font-size:14px;">${c.voiceUrl ? `🎤 အသံမှတ်ချက် (${c.voiceDurationSec}s)` : esc(c.text)}</div></div>`;
                       })
                       .join('')
               }
             </div>
             <form data-form="add-comment" style="display:flex;gap:8px;">
-              <input class="field-input" name="text" placeholder="မှတ်ချက်ရေးပါ (@အမည်ဖြင့် mention နိုင်သည်)" />
+              <input class="field-input" name="text" placeholder="မှတ်ချက်ရေးပါ..." />
               <button class="btn btn-green btn-sm" type="submit">ပို့မည်</button>
             </form>
           </div>
@@ -3358,13 +3369,7 @@ async function mountPPWApp(rootEl) {
         <div class="sheet-backdrop" data-action="close-sheet">
           <div class="sheet-panel" data-stop-prop="1">
             <div class="sheet-handle"></div>
-            <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
-              <div style="width:40px;height:40px;border-radius:10px;background:var(--surface-green);color:var(--green);display:flex;align-items:center;justify-content:center;">🛡️</div>
-              <div>
-                <div style="font-weight:700;font-size:17px;">ကြားခံ ရွေးချယ်ရန်</div>
-                <div style="font-size:12px;color:var(--text-muted);">Bluemark ရပြီး ကြားခံလုပ်ရန် လက်ခံထားသူများ</div>
-              </div>
-            </div>
+            <strong style="display:block;font-size:17px;margin-bottom:8px;">🛡️ ကြားခံ ရွေးချယ်ရန်</strong>
             ${mediators
               .map(
                 (m) => `
@@ -3387,15 +3392,10 @@ async function mountPPWApp(rootEl) {
               </div>`
               )
               .join('')}
-            <div class="fee-banner" style="margin:12px 0 8px;">
-              <div style="font-weight:700;font-size:13.5px;">ⓘ ကြားခံဝန်ဆောင်ခ စုစုပေါင်း ၁၀%</div>
-              <div class="fee-pills">
-                <span class="fee-pill">ဝယ်သူ ၅%</span>
-                <span class="fee-pill">ရောင်းသူ ၅%</span>
-              </div>
-              <div style="font-size:12px;">ငွေပေးချေမှုကို App က လက်ခံသိမ်းထားခြင်း မရှိပါ။</div>
+            <div class="fee-banner" style="margin:12px 0 6px;">
+              <div style="font-weight:700;font-size:13.5px;">ⓘ ကြားခံဝန်ဆောင်ခ စုစုပေါင်း ၁၀% · ဝယ်သူ ၅% · ရောင်းသူ ၅%</div>
+              <div style="font-size:12px;margin-top:4px;">ငွေပေးချေမှုကို App က လက်ခံသိမ်းထားခြင်း မရှိပါ။</div>
             </div>
-            <div style="text-align:center;font-size:12px;color:var(--text-muted);">ကြားခံရွေးလိုက်တာနဲ့ သုံးယောက် Group ဖွင့်ပါမယ်။</div>
           </div>
         </div>`;
     }
@@ -3411,19 +3411,12 @@ async function mountPPWApp(rootEl) {
             <div class="sheet-handle"></div>
             <div style="font-size:18px;font-weight:700;">${esc(l.title)}</div>
             <div style="color:var(--green);font-size:17px;font-weight:700;margin:4px 0;">${esc(formatMmk(l.priceMmk))}</div>
-            <div style="font-size:13px;color:var(--text-muted);margin-bottom:10px;">${esc(l.category)} · 📍 ${esc(l.location || 'မြန်မာ')} · ${l.status === 'sold' ? 'ရောင်းပြီး' : 'ရောင်းရန်'}</div>
+            <div style="font-size:13px;color:var(--text-muted);margin-bottom:10px;">${esc(l.category)} · 📍 ${esc(l.location || 'မြန်မာ')}</div>
             <p style="font-size:14px;margin:0 0 12px;">${esc(l.description)}</p>
-            <div style="display:flex;align-items:center;gap:10px;padding:10px;border-radius:12px;background:var(--surface-alt);margin-bottom:12px;">
-              <div class="avatar">${esc(initials(seller?.displayName))}</div>
-              <div>
-                <div style="font-weight:700;">${esc(seller?.displayName)} ${bluemarkHtml(seller)}</div>
-                <div style="font-size:12px;color:var(--text-muted);">ရောင်းသူ · ${esc(seller?.friId)}</div>
-              </div>
-            </div>
-            <div style="font-size:12px;color:var(--text-muted);margin-bottom:12px;">ⓘ App သည် ငွေလက်ခံထိန်းသိမ်းခြင်း (Escrow) သို့မဟုတ် အာမခံခြင်း မပြုလုပ်ပါ။ Platform စကားဝှက်/Recovery code များ မတောင်းခံရပါ။</div>
+            <div style="font-size:12px;color:var(--text-muted);margin-bottom:12px;">ⓘ App သည် ငွေလက်ခံထိန်းသိမ်းခြင်း (Escrow) မပြုလုပ်ပါ။</div>
             ${
               isMine
-                ? `<button class="btn btn-green btn-block" data-action="toggle-sold" data-listing-id="${esc(l.id)}">${l.status === 'sold' ? 'ပြန်ရောင်းမည် (Active)' : 'ရောင်းပြီးပါပြီ (Sold)'}</button>`
+                ? `<button class="btn btn-green btn-block" data-action="toggle-sold" data-listing-id="${esc(l.id)}">${l.status === 'sold' ? 'ပြန်ရောင်းမည်' : 'ရောင်းပြီးပါပြီ (Sold)'}</button>`
                 : `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
                     <button class="btn btn-gray" data-action="message-seller" data-listing-id="${esc(l.id)}">💬 Message Seller</button>
                     <button class="btn btn-green" data-action="buy-with-mediator" data-listing-id="${esc(l.id)}">🛡️ ကြားခံဖြင့် ဝယ်မည်</button>
@@ -3447,7 +3440,7 @@ async function mountPPWApp(rootEl) {
                 </select>
                 <input class="field-input" name="priceMmk" type="number" required placeholder="ဈေးနှုန်း (MMK)" />
               </div>
-              <div class="field-group"><input class="field-input" name="location" placeholder="တည်နေရာ (ဥပမာ - ရန်ကုန်)" /></div>
+              <div class="field-group"><input class="field-input" name="location" placeholder="တည်နေရာ" /></div>
               <div class="field-group"><textarea class="field-textarea" name="description" placeholder="အသေးစိတ် (စကားဝှက်/Recovery code မထည့်ရ)"></textarea></div>
               <button class="btn btn-green btn-block" type="submit">ရောင်းမည်</button>
             </form>
@@ -3463,7 +3456,7 @@ async function mountPPWApp(rootEl) {
             <strong style="display:block;margin-bottom:10px;">Reel တင်မည် (Max 15s · Account ≥ 90 days)</strong>
             <form data-form="create-reel">
               <div class="field-group"><input class="field-input" name="caption" required placeholder="Caption ရေးပါ" /></div>
-              <div class="field-group"><input class="field-input" name="durationSec" type="number" min="1" max="30" value="12" placeholder="ကြာချိန် (စက္ကန့်)" /></div>
+              <div class="field-group"><input class="field-input" name="durationSec" type="number" min="1" max="30" value="12" /></div>
               <button class="btn btn-green btn-block" type="submit">Reel တင်မည်</button>
             </form>
           </div>
@@ -3476,7 +3469,7 @@ async function mountPPWApp(rootEl) {
   function renderMainContent() {
     const screen = topScreen();
     if (screen) {
-      if (screen.view === 'messenger') return renderMessengerList();
+      if (screen.view === 'notifications') return renderNotifications();
       if (screen.view === 'chat') return renderChatRoom(screen.params.roomId);
       if (screen.view === 'profile') return renderProfile(screen.params.uid);
       if (screen.view === 'bluemark_apply') return renderBluemarkApply();
@@ -3487,7 +3480,7 @@ async function mountPPWApp(rootEl) {
       case 'reels': return renderReels();
       case 'marketplace': return renderMarketplace();
       case 'people': return renderPeople();
-      case 'notifications': return renderNotifications();
+      case 'messenger': return renderMessengerList();
       case 'profile': return renderProfile(uiState.currentUid);
       default: return renderHome();
     }
@@ -3499,13 +3492,15 @@ async function mountPPWApp(rootEl) {
       <div class="ppw-shell">
         ${renderHeader()}
         <main class="ppw-main">${renderMainContent()}</main>
+        ${renderBottomNav()}
         ${renderSheets()}
+        ${renderStoryViewer()}
+        ${renderPhotoLightbox()}
         ${uiState.toastMsg ? `<div class="toast">${esc(uiState.toastMsg)}</div>` : ''}
       </div>
     `;
   }
 
-  // Event delegation
   let longPressTimer = null;
   rootEl.addEventListener('pointerdown', (e) => {
     const lp = e.target.closest('[data-longpress-post]');
@@ -3538,12 +3533,22 @@ async function mountPPWApp(rootEl) {
     try {
       if (action === 'toggle-dark') {
         uiState.darkMode = !uiState.darkMode;
+        engine.nav.closeSheetModal();
         render();
       } else if (action === 'close-sheet') {
         engine.nav.closeSheetModal();
         render();
       } else if (action === 'go-back') {
         window.PPW_HANDLE_BACK();
+      } else if (action === 'open-menu') {
+        engine.nav.openSheetModal('menu_drawer');
+        render();
+      } else if (action === 'open-search') {
+        engine.nav.openSheetModal('search_sheet');
+        render();
+      } else if (action === 'open-notifications') {
+        engine.nav.pushScreen('notifications');
+        render();
       } else if (action === 'open-create') {
         engine.nav.openSheetModal('create_menu');
         render();
@@ -3551,20 +3556,37 @@ async function mountPPWApp(rootEl) {
         engine.nav.openSheetModal('post_composer');
         render();
       } else if (action === 'open-story-composer') {
-        const text = prompt('My Day Story စာသားရေးပါ:');
-        if (text && text.trim()) {
-          engine.createStory({ authorUid: uiState.currentUid, text: text.trim(), visibility: 'public' });
-          showToast('My Day Story တင်ပြီးပါပြီ');
-        }
+        engine.nav.openSheetModal('story_composer');
+        render();
+      } else if (action === 'view-story') {
+        uiState.activeStoryId = actEl.getAttribute('data-story-id');
+        render();
+      } else if (action === 'close-story') {
+        uiState.activeStoryId = null;
+        render();
+      } else if (action === 'react-story') {
+        const react = actEl.getAttribute('data-react');
+        engine.reactToStory(actEl.getAttribute('data-story-id'), uiState.currentUid, react);
+        showToast(react === 'love' ? '❤️ Love ပေးပြီးပါပြီ' : react === 'haha' ? '😂 Haha ပေးပြီးပါပြီ' : '👍 Like ပေးပြီးပါပြီ');
+      } else if (action === 'open-lightbox') {
+        uiState.lightboxPostId = actEl.getAttribute('data-post-id');
+        uiState.lightboxIdx = Number(actEl.getAttribute('data-photo-idx')) || 0;
+        render();
+      } else if (action === 'close-lightbox') {
+        uiState.lightboxPostId = null;
+        render();
+      } else if (action === 'lightbox-prev') {
+        uiState.lightboxIdx = Math.max(0, uiState.lightboxIdx - 1);
+        render();
+      } else if (action === 'lightbox-next') {
+        const post = engine.posts.get(uiState.lightboxPostId);
+        if (post) uiState.lightboxIdx = Math.min(post.photos.length - 1, uiState.lightboxIdx + 1);
+        render();
       } else if (action === 'open-reel-composer') {
         engine.nav.openSheetModal('reel_composer');
         render();
       } else if (action === 'open-listing-composer') {
         engine.nav.openSheetModal('listing_composer');
-        render();
-      } else if (action === 'open-messenger') {
-        engine.audio.onNavigate();
-        engine.nav.pushScreen('messenger');
         render();
       } else if (action === 'open-chat') {
         const roomId = actEl.getAttribute('data-room-id');
@@ -3572,17 +3594,15 @@ async function mountPPWApp(rootEl) {
         engine.nav.pushScreen('chat', { roomId });
         render();
       } else if (action === 'open-profile') {
+        engine.nav.closeSheetModal();
         const uid = actEl.getAttribute('data-uid');
         uiState.profileViewUid = uid;
         engine.nav.pushScreen('profile', { uid });
         render();
       } else if (action === 'like-tap') {
         const postId = actEl.getAttribute('data-post-id');
-        if (uiState.reactionPickerPostId === postId) {
-          uiState.reactionPickerPostId = null;
-        } else {
-          engine.toggleLike(postId, uiState.currentUid);
-        }
+        if (uiState.reactionPickerPostId === postId) uiState.reactionPickerPostId = null;
+        else engine.toggleLike(postId, uiState.currentUid);
         render();
       } else if (action === 'pick-reaction') {
         engine.setReaction(actEl.getAttribute('data-post-id'), uiState.currentUid, actEl.getAttribute('data-reaction'));
@@ -3609,6 +3629,7 @@ async function mountPPWApp(rootEl) {
         uiState.marketCategory = actEl.getAttribute('data-cat');
         render();
       } else if (action === 'open-listing') {
+        engine.nav.closeSheetModal();
         uiState.selectedListingId = actEl.getAttribute('data-listing-id');
         engine.nav.openSheetModal('listing_detail');
         render();
@@ -3624,9 +3645,7 @@ async function mountPPWApp(rootEl) {
         engine.nav.closeSheetModal();
         uiState.activeChatId = room.id;
         engine.nav.pushScreen('chat', { roomId: room.id });
-        if (action === 'buy-with-mediator') {
-          engine.nav.openSheetModal('mediator_picker');
-        }
+        if (action === 'buy-with-mediator') engine.nav.openSheetModal('mediator_picker');
         render();
       } else if (action === 'open-mediator-picker') {
         uiState.activeChatId = actEl.getAttribute('data-room-id');
@@ -3660,8 +3679,7 @@ async function mountPPWApp(rootEl) {
           render();
         }
       } else if (action === 'send-voice') {
-        const roomId = actEl.getAttribute('data-room-id');
-        engine.sendMessage({ roomId, senderUid: uiState.currentUid, type: 'voice', voiceUrl: 'local://voice.webm', voiceDurationSec: 6 });
+        engine.sendMessage({ roomId: actEl.getAttribute('data-room-id'), senderUid: uiState.currentUid, type: 'voice', voiceUrl: 'local://voice.webm', voiceDurationSec: 6 });
         showToast('အသံမက်ဆေ့ချ် ပေးပို့ပြီးပါပြီ');
       } else if (action === 'toggle-voice-play') {
         const mid = actEl.getAttribute('data-msg-id');
@@ -3688,9 +3706,11 @@ async function mountPPWApp(rootEl) {
         engine.nav.pushScreen('chat', { roomId: room.id });
         render();
       } else if (action === 'open-bluemark-apply') {
+        engine.nav.closeSheetModal();
         engine.nav.pushScreen('bluemark_apply');
         render();
       } else if (action === 'open-bluemark-review') {
+        engine.nav.closeSheetModal();
         engine.nav.pushScreen('bluemark_review');
         render();
       } else if (action === 'review-bluemark') {
@@ -3733,6 +3753,9 @@ async function mountPPWApp(rootEl) {
     if (e.target.matches('[data-input="people-search"]')) {
       uiState.peopleQuery = e.target.value;
       render();
+    } else if (e.target.matches('[data-input="global-search"]')) {
+      uiState.searchQuery = e.target.value;
+      render();
     } else if (e.target.matches('[data-input="chat-draft"]')) {
       engine.nav.saveDraft(`chat:${e.target.getAttribute('data-room-id')}`, e.target.value);
     }
@@ -3745,13 +3768,15 @@ async function mountPPWApp(rootEl) {
     const fd = new FormData(form);
     try {
       if (formType === 'create-post') {
-        const file = fd.get('photo');
-        const photos = [];
-        if (file && file.size > 0) {
+        const files = fd.getAll('photos').filter((f) => f && f.size > 0);
+        if (files.length > 6) {
+          throw new Error('ပို့စ်တစ်ခုလျှင် ဓာတ်ပုံ အများဆုံး ၆ ပုံသာ တင်နိုင်ပါသည်။');
+        }
+        const photos = files.map((file) => {
           const check = validatePhotoFile({ name: file.name, type: file.type, size: file.size });
           if (!check.ok) throw new Error(check.error);
-          photos.push({ name: file.name, type: file.type, size: file.size, url: URL.createObjectURL(file) });
-        }
+          return { name: file.name, type: file.type, size: file.size, url: URL.createObjectURL(file) };
+        });
         engine.createPost({
           authorUid: uiState.currentUid,
           text: fd.get('text'),
@@ -3760,7 +3785,24 @@ async function mountPPWApp(rootEl) {
           priceMmk: fd.get('priceMmk')
         });
         engine.nav.closeSheetModal();
-        showToast('ပို့စ်တင်ပြီးပါပြီ');
+        showToast(photos.length ? `ဓာတ်ပုံ ${photos.length} ပုံဖြင့် ပို့စ်တင်ပြီးပါပြီ` : 'ပို့စ်တင်ပြီးပါပြီ');
+      } else if (formType === 'create-story') {
+        const file = fd.get('storyPhoto');
+        let imageUrl = '';
+        if (file && file.size > 0) {
+          const check = validatePhotoFile({ name: file.name, type: file.type, size: file.size });
+          if (!check.ok) throw new Error(check.error);
+          imageUrl = URL.createObjectURL(file);
+        }
+        const text = String(fd.get('storyText') || '').trim();
+        if (!imageUrl && !text) throw new Error('My Day အတွက် ဓာတ်ပုံ သို့မဟုတ် စာသား ထည့်သွင်းပါ။');
+        engine.createStory({ authorUid: uiState.currentUid, imageUrl, text, visibility: fd.get('visibility') });
+        engine.nav.closeSheetModal();
+        showToast('My Day တင်ပြီးပါပြီ');
+      } else if (formType === 'story-reply') {
+        engine.replyToStory(uiState.activeStoryId, uiState.currentUid, fd.get('reply'));
+        form.reset();
+        showToast('My Day ကို စာပြန်ပြီးပါပြီ');
       } else if (formType === 'add-comment') {
         engine.addComment({ postId: uiState.commentPostId, authorUid: uiState.currentUid, text: fd.get('text') });
         render();
