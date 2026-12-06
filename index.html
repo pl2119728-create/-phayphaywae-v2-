@@ -37,6 +37,8 @@
     }
 
     [data-theme="dark"] {
+      --green: #16a34a;
+      --green-hover: #15803d;
       --bg-grad: linear-gradient(180deg, #0b1420 0%, #101b29 100%);
       --bg: #0e1724;
       --surface: #172331;
@@ -424,6 +426,24 @@
       return false;
     }
 
+    
+    function phoneToAuthEmail(phoneRaw) {
+      const digits = String(phoneRaw || '').replace(/[^0-9]/g, '');
+      if (digits.length < 7 || digits.length > 15) {
+        throw new Error('ဖုန်းနံပါတ် မှန်ကန်စွာ ထည့်သွင်းပါ (ဥပမာ 09xxxxxxxxx)။');
+      }
+      return `p${digits}@ppw.app`;
+    }
+    function friendlyError(err) {
+      const msg = String(err?.message || err || '');
+      if (/PERMISSION_DENIED|Permission denied/i.test(msg)) {
+        return 'Firebase Realtime Database Rules ကို Publish မလုပ်ရသေးပါ (Rules ထည့်ပြီး Publish နှိပ်ပါ)။';
+      }
+      if (/email-already-in-use/i.test(msg)) return 'ဒီဖုန်းနံပါတ်နဲ့ အကောင့်ရှိပြီးသားဖြစ်ပါတယ်။ Login ဝင်ပါ။';
+      if (/invalid-credential|wrong-password|user-not-found/i.test(msg)) return 'ဖုန်းနံပါတ် သို့မဟုတ် စကားဝှက် မှားယွင်းနေပါသည်။';
+      return msg || 'အမှားတစ်ခု ဖြစ်ပွားခဲ့ပါသည်။';
+    }
+
     function genFriId() {
       let s = 'PPW-';
       for (let i = 0; i < 6; i++) s += FRI_CHARS[Math.floor(Math.random() * FRI_CHARS.length)];
@@ -603,12 +623,7 @@
               </button>
             </div>
           </div>
-          ${state.authUser && !state.authUser.emailVerified
-            ? `<div class="verify-banner">
-                <span>📧 Email အတည်ပြုရန် သင့် Gmail/Email ကို စစ်ဆေးပါ။</span>
-                <button class="btn btn-sm btn-green" data-action="resend-verify">ပြန်ပို့မည်</button>
-              </div>`
-            : ''}
+
         </header>`;
     }
 
@@ -952,23 +967,20 @@
                 <button class="btn ${state.authMode === 'login' ? 'btn-green' : 'btn-gray'} btn-sm" style="flex:1;" data-action="set-auth-mode" data-mode="login">Login ဝင်မည်</button>
                 <button class="btn ${state.authMode === 'signup' ? 'btn-green' : 'btn-gray'} btn-sm" style="flex:1;" data-action="set-auth-mode" data-mode="signup">အကောင့်အသစ်ဖွင့်မည်</button>
               </div>
+              <div style="background:var(--surface-green);color:var(--green);padding:8px 10px;border-radius:10px;font-size:12.5px;margin-bottom:12px;">
+                ⓘ သင့် <strong>ဖုန်းနံပါတ်</strong> နှင့် <strong>စကားဝှက်</strong> ကို နောက်တစ်ကြိမ်ပြန်ဝင်ရန် သေချာမှတ်ထားပါ။
+              </div>
               ${state.authMode === 'signup' ? `
                 <form data-form="signup">
-                  <div class="field-group"><label class="field-label">အမည် *</label><input class="field-input" name="displayName" required placeholder="ဥပမာ - မေသက်" /></div>
-                  <div class="field-group"><label class="field-label">ဖုန်းနံပါတ် (Private သိမ်းမည်) *</label><input class="field-input" name="phone" type="tel" required placeholder="09xxxxxxxxx" /></div>
-                  <div class="field-group"><label class="field-label">Email (Gmail သို့မဟုတ် မည်သည့် Email မဆို) *</label><input class="field-input" name="email" type="email" required placeholder="name@gmail.com" /></div>
+                  <div class="field-group"><label class="field-label">အမည် *</label><input class="field-input" name="displayName" required placeholder="ဥပမာ - ပိုင်ဇော်ထက်" /></div>
+                  <div class="field-group"><label class="field-label">ဖုန်းနံပါတ် *</label><input class="field-input" name="phone" type="tel" required placeholder="09xxxxxxxxx" /></div>
                   <div class="field-group"><label class="field-label">စကားဝှက် (အနည်းဆုံး ၆ လုံး) *</label><input class="field-input" name="password" type="password" minlength="6" required placeholder="••••••••" /></div>
-                  <button class="btn btn-green btn-block" type="submit">အကောင့်ဖွင့်မည် (Email အတည်ပြုစာပို့မည်)</button>
-                </form>` : state.authMode === 'reset' ? `
-                <form data-form="reset-pw">
-                  <div class="field-group"><label class="field-label">သင့် Email လိပ်စာ</label><input class="field-input" name="email" type="email" required placeholder="name@gmail.com" /></div>
-                  <button class="btn btn-green btn-block" type="submit">Password Reset Link ပို့မည်</button>
+                  <button class="btn btn-green btn-block" type="submit">အကောင့်အသစ် ဖွင့်မည်</button>
                 </form>` : `
                 <form data-form="login">
-                  <div class="field-group"><label class="field-label">Email *</label><input class="field-input" name="email" type="email" required placeholder="name@gmail.com" /></div>
+                  <div class="field-group"><label class="field-label">ဖုန်းနံပါတ် *</label><input class="field-input" name="phone" type="tel" required placeholder="09xxxxxxxxx" /></div>
                   <div class="field-group"><label class="field-label">စကားဝှက် *</label><input class="field-input" name="password" type="password" required placeholder="••••••••" /></div>
                   <button class="btn btn-green btn-block" type="submit">Login ဝင်မည်</button>
-                  <button type="button" class="btn btn-gray btn-block" style="margin-top:8px;" data-action="set-auth-mode" data-mode="reset">စကားဝှက်မေ့သွားလျှင်</button>
                 </form>`}
             </div>
           </div>`;
@@ -1169,7 +1181,7 @@
         const file = e.target.files?.[0];
         if (!file) return;
         try { await openCropper(file, e.target.getAttribute('data-upload')); }
-        catch (err) { showToast(err.message); }
+        catch (err) { showToast(friendlyError(err)); }
       }
     });
 
@@ -1318,7 +1330,7 @@
           showToast(action === 'save-post' ? 'သိမ်းဆည်းပြီးပါပြီ' : 'လင့်ခ် ကူးယူပြီးပါပြီ');
         }
       } catch (err) {
-        showToast(err.message || 'အမှားတစ်ခု ဖြစ်ပွားခဲ့ပါသည်။');
+        showToast(friendlyError(err));
       }
     });
 
@@ -1329,23 +1341,23 @@
       const fd = new FormData(form);
       try {
         if (ft === 'signup') {
-          const email = String(fd.get('email')).trim();
+          const phone = String(fd.get('phone')).trim();
+          const email = phoneToAuthEmail(phone);
           const password = String(fd.get('password'));
           const displayName = String(fd.get('displayName')).trim();
-          const phone = String(fd.get('phone')).trim();
           const cred = await createUserWithEmailAndPassword(auth, email, password);
-          await sendEmailVerification(cred.user).catch(() => {});
           const friId = genFriId();
           await set(ref(db, `users/${cred.user.uid}`), {
             uid: cred.user.uid, friId, displayName, bio: '', location: '',
             avatarUrl: '', coverUrl: '', bluemark: { status: 'none' }, mediatorOptIn: false,
-            createdAt: Date.now(), private: { email, phone }
+            createdAt: Date.now(), private: { phone }
           });
           await set(ref(db, `friIdIndex/${friId}`), cred.user.uid).catch(() => {});
           state.openSheet = null;
-          showToast(`အကောင့်ဖွင့်ပြီးပါပြီ (${friId}) · Email အတည်ပြုစာ ပို့ထားပါပြီ။`);
+          showToast(`အကောင့်ဖွင့်ပြီးပါပြီ (${friId})`);
         } else if (ft === 'login') {
-          await signInWithEmailAndPassword(auth, String(fd.get('email')).trim(), String(fd.get('password')));
+          const email = phoneToAuthEmail(fd.get('phone'));
+          await signInWithEmailAndPassword(auth, email, String(fd.get('password')));
           state.openSheet = null;
           showToast('Login ဝင်ပြီးပါပြီ');
         } else if (ft === 'reset-pw') {
@@ -1411,7 +1423,7 @@
           form.reset();
         }
       } catch (err) {
-        showToast(err.message || 'အမှားတစ်ခု ဖြစ်ပွားခဲ့ပါသည်။');
+        showToast(friendlyError(err));
       }
     });
 
