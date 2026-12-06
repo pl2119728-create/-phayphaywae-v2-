@@ -1,0 +1,3810 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#008743" />
+  <title>ဖြေးဖြေး ဝယ် — Phay Phay Wae (Interactive Preview)</title>
+  <style>
+/* ဖြေးဖြေး ဝယ် (Phay Phay Wae) — White & Green Mobile-First Design System */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Padauk:wght@400;700&display=swap');
+
+:root {
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --surface-alt: #f2f4f7;
+  --surface-green: #edf7f1;
+  --surface-blue: #eef5ff;
+  --divider: #e5e7eb;
+  --border: #dfe3e8;
+  --text: #111827;
+  --text-muted: #6b7280;
+  --green: #008743;
+  --green-hover: #006e36;
+  --green-ring: #00a854;
+  --online: #00a854;
+  --bluemark: #1877f2;
+  --red: #e53935;
+  --amber-bg: #fef3c7;
+  --amber-text: #92400e;
+  --shadow-sm: 0 1px 2px rgba(17, 24, 39, 0.06);
+  --shadow-md: 0 8px 24px rgba(17, 24, 39, 0.14);
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+  --font-main: 'Inter', 'Padauk', 'Noto Sans Myanmar', system-ui, -apple-system, sans-serif;
+}
+
+[data-theme="dark"] {
+  --bg: #0f1419;
+  --surface: #161d24;
+  --surface-alt: #222b35;
+  --surface-green: #122c1f;
+  --surface-blue: #15253a;
+  --divider: #26313d;
+  --border: #2e3a48;
+  --text: #f3f4f6;
+  --text-muted: #9ca3af;
+  --amber-bg: #3b2f10;
+  --amber-text: #fcd34d;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--surface-alt);
+  color: var(--text);
+  font-family: var(--font-main);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior-y: none;
+}
+
+button, input, textarea, select {
+  font-family: var(--font-main);
+  font-size: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+  padding: 0;
+  touch-action: manipulation;
+}
+
+.ppw-shell {
+  width: 100%;
+  max-width: 430px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  background: var(--bg);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  box-shadow: 0 0 0 1px var(--divider);
+}
+
+/* Sticky Top Header + Single 6-Tab Navigation (never two stacked nav bars) */
+.ppw-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: var(--surface);
+  border-bottom: 1px solid var(--divider);
+}
+
+.ppw-header-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px 6px;
+  gap: 8px;
+}
+
+.ppw-brand {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--green);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.ppw-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.icon-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--surface-alt);
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.icon-btn:active { opacity: 0.8; }
+
+.badge-red {
+  position: absolute;
+  top: -2px;
+  right: -3px;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: var(--radius-pill);
+  background: var(--red);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--surface);
+}
+
+.ppw-tabs {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  padding: 0 4px;
+}
+
+.ppw-tab {
+  height: 44px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  position: relative;
+  border-bottom: 3px solid transparent;
+  font-size: 11px;
+  gap: 2px;
+}
+
+.ppw-tab.active {
+  color: var(--green);
+  border-bottom-color: var(--green);
+  font-weight: 700;
+}
+
+.ppw-tab .tab-dot {
+  position: absolute;
+  top: 4px;
+  right: 12px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: var(--radius-pill);
+  background: var(--red);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ppw-main {
+  flex: 1;
+  background: var(--bg);
+  overflow-x: hidden;
+}
+
+/* Mode Banner (Local Preview vs Firebase Connected) */
+.mode-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 14px;
+  background: var(--surface-green);
+  border-bottom: 1px solid var(--divider);
+  font-size: 12px;
+  color: var(--green);
+}
+
+.mode-strip select {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  padding: 3px 8px;
+  font-size: 12px;
+  color: var(--text);
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: var(--radius-pill);
+  font-weight: 600;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.btn-green {
+  background: var(--green);
+  color: #ffffff;
+}
+.btn-green:hover { background: var(--green-hover); }
+
+.btn-gray {
+  background: var(--surface-alt);
+  color: var(--text);
+}
+
+.btn-outline-green {
+  border: 1.5px solid var(--green);
+  color: var(--green);
+  background: transparent;
+}
+
+.btn-soft-green {
+  background: var(--surface-green);
+  color: var(--green);
+  border: 1px solid rgba(0, 135, 67, 0.2);
+}
+
+.btn-sm { height: 34px; padding: 0 12px; font-size: 13px; }
+.btn-block { width: 100%; }
+
+/* Badges & Avatars */
+.bluemark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: var(--bluemark);
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+.avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--surface-green);
+  color: var(--green);
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  flex-shrink: 0;
+  overflow: hidden;
+  border: 2px solid var(--surface);
+}
+
+.avatar.ring-green {
+  border: 2px solid var(--surface);
+  box-shadow: 0 0 0 2.5px var(--green-ring);
+}
+
+.avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.avatar-wrap {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.online-dot {
+  position: absolute;
+  bottom: 1px;
+  right: 1px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--online);
+  border: 2px solid var(--surface);
+}
+
+/* Composer & My Day */
+.composer-card {
+  padding: 12px 14px;
+  border-bottom: 6px solid var(--surface-alt);
+  background: var(--surface);
+}
+
+.composer-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.composer-input-btn {
+  flex: 1;
+  text-align: left;
+  background: var(--surface-alt);
+  color: var(--text-muted);
+  border-radius: var(--radius-pill);
+  padding: 10px 16px;
+  font-size: 14px;
+}
+
+.composer-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--divider);
+}
+
+.composer-actions button {
+  flex: 1;
+  height: 34px;
+  border-radius: var(--radius-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--surface-alt);
+}
+
+.stories-strip {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 12px 14px;
+  border-bottom: 6px solid var(--surface-alt);
+  scrollbar-width: none;
+}
+.stories-strip::-webkit-scrollbar { display: none; }
+
+.story-card {
+  width: 96px;
+  height: 152px;
+  border-radius: var(--radius-md);
+  flex-shrink: 0;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(160deg, #008743, #0b3b24);
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 8px;
+  border: 1px solid var(--divider);
+  text-align: left;
+}
+
+.story-card.create {
+  background: var(--surface-alt);
+  color: var(--text);
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+}
+
+.story-plus {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--green);
+  color: #ffffff;
+  font-size: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Feed Post Card */
+.post-card {
+  background: var(--surface);
+  border-bottom: 6px solid var(--surface-alt);
+  padding: 12px 0 8px;
+}
+
+.post-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 14px 8px;
+  gap: 10px;
+}
+
+.post-author-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.post-name {
+  font-weight: 700;
+  font-size: 15px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.post-meta {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.post-body {
+  padding: 0 14px 10px;
+  font-size: 15px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.post-price-pill {
+  display: inline-block;
+  margin: 0 14px 10px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-green);
+  color: var(--green);
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.post-photo {
+  width: 100%;
+  max-height: 380px;
+  object-fit: cover;
+  display: block;
+  background: var(--surface-alt);
+}
+
+.post-stats {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 14px;
+  font-size: 13px;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--divider);
+}
+
+.post-action-bar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 4px 8px;
+  position: relative;
+}
+
+/* Fixed Like button — zero layout shift, anchored picker */
+.like-wrap {
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+
+.post-action-btn {
+  height: 38px;
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+  border-radius: var(--radius-sm);
+}
+
+.post-action-btn.liked { color: var(--green); }
+
+.reaction-picker {
+  position: absolute;
+  bottom: 44px;
+  left: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-md);
+  padding: 4px 8px;
+  display: flex;
+  gap: 6px;
+  z-index: 40;
+}
+
+.reaction-picker button {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  font-size: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.reaction-picker button:hover { background: var(--surface-alt); }
+
+/* Poll Card */
+.poll-box {
+  margin: 0 14px 10px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-alt);
+}
+
+.poll-opt {
+  width: 100%;
+  margin-top: 8px;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+}
+
+/* Marketplace 2-Column Mobile Grid */
+.cat-strip {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--divider);
+  scrollbar-width: none;
+}
+.cat-strip::-webkit-scrollbar { display: none; }
+
+.cat-pill {
+  padding: 7px 14px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-alt);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.cat-pill.active {
+  background: var(--green);
+  color: #ffffff;
+}
+
+.market-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding: 12px 14px;
+}
+
+.listing-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--surface);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+}
+
+.listing-thumb {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  background: linear-gradient(135deg, #d7efe1, #eef5ff);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--green);
+  font-weight: 700;
+  font-size: 13px;
+  position: relative;
+}
+
+.listing-status-tag {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  font-size: 11px;
+  font-weight: 700;
+  background: rgba(17, 24, 39, 0.78);
+  color: #ffffff;
+}
+
+.listing-body {
+  padding: 8px 10px 10px;
+}
+
+.listing-price {
+  color: var(--green);
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.listing-title {
+  font-weight: 600;
+  font-size: 13.5px;
+  margin-top: 2px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.listing-loc {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 3px;
+}
+
+/* Profile (matches 37068.png) */
+.profile-cover {
+  height: 170px;
+  background: linear-gradient(135deg, #1b4332, #2d6a4f, #52b788);
+  position: relative;
+}
+
+.profile-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.profile-head-body {
+  padding: 0 16px 14px;
+  border-bottom: 1px solid var(--divider);
+}
+
+.profile-avatar-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  margin-top: -46px;
+  position: relative;
+  z-index: 2;
+}
+
+.profile-avatar-lg {
+  width: 96px;
+  height: 96px;
+  font-size: 30px;
+  border: 3px solid var(--surface);
+  box-shadow: 0 0 0 3px var(--green-ring);
+}
+
+.profile-stats-row {
+  display: flex;
+  gap: 16px;
+  margin-top: 8px;
+  font-size: 14px;
+}
+
+.profile-actions-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.friend-tiles-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.friend-tile {
+  text-align: left;
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-sm);
+  padding: 8px;
+  background: var(--surface);
+}
+
+/* Messenger & Mediator Chat (matches 37064.png, 37065.png, 37066.png) */
+.chat-screen {
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh - 102px);
+  background: var(--bg);
+}
+
+.chat-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--divider);
+  gap: 8px;
+  background: var(--surface);
+}
+
+.linked-listing-card {
+  margin: 10px 12px 4px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.role-cards-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding: 10px 12px 6px;
+}
+
+.role-card {
+  background: var(--surface-alt);
+  border-radius: var(--radius-sm);
+  padding: 8px 6px;
+  text-align: center;
+  font-size: 12.5px;
+}
+
+.fee-banner {
+  margin: 6px 12px 8px;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  background: var(--surface-green);
+  border: 1px solid rgba(0, 135, 67, 0.22);
+  color: var(--green);
+}
+
+.fee-pills {
+  display: flex;
+  gap: 8px;
+  margin: 8px 0 6px;
+  flex-wrap: wrap;
+}
+
+.fee-pill {
+  background: var(--surface);
+  color: var(--green);
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.msg-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  max-width: 85%;
+}
+
+.msg-row.out {
+  align-self: flex-end;
+  flex-direction: row-reverse;
+}
+
+.msg-row.sys {
+  align-self: center;
+  max-width: 100%;
+  font-size: 12px;
+  color: var(--text-muted);
+  padding: 4px 10px;
+}
+
+.bubble {
+  padding: 9px 13px;
+  border-radius: 18px;
+  font-size: 14.5px;
+  line-height: 1.45;
+  word-break: break-word;
+}
+
+.bubble.in {
+  background: var(--surface-alt);
+  color: var(--text);
+  border-bottom-left-radius: 6px;
+}
+
+.bubble.out {
+  background: var(--green);
+  color: #ffffff;
+  border-bottom-right-radius: 6px;
+}
+
+.voice-bubble {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 210px;
+}
+
+.voice-play-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--green);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.bubble.out .voice-play-btn {
+  background: #ffffff;
+  color: var(--green);
+}
+
+.waveform {
+  display: flex;
+  align-items: center;
+  gap: 2.5px;
+  height: 26px;
+  flex: 1;
+}
+
+.wave-bar {
+  width: 3px;
+  border-radius: 2px;
+  background: #9ca3af;
+}
+
+.wave-bar.played { background: var(--green); }
+.bubble.out .wave-bar { background: rgba(255, 255, 255, 0.45); }
+.bubble.out .wave-bar.played { background: #ffffff; }
+
+.chat-composer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-top: 1px solid var(--divider);
+  background: var(--surface);
+}
+
+.chat-input {
+  flex: 1;
+  background: var(--surface-alt);
+  border: none;
+  border-radius: var(--radius-pill);
+  padding: 10px 14px;
+  outline: none;
+}
+
+.sticker-tray {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 6px 10px;
+  border-top: 1px solid var(--divider);
+  background: var(--surface);
+}
+
+.sticker-chip {
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-green);
+  color: var(--green);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  border: 1px solid rgba(0, 135, 67, 0.18);
+}
+
+/* Reels Full-Height Vertical Card */
+.reel-card {
+  height: calc(100dvh - 140px);
+  min-height: 460px;
+  background: #0d1117;
+  color: #ffffff;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 16px;
+  border-bottom: 2px solid #1f2937;
+}
+
+/* Bottom Sheets & Overlays */
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(17, 24, 39, 0.5);
+  z-index: 60;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.sheet-panel {
+  width: 100%;
+  max-width: 430px;
+  max-height: 86dvh;
+  overflow-y: auto;
+  background: var(--surface);
+  border-top-left-radius: var(--radius-lg);
+  border-top-right-radius: var(--radius-lg);
+  padding: 12px 16px 24px;
+  box-shadow: var(--shadow-md);
+}
+
+.sheet-handle {
+  width: 40px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--border);
+  margin: 0 auto 12px;
+}
+
+.field-group {
+  margin-bottom: 12px;
+}
+
+.field-label {
+  display: block;
+  font-weight: 600;
+  font-size: 13.5px;
+  margin-bottom: 5px;
+}
+
+.field-input, .field-textarea, .field-select {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.field-textarea { min-height: 92px; resize: vertical; }
+
+.list-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--divider);
+}
+
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #111827;
+  color: #ffffff;
+  padding: 10px 16px;
+  border-radius: var(--radius-pill);
+  font-size: 13px;
+  z-index: 90;
+  box-shadow: var(--shadow-md);
+  max-width: 90%;
+  text-align: center;
+}
+
+/* 320px Small-Phone Safe Refinements */
+@media (max-width: 340px) {
+  .ppw-brand { font-size: 17px; }
+  .icon-btn { width: 34px; height: 34px; }
+  .ppw-tab { font-size: 10px; }
+  .profile-avatar-lg { width: 80px; height: 80px; }
+  .btn { padding: 0 11px; font-size: 13px; }
+  .market-grid { gap: 8px; padding: 10px; }
+}
+
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <script>
+const FIREBASE_CONFIG = { apiKey: 'YOUR_FIREBASE_WEB_API_KEY' };
+const USE_EMULATORS = false;
+async function connectFirebaseIfConfigured() { return { connected: false, reason: 'local_preview' }; }
+
+/**
+ * ဖြေးဖြေး ဝယ် (Phay Phay Wae) — Core Application Engine
+ * Shared by the mobile-first web app and automated Node.js acceptance tests.
+ * Designed for Firebase Auth + RTDB + Storage + Cloud Functions, with a clean
+ * in-memory adapter strictly for local automated testing and UI preview.
+ */
+
+const MARKETPLACE_CATEGORIES = [
+  'All',
+  'Facebook Page',
+  'YouTube',
+  'TikTok',
+  'AI/Digital Services',
+  'Other'
+];
+
+const REACTIONS = [
+  { id: 'like', label: 'ကြိုက်တယ်', emoji: '👍' },
+  { id: 'love', label: 'အချစ်', emoji: '❤️' },
+  { id: 'haha', label: 'ဟားဟား', emoji: '😂' },
+  { id: 'wow', label: 'ဝိုး', emoji: '😮' },
+  { id: 'sad', label: 'ဝမ်းနည်း', emoji: '😢' },
+  { id: 'angry', label: 'ဒေါသ', emoji: '😡' }
+];
+
+const MARKETPLACE_STICKERS = [
+  { id: 'stk_available', text: 'ရှိသေးလား', tone: 'green' },
+  { id: 'stk_negotiate', text: 'ဈေးညှိလို့ရပါတယ်', tone: 'mint' },
+  { id: 'stk_buy', text: 'ဝယ်မယ်', tone: 'green' },
+  { id: 'stk_agree', text: 'သဘောတူပါတယ်', tone: 'blue' },
+  { id: 'stk_sold', text: 'ရောင်းပြီးပါပြီ', tone: 'gray' },
+  { id: 'stk_thanks', text: 'ကျေးဇူးတင်ပါတယ်', tone: 'mint' }
+];
+
+const REEL_MIN_ACCOUNT_AGE_MS = 90 * 24 * 60 * 60 * 1000;
+const REEL_MAX_DURATION_SEC = 15;
+const STORY_TTL_MS = 24 * 60 * 60 * 1000;
+const PRESENCE_ACTIVE_WINDOW_MS = 2 * 60 * 1000;
+const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
+const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+
+function encodeVerifier(str) {
+  const s = String(str || '');
+  if (typeof btoa === 'function') {
+    return btoa(unescape(encodeURIComponent(s)));
+  }
+  return Buffer.from(s, 'utf8').toString('base64');
+}
+
+const FRI_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const CREDENTIAL_PATTERNS = [
+  /\bpassword\b/i,
+  /\brecovery\s*code/i,
+  /\b2fa\s*backup/i,
+  /စကားဝှက်/,
+  /recovery\s*key/i
+];
+
+function buildBluemarkPledge(displayName) {
+  const safeName = String(displayName || '[အမည်]').trim() || '[အမည်]';
+  return `ကျွန်တော်/ကျွန်မ ${safeName} ဖြစ်ပါတယ်။ ပေးထားတဲ့ အချက်အလက်တွေ မှန်ကန်ကြောင်း အတည်ပြုပြီး Bluemark အမှတ်အသား ခွင့်ပြုပေးပါရန် လျှောက်ထားအပ်ပါတယ်။`;
+}
+
+function formatUnreadBadge(count) {
+  const n = Math.max(0, Math.floor(Number(count) || 0));
+  if (n === 0) return '';
+  if (n <= 9) return String(n);
+  return '9+';
+}
+
+function formatMmk(amount) {
+  const n = Number(amount) || 0;
+  return `${n.toLocaleString('en-US')} ကျပ်`;
+}
+
+function sanitizeTelegramUsername(input) {
+  const raw = String(input || '').trim();
+  const cleaned = raw
+    .replace(/^https?:\/\/(t\.me|telegram\.me)\//i, '')
+    .replace(/^@+/, '')
+    .replace(/[^a-zA-Z0-9_]/g, '');
+  return cleaned;
+}
+
+function buildTelegramTapUrl(username) {
+  const handle = sanitizeTelegramUsername(username);
+  if (!handle) return '';
+  // Tap-only link — NEVER append ?text= or leak any private chat content.
+  return `https://t.me/${handle}`;
+}
+
+function validatePhotoFile({ name = '', type = '', size = 0 }) {
+  if (!ALLOWED_IMAGE_TYPES.includes(type)) {
+    return {
+      ok: false,
+      error: 'ပုံဖိုင်အမျိုးအစား မှားယွင်းနေပါသည်။ JPG, PNG သို့မဟုတ် WebP ဖိုင်သာ ရွေးချယ်ပါ။'
+    };
+  }
+  if (size <= 0) {
+    return { ok: false, error: 'ဖိုင်အလွတ်ဖြစ်နေပါသည်။ ကျေးဇူးပြု၍ ပုံအသစ်ပြန်ရွေးပါ။' };
+  }
+  if (size > MAX_IMAGE_BYTES) {
+    return {
+      ok: false,
+      error: 'ပုံဖိုင်အရွယ်အစား 8MB ထက် ကျော်လွန်နေပါသည်။ ပိုသေးသောပုံကို ရွေးချယ်ပါ။'
+    };
+  }
+  return { ok: true, name, type, size };
+}
+
+/**
+ * Single-active-audio coordinator for Reels & Voice messages.
+ * Guarantees audio never overlaps and stops on navigation or backgrounding
+ * without auto-resuming when returning to foreground.
+ */
+class MediaAudioController {
+  constructor() {
+    this.activeClip = null; // { id, kind: 'reel'|'voice', stopFn }
+    this.history = [];
+  }
+
+  play(id, kind, stopFn = () => {}) {
+    if (this.activeClip && this.activeClip.id !== id) {
+      this.stopCurrent('preempted');
+    }
+    this.activeClip = { id, kind, stopFn, playing: true };
+    this.history.push({ event: 'play', id, kind });
+    return this.activeClip;
+  }
+
+  stopCurrent(reason = 'manual') {
+    if (!this.activeClip) return false;
+    const prev = this.activeClip;
+    prev.playing = false;
+    try { prev.stopFn(reason); } catch (_) { /* ignore */ }
+    this.activeClip = null;
+    this.history.push({ event: 'stop', id: prev.id, kind: prev.kind, reason });
+    return true;
+  }
+
+  onNavigate() {
+    return this.stopCurrent('navigation');
+  }
+
+  onOffscreen(id) {
+    if (this.activeClip && this.activeClip.id === id) {
+      return this.stopCurrent('offscreen');
+    }
+    return false;
+  }
+
+  onBackground() {
+    return this.stopCurrent('background');
+  }
+
+  onForeground() {
+    // Explicitly do NOT auto-resume after backgrounding.
+    this.history.push({ event: 'foreground_no_autoresume' });
+    return null;
+  }
+
+  isPlaying(id) {
+    return Boolean(this.activeClip && this.activeClip.id === id && this.activeClip.playing);
+  }
+}
+
+/**
+ * Mobile Back-stack, sheet, draft, and scroll-position manager.
+ * Back order: open sheet -> previous screen -> Home from section root -> exit.
+ */
+class NavigationController {
+  constructor() {
+    this.activeTab = 'home';
+    this.screenStack = []; // [{ view, params }]
+    this.openSheet = null; // string | null
+    this.drafts = new Map();
+    this.scrollPositions = new Map();
+  }
+
+  openSheetModal(sheetId) {
+    this.openSheet = sheetId;
+  }
+
+  closeSheetModal() {
+    this.openSheet = null;
+  }
+
+  selectTab(tabId) {
+    this.openSheet = null;
+    this.screenStack = [];
+    this.activeTab = tabId;
+  }
+
+  pushScreen(view, params = {}) {
+    this.screenStack.push({ view, params });
+  }
+
+  saveDraft(key, value) {
+    this.drafts.set(key, value);
+  }
+
+  getDraft(key) {
+    return this.drafts.get(key) || '';
+  }
+
+  clearDraft(key) {
+    this.drafts.delete(key);
+  }
+
+  saveScroll(screenKey, y) {
+    this.scrollPositions.set(screenKey, Math.max(0, Number(y) || 0));
+  }
+
+  getScroll(screenKey) {
+    return this.scrollPositions.get(screenKey) || 0;
+  }
+
+  handleBack() {
+    if (this.openSheet) {
+      const closed = this.openSheet;
+      this.openSheet = null;
+      return { action: 'closed_sheet', closed };
+    }
+    if (this.screenStack.length > 0) {
+      const popped = this.screenStack.pop();
+      return { action: 'popped_screen', popped };
+    }
+    if (this.activeTab !== 'home') {
+      const from = this.activeTab;
+      this.activeTab = 'home';
+      return { action: 'returned_home', from };
+    }
+    return { action: 'exit_app' };
+  }
+}
+
+/**
+ * Core PPW Engine (state + security-enforced domain methods).
+ * In production, privileged writes route to Firebase Cloud Functions & RTDB rules.
+ */
+class PPWEngine {
+  constructor({ ownerUid, nowFn = () => Date.now() } = {}) {
+    if (!ownerUid) {
+      throw new Error('PPWEngine requires an explicit immutable ownerUid.');
+    }
+    this.ownerUid = ownerUid;
+    this.nowFn = nowFn;
+    this.schemaVersion = 1;
+    this.seq = 1;
+
+    this.authAccounts = new Map(); // email -> { uid, email, passwordHashSim, emailVerified, resetTokens: [] }
+    this.sessions = new Map(); // deviceId -> uid
+    this.users = new Map(); // uid -> public profile
+    this.privateUserData = new Map(); // uid -> { email, phone }
+    this.friIdIndex = new Map(); // PPW-XXXXXX -> uid
+    this.presence = new Map(); // uid -> { online, lastSeen }
+
+    this.friends = new Map(); // uid -> Set<friendUid>
+    this.friendRequests = new Map(); // toUid -> Map<fromUid, { fromUid, createdAt }>
+    this.followers = new Map(); // uid -> Set<followerUid>
+    this.following = new Map(); // uid -> Set<targetUid>
+    this.blocks = new Map(); // uid -> Set<blockedUid>
+    this.reports = [];
+
+    this.posts = new Map();
+    this.postReactions = new Map(); // postId -> Map<uid, reaction>
+    this.postComments = new Map(); // postId -> Array<comment>
+    this.pollVotes = new Map(); // postId -> Map<uid, optionId>
+    this.savedPosts = new Map(); // uid -> Set<postId>
+    this.stories = new Map();
+    this.reels = new Map();
+    this.listings = new Map();
+
+    this.chats = new Map(); // roomId -> room
+    this.messages = new Map(); // roomId -> Array<message>
+    this.unreadCounts = new Map(); // uid -> Map<roomId, number>
+    this.retryQueue = new Map(); // uid -> Array<pendingPayload>
+
+    this.bluemarkApplications = new Map(); // uid -> application
+    this.notifications = new Map(); // uid -> Array<notification>
+
+    this.audio = new MediaAudioController();
+    this.nav = new NavigationController();
+
+    this._ensurePublicCommunityRoom();
+  }
+
+  _nextId(prefix) {
+    return `${prefix}_${this.seq++}_${Math.random().toString(36).slice(2, 7)}`;
+  }
+
+  _generateUniqueFriId() {
+    for (let i = 0; i < 50; i++) {
+      let code = 'PPW-';
+      for (let j = 0; j < 6; j++) {
+        code += FRI_ALPHABET[Math.floor(Math.random() * FRI_ALPHABET.length)];
+      }
+      if (!this.friIdIndex.has(code)) return code;
+    }
+    throw new Error('Unable to allocate unique Fri ID');
+  }
+
+  _ensurePublicCommunityRoom() {
+    if (!this.chats.has('public_community')) {
+      this.chats.set('public_community', {
+        id: 'public_community',
+        type: 'public_community',
+        title: 'ဖြေးဖြေး ဝယ် အများသုံး Chat',
+        members: {},
+        createdAt: this.nowFn(),
+        updatedAt: this.nowFn()
+      });
+      this.messages.set('public_community', []);
+    }
+  }
+
+  _pushNotification(targetUid, notif) {
+    if (!this.notifications.has(targetUid)) this.notifications.set(targetUid, []);
+    const entry = {
+      id: this._nextId('ntf'),
+      read: false,
+      createdAt: this.nowFn(),
+      ...notif
+    };
+    this.notifications.get(targetUid).unshift(entry);
+    return entry;
+  }
+
+  _isBlocked(uidA, uidB) {
+    return (
+      (this.blocks.get(uidA)?.has(uidB) ?? false) ||
+      (this.blocks.get(uidB)?.has(uidA) ?? false)
+    );
+  }
+
+  // ==================== 2. ACCOUNTS, PROFILES & FRIENDS ====================
+
+  registerAccount({
+    uid = null,
+    email,
+    password,
+    displayName,
+    username = '',
+    location = '',
+    createdAt = null
+  }) {
+    const cleanEmail = String(email || '').trim().toLowerCase();
+    if (!cleanEmail || !cleanEmail.includes('@')) {
+      throw new Error('အီးမေးလ်လိပ်စာ မှန်ကန်စွာ ထည့်သွင်းပါ။');
+    }
+    if (!password || String(password).length < 6) {
+      throw new Error('စကားဝှက်သည် အနည်းဆုံး စာလုံး ၆ လုံး ရှိရပါမည်။');
+    }
+    if (this.authAccounts.has(cleanEmail)) {
+      throw new Error('ဤအီးမေးလ်ဖြင့် အကောင့်ရှိပြီးသားဖြစ်ပါသည်။');
+    }
+
+    const assignedUid = uid || this._nextId('uid');
+    const friId = this._generateUniqueFriId();
+    const ts = createdAt ?? this.nowFn();
+
+    // Never store plaintext passwords in user profiles or RTDB.
+    this.authAccounts.set(cleanEmail, {
+      uid: assignedUid,
+      email: cleanEmail,
+      // Simulated salted verifier strictly inside Auth provider, never exposed in DB.
+      authVerifier: `firebase_auth_scrypt_${assignedUid}_${String(password).length}_${encodeVerifier(password)}`,
+      emailVerified: false,
+      resetTokens: []
+    });
+
+    const profile = {
+      uid: assignedUid,
+      friId,
+      displayName: String(displayName || 'အသုံးပြုသူ').trim().slice(0, 60),
+      username: String(username || '').trim().toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 30),
+      bio: '',
+      location: String(location || '').trim().slice(0, 60),
+      avatarUrl: '',
+      coverUrl: '',
+      bluemark: { status: 'none' },
+      mediatorOptIn: false,
+      telegram: { username: '', showOnProfile: false },
+      createdAt: ts,
+      updatedAt: ts
+    };
+
+    this.users.set(assignedUid, profile);
+    this.privateUserData.set(assignedUid, { email: cleanEmail });
+    this.friIdIndex.set(friId, assignedUid);
+    this.friends.set(assignedUid, new Set());
+    this.followers.set(assignedUid, new Set());
+    this.following.set(assignedUid, new Set());
+    this.blocks.set(assignedUid, new Set());
+    this.unreadCounts.set(assignedUid, new Map());
+    this.presence.set(assignedUid, { online: true, lastSeen: ts });
+
+    return { uid: assignedUid, friId, emailVerified: false, profile };
+  }
+
+  verifyEmail(uid) {
+    for (const acc of this.authAccounts.values()) {
+      if (acc.uid === uid) {
+        acc.emailVerified = true;
+        return true;
+      }
+    }
+    throw new Error('Account not found');
+  }
+
+  requestPasswordReset(email) {
+    const cleanEmail = String(email || '').trim().toLowerCase();
+    const acc = this.authAccounts.get(cleanEmail);
+    if (!acc) throw new Error('ဤအီးမေးလ်ဖြင့် အကောင့်မတွေ့ပါ။');
+    const token = this._nextId('rst');
+    acc.resetTokens.push(token);
+    return { ok: true, token };
+  }
+
+  signIn({ email, password, deviceId = 'device_default' }) {
+    const cleanEmail = String(email || '').trim().toLowerCase();
+    const acc = this.authAccounts.get(cleanEmail);
+    if (!acc) throw new Error('အီးမေးလ် သို့မဟုတ် စကားဝှက် မှားယွင်းနေပါသည်။');
+    const expected = `firebase_auth_scrypt_${acc.uid}_${String(password).length}_${encodeVerifier(password)}`;
+    if (acc.authVerifier !== expected) {
+      throw new Error('အီးမေးလ် သို့မဟုတ် စကားဝှက် မှားယွင်းနေပါသည်။');
+    }
+    this.sessions.set(deviceId, acc.uid);
+    this.updatePresence(acc.uid, true);
+    const profile = this.users.get(acc.uid);
+    return {
+      uid: acc.uid,
+      friId: profile.friId,
+      emailVerified: acc.emailVerified,
+      profile
+    };
+  }
+
+  getProfile(targetUid, viewerUid) {
+    const user = this.users.get(targetUid);
+    if (!user) throw new Error('Profile not found');
+    if (viewerUid && targetUid !== viewerUid && this._isBlocked(targetUid, viewerUid)) {
+      throw new Error('Cannot view blocked profile');
+    }
+    const isSelf = viewerUid === targetUid;
+    const isAdmin = viewerUid === this.ownerUid;
+    const showTelegram = isSelf || isAdmin || Boolean(user.telegram?.showOnProfile && user.telegram?.username);
+
+    return {
+      ...user,
+      telegram: showTelegram ? user.telegram : { username: '', showOnProfile: false },
+      privateContact: isSelf ? this.privateUserData.get(targetUid) : undefined,
+      friendCount: this.friends.get(targetUid)?.size || 0,
+      followerCount: this.followers.get(targetUid)?.size || 0,
+      followingCount: this.following.get(targetUid)?.size || 0,
+      isFriend: viewerUid ? (this.friends.get(targetUid)?.has(viewerUid) ?? false) : false,
+      isFollowing: viewerUid ? (this.following.get(viewerUid)?.has(targetUid) ?? false) : false
+    };
+  }
+
+  updateProfile(uid, patch = {}) {
+    const user = this.users.get(uid);
+    if (!user) throw new Error('Profile not found');
+    if ('friId' in patch && patch.friId !== user.friId) {
+      throw new Error('Fri ID is permanent and cannot be modified.');
+    }
+    if ('bluemark' in patch) {
+      throw new Error('Bluemark status cannot be modified directly by client.');
+    }
+    if (typeof patch.displayName === 'string' && patch.displayName.trim()) {
+      user.displayName = patch.displayName.trim().slice(0, 60);
+    }
+    if (typeof patch.bio === 'string') user.bio = patch.bio.slice(0, 300);
+    if (typeof patch.location === 'string') user.location = patch.location.slice(0, 60);
+    if (typeof patch.avatarUrl === 'string') user.avatarUrl = patch.avatarUrl;
+    if (typeof patch.coverUrl === 'string') user.coverUrl = patch.coverUrl;
+    if (patch.telegram) {
+      user.telegram = {
+        username: sanitizeTelegramUsername(patch.telegram.username ?? user.telegram.username),
+        showOnProfile: Boolean(patch.telegram.showOnProfile)
+      };
+    }
+    if (typeof patch.mediatorOptIn === 'boolean') {
+      if (patch.mediatorOptIn && user.bluemark?.status !== 'approved') {
+        throw new Error('Bluemark အတည်ပြုပြီးသူများသာ ကြားခံအဖြစ် ပါဝင်နိုင်ပါသည်။');
+      }
+      user.mediatorOptIn = patch.mediatorOptIn;
+    }
+    user.updatedAt = this.nowFn();
+    return user;
+  }
+
+  findPeople(query = '') {
+    const q = String(query || '').trim().toLowerCase();
+    const list = [...this.users.values()];
+    if (!q) return list;
+    return list.filter(
+      (u) =>
+        u.friId.toLowerCase() === q ||
+        u.friId.toLowerCase().includes(q) ||
+        u.username.toLowerCase().includes(q) ||
+        u.displayName.toLowerCase().includes(q)
+    );
+  }
+
+  sendFriendRequest(fromUid, toUid) {
+    if (fromUid === toUid) throw new Error('မိမိကိုယ်ကို သူငယ်ချင်းပေါင်း၍ မရပါ။');
+    if (this._isBlocked(fromUid, toUid)) throw new Error('Blocked user.');
+    if (this.friends.get(fromUid)?.has(toUid)) return { alreadyFriends: true };
+    if (!this.friendRequests.has(toUid)) this.friendRequests.set(toUid, new Map());
+    this.friendRequests.get(toUid).set(fromUid, { fromUid, createdAt: this.nowFn() });
+    const sender = this.users.get(fromUid);
+    this._pushNotification(toUid, {
+      type: 'friend_request',
+      actorUid: fromUid,
+      message: `${sender?.displayName || 'အသုံးပြုသူ'} က သူငယ်ချင်းအဖြစ် ဖိတ်ခေါ်ထားပါသည်။`
+    });
+    return { sent: true };
+  }
+
+  acceptFriendRequest(toUid, fromUid) {
+    const reqs = this.friendRequests.get(toUid);
+    if (!reqs || !reqs.has(fromUid)) throw new Error('Friend request not found');
+    reqs.delete(fromUid);
+    this.friends.get(toUid).add(fromUid);
+    this.friends.get(fromUid).add(toUid);
+    const acceptor = this.users.get(toUid);
+    this._pushNotification(fromUid, {
+      type: 'friend_accept',
+      actorUid: toUid,
+      message: `${acceptor?.displayName || 'အသုံးပြုသူ'} က သင့်သူငယ်ချင်းဖိတ်ခေါ်မှုကို လက်ခံလိုက်ပါပြီ။`
+    });
+    return { accepted: true };
+  }
+
+  getFriendsOf(targetUid, viewerUid, { limit = null } = {}) {
+    if (viewerUid && targetUid !== viewerUid && this._isBlocked(targetUid, viewerUid)) {
+      return [];
+    }
+    const ids = [...(this.friends.get(targetUid) || [])].filter(
+      (fid) => !viewerUid || !this._isBlocked(fid, viewerUid)
+    );
+    const profiles = ids.map((id) => this.users.get(id)).filter(Boolean);
+    return limit ? profiles.slice(0, limit) : profiles;
+  }
+
+  getSixFriendTiles(targetUid, viewerUid) {
+    return this.getFriendsOf(targetUid, viewerUid, { limit: 6 });
+  }
+
+  toggleFollow(actorUid, targetUid) {
+    if (actorUid === targetUid) throw new Error('Cannot follow yourself');
+    const following = this.following.get(actorUid);
+    const followers = this.followers.get(targetUid);
+    if (following.has(targetUid)) {
+      following.delete(targetUid);
+      followers.delete(actorUid);
+      return { following: false };
+    }
+    following.add(targetUid);
+    followers.add(actorUid);
+    return { following: true };
+  }
+
+  blockUser(actorUid, targetUid) {
+    this.blocks.get(actorUid).add(targetUid);
+    this.friends.get(actorUid)?.delete(targetUid);
+    this.friends.get(targetUid)?.delete(actorUid);
+    return { blocked: true };
+  }
+
+  reportContent({ reporterUid, targetType, targetId, reason }) {
+    const report = {
+      id: this._nextId('rpt'),
+      reporterUid,
+      targetType,
+      targetId,
+      reason: String(reason || '').slice(0, 300),
+      createdAt: this.nowFn()
+    };
+    this.reports.push(report);
+    return report;
+  }
+
+  // ==================== 3. HOME, MY DAY, POSTS & NOTIFICATIONS ====================
+
+  createPost({
+    authorUid,
+    text = '',
+    photos = [],
+    videoUrl = '',
+    visibility = 'public',
+    priceMmk = null,
+    feeling = '',
+    poll = null
+  }) {
+    if (!['public', 'friends'].includes(visibility)) {
+      throw new Error('Invalid visibility');
+    }
+    const validatedPhotos = photos.map((p) => {
+      if (typeof p === 'string') return { url: p, compressed: true };
+      const check = validatePhotoFile(p);
+      if (!check.ok) throw new Error(check.error);
+      return {
+        url: p.url || `https://storage.ppw.local/posts/${authorUid}/${this._nextId('img')}.webp`,
+        compressed: true,
+        originalSize: p.size,
+        uploadedSize: Math.min(p.size, 650 * 1024)
+      };
+    });
+
+    const id = this._nextId('post');
+    const post = {
+      id,
+      authorUid,
+      text: String(text || '').slice(0, 5000),
+      photos: validatedPhotos,
+      videoUrl,
+      visibility,
+      priceMmk: priceMmk !== null && priceMmk !== '' ? Number(priceMmk) : null,
+      feeling: String(feeling || '').slice(0, 60),
+      poll: poll
+        ? {
+            question: String(poll.question || '').slice(0, 200),
+            options: (poll.options || []).map((label, idx) => ({
+              id: `opt_${idx + 1}`,
+              label: String(label).slice(0, 100),
+              votes: 0
+            }))
+          }
+        : null,
+      createdAt: this.nowFn(),
+      views: 0
+    };
+    this.posts.set(id, post);
+    this.postReactions.set(id, new Map());
+    this.postComments.set(id, []);
+    if (post.poll) this.pollVotes.set(id, new Map());
+    return post;
+  }
+
+  getVisibleFeed(viewerUid) {
+    return [...this.posts.values()]
+      .filter((p) => {
+        if (this._isBlocked(p.authorUid, viewerUid)) return false;
+        if (p.visibility === 'public') return true;
+        if (p.authorUid === viewerUid) return true;
+        return this.friends.get(p.authorUid)?.has(viewerUid) ?? false;
+      })
+      .sort((a, b) => b.createdAt - a.createdAt);
+  }
+
+  toggleLike(postId, uid) {
+    const map = this.postReactions.get(postId);
+    if (!map) throw new Error('Post not found');
+    const post = this.posts.get(postId);
+    if (map.has(uid)) {
+      map.delete(uid);
+      return { reaction: null, count: map.size };
+    }
+    map.set(uid, 'like');
+    if (post.authorUid !== uid) {
+      const actor = this.users.get(uid);
+      this._pushNotification(post.authorUid, {
+        type: 'like',
+        actorUid: uid,
+        postId,
+        message: `${actor?.displayName || 'အသုံးပြုသူ'} က သင့်ပို့စ်ကို ကြိုက်နှစ်သက်ခဲ့ပါသည်။`
+      });
+    }
+    return { reaction: 'like', count: map.size };
+  }
+
+  setReaction(postId, uid, reaction) {
+    const valid = REACTIONS.some((r) => r.id === reaction);
+    if (!valid) throw new Error('Invalid reaction');
+    const map = this.postReactions.get(postId);
+    if (!map) throw new Error('Post not found');
+    const post = this.posts.get(postId);
+    map.set(uid, reaction);
+    if (post.authorUid !== uid) {
+      const actor = this.users.get(uid);
+      this._pushNotification(post.authorUid, {
+        type: 'like',
+        actorUid: uid,
+        postId,
+        reaction,
+        message: `${actor?.displayName || 'အသုံးပြုသူ'} က သင့်ပို့စ်ကို တုံ့ပြန်ခဲ့ပါသည်။`
+      });
+    }
+    return { reaction, count: map.size };
+  }
+
+  addComment({ postId, authorUid, text = '', voiceUrl = '', voiceDurationSec = 0, parentCommentId = null, mentionUids = [] }) {
+    const post = this.posts.get(postId);
+    if (!post) throw new Error('Post not found');
+    if (!text.trim() && !voiceUrl) throw new Error('မှတ်ချက် သို့မဟုတ် အသံဖိုင် ထည့်သွင်းပါ။');
+    const comments = this.postComments.get(postId);
+    const comment = {
+      id: this._nextId('cmt'),
+      postId,
+      authorUid,
+      text: String(text || '').slice(0, 1500),
+      voiceUrl,
+      voiceDurationSec: Number(voiceDurationSec) || 0,
+      parentCommentId,
+      mentionUids: [...new Set(mentionUids)],
+      createdAt: this.nowFn()
+    };
+    comments.push(comment);
+
+    const actor = this.users.get(authorUid);
+    if (post.authorUid !== authorUid) {
+      this._pushNotification(post.authorUid, {
+        type: voiceUrl ? 'voice_comment' : parentCommentId ? 'reply' : 'comment',
+        actorUid: authorUid,
+        postId,
+        commentId: comment.id,
+        message: `${actor?.displayName || 'အသုံးပြုသူ'} က သင့်ပို့စ်တွင် မှတ်ချက်ရေးခဲ့ပါသည်။`
+      });
+    }
+
+    if (parentCommentId) {
+      const parent = comments.find((c) => c.id === parentCommentId);
+      if (parent && parent.authorUid !== authorUid && parent.authorUid !== post.authorUid) {
+        this._pushNotification(parent.authorUid, {
+          type: 'reply',
+          actorUid: authorUid,
+          postId,
+          commentId: comment.id,
+          message: `${actor?.displayName || 'အသုံးပြုသူ'} က သင့်မှတ်ချက်ကို ပြန်လည်ဖြေကြားခဲ့ပါသည်။`
+        });
+      }
+    }
+
+    for (const targetUid of comment.mentionUids) {
+      if (targetUid === authorUid) continue;
+      const isPermittedFriend =
+        (this.friends.get(authorUid)?.has(targetUid) ?? false) &&
+        !this._isBlocked(authorUid, targetUid) &&
+        (post.visibility === 'public' ||
+          post.authorUid === targetUid ||
+          (this.friends.get(post.authorUid)?.has(targetUid) ?? false));
+      if (isPermittedFriend) {
+        this._pushNotification(targetUid, {
+          type: 'mention',
+          actorUid: authorUid,
+          postId,
+          commentId: comment.id,
+          message: `${actor?.displayName || 'အသုံးပြုသူ'} က သင့်ကို မှတ်ချက်တွင် @mention ပြုလုပ်ခဲ့ပါသည်။`
+        });
+      }
+    }
+
+    return comment;
+  }
+
+  votePoll(postId, uid, optionId) {
+    const post = this.posts.get(postId);
+    if (!post || !post.poll) throw new Error('Poll not found');
+    const votes = this.pollVotes.get(postId);
+    if (votes.has(uid)) {
+      throw new Error('အကောင့်တစ်ခုလျှင် တစ်ကြိမ်သာ မဲပေးနိုင်ပါသည်။');
+    }
+    const opt = post.poll.options.find((o) => o.id === optionId);
+    if (!opt) throw new Error('Invalid poll option');
+    votes.set(uid, optionId);
+    opt.votes += 1;
+    return post.poll;
+  }
+
+  sharePost(postId, actorUid, targetVisibility = 'public') {
+    const orig = this.posts.get(postId);
+    if (!orig) throw new Error('Post not found');
+    if (orig.visibility === 'friends' && targetVisibility === 'public') {
+      throw new Error('သူငယ်ချင်းများအတွက်သာ ကန့်သတ်ထားသော ပို့စ်ကို အများမြင်အောင် မျှဝေ၍ မရပါ။');
+    }
+    return this.createPost({
+      authorUid: actorUid,
+      text: orig.text,
+      photos: orig.photos.map((p) => p.url),
+      visibility: orig.visibility === 'friends' ? 'friends' : targetVisibility
+    });
+  }
+
+  deletePost(postId, actorUid) {
+    const post = this.posts.get(postId);
+    if (!post) throw new Error('Post not found');
+    if (post.authorUid !== actorUid && actorUid !== this.ownerUid) {
+      throw new Error('ပို့စ်ဖျက်ပိုင်ခွင့် မရှိပါ။');
+    }
+    this.posts.delete(postId);
+    this.postReactions.delete(postId);
+    this.postComments.delete(postId);
+    return { deleted: true };
+  }
+
+  createStory({ authorUid, imageUrl = '', text = '', visibility = 'friends' }) {
+    const now = this.nowFn();
+    const id = this._nextId('sty');
+    const story = {
+      id,
+      authorUid,
+      imageUrl,
+      text: String(text || '').slice(0, 200),
+      visibility,
+      createdAt: now,
+      expiresAt: now + STORY_TTL_MS,
+      reactions: [],
+      replies: []
+    };
+    this.stories.set(id, story);
+    return story;
+  }
+
+  getActiveStories(viewerUid) {
+    const now = this.nowFn();
+    return [...this.stories.values()].filter((s) => {
+      if (s.expiresAt <= now) return false;
+      if (this._isBlocked(s.authorUid, viewerUid)) return false;
+      if (s.authorUid === viewerUid || s.visibility === 'public') return true;
+      return this.friends.get(s.authorUid)?.has(viewerUid) ?? false;
+    });
+  }
+
+  // ==================== 4. REELS ====================
+
+  publishReel({ authorUid, videoUrl, caption = '', durationSec }) {
+    const user = this.users.get(authorUid);
+    if (!user) throw new Error('Account not found');
+    if (typeof durationSec !== 'number' || durationSec <= 0 || durationSec > REEL_MAX_DURATION_SEC) {
+      throw new Error('Reels ဗီဒီယိုသည် အများဆုံး ၁၅ စက္ကန့်သာ ဖြစ်ရပါမည်။');
+    }
+    const ageMs = this.nowFn() - user.createdAt;
+    if (authorUid !== this.ownerUid && ageMs < REEL_MIN_ACCOUNT_AGE_MS) {
+      throw new Error('Reels တင်ရန် အကောင့်သက်တမ်း အနည်းဆုံး ရက် ၉၀ ရှိရပါမည်။');
+    }
+    const id = this._nextId('reel');
+    const reel = {
+      id,
+      authorUid,
+      videoUrl,
+      caption: String(caption || '').slice(0, 500),
+      durationSec,
+      likeCount: 0,
+      commentCount: 0,
+      createdAt: this.nowFn()
+    };
+    this.reels.set(id, reel);
+    return reel;
+  }
+
+  // ==================== 5. MARKETPLACE ====================
+
+  createListing({
+    sellerUid,
+    title,
+    category,
+    priceMmk,
+    location = '',
+    photos = [],
+    description = '',
+    followersCount = null,
+    monetized = false,
+    warnings = ''
+  }) {
+    if (!MARKETPLACE_CATEGORIES.includes(category) || category === 'All') {
+      throw new Error('Invalid marketplace category');
+    }
+    const combined = `${title}\n${description}\n${warnings}`;
+    for (const pat of CREDENTIAL_PATTERNS) {
+      if (pat.test(combined)) {
+        throw new Error('Platform စကားဝှက် သို့မဟုတ် Recovery Code များ တောင်းခံခြင်း/ထည့်သွင်းခြင်း မပြုရပါ။');
+      }
+    }
+    const id = this._nextId('lst');
+    const listing = {
+      id,
+      sellerUid,
+      title: String(title || '').trim().slice(0, 120),
+      category,
+      priceMmk: Math.max(0, Number(priceMmk) || 0),
+      location: String(location || '').slice(0, 60),
+      photos,
+      description: String(description || '').slice(0, 2000),
+      followersCount,
+      monetized: Boolean(monetized),
+      warnings: String(warnings || '').slice(0, 300),
+      status: 'active',
+      noInAppEscrow: true,
+      createdAt: this.nowFn(),
+      updatedAt: this.nowFn()
+    };
+    this.listings.set(id, listing);
+    return listing;
+  }
+
+  updateListing(listingId, actorUid, patch = {}) {
+    const listing = this.listings.get(listingId);
+    if (!listing) throw new Error('Listing not found');
+    if (listing.sellerUid !== actorUid && actorUid !== this.ownerUid) {
+      throw new Error('ပြင်ဆင်ပိုင်ခွင့် မရှိပါ။');
+    }
+    if (typeof patch.title === 'string') listing.title = patch.title.slice(0, 120);
+    if (typeof patch.priceMmk === 'number') listing.priceMmk = Math.max(0, patch.priceMmk);
+    if (patch.status === 'active' || patch.status === 'sold') listing.status = patch.status;
+    listing.updatedAt = this.nowFn();
+    return listing;
+  }
+
+  listMarketplace({ category = 'All', query = '' } = {}) {
+    const q = String(query || '').trim().toLowerCase();
+    return [...this.listings.values()]
+      .filter((l) => (category === 'All' ? true : l.category === category))
+      .filter((l) => (!q ? true : l.title.toLowerCase().includes(q) || l.description.toLowerCase().includes(q)))
+      .sort((a, b) => b.createdAt - a.createdAt);
+  }
+
+  // ==================== 6. MESSENGER ====================
+
+  openDirectChat(uidA, uidB, listingId = null) {
+    if (uidA === uidB) throw new Error('Cannot chat with yourself');
+    if (this._isBlocked(uidA, uidB)) throw new Error('Cannot chat with blocked user');
+    const pair = [uidA, uidB].sort().join('_');
+    const roomId = listingId ? `sales_${listingId}_${pair}` : `dm_${pair}`;
+    if (!this.chats.has(roomId)) {
+      const listing = listingId ? this.listings.get(listingId) : null;
+      this.chats.set(roomId, {
+        id: roomId,
+        type: 'direct',
+        listingId: listing ? listing.id : null,
+        listingTitle: listing ? listing.title : null,
+        listingPriceMmk: listing ? listing.priceMmk : null,
+        listingCategory: listing ? listing.category : null,
+        members: { [uidA]: true, [uidB]: true },
+        createdAt: this.nowFn(),
+        updatedAt: this.nowFn()
+      });
+      this.messages.set(roomId, []);
+    }
+    return this.chats.get(roomId);
+  }
+
+  assertRoomAccess(roomId, uid) {
+    const room = this.chats.get(roomId);
+    if (!room) throw new Error('Chat room not found');
+    if (room.type === 'public_community') return room;
+    if (!room.members || room.members[uid] !== true) {
+      throw new Error('Permission denied: not a member of this private chat.');
+    }
+    return room;
+  }
+
+  sendMessage({
+    roomId,
+    senderUid,
+    type = 'text',
+    text = '',
+    voiceUrl = '',
+    voiceDurationSec = 0,
+    voiceMime = 'audio/webm;codecs=opus',
+    stickerId = null,
+    clientMsgId = null,
+    simulateOffline = false
+  }) {
+    const room = this.assertRoomAccess(roomId, senderUid);
+    const cid = clientMsgId || this._nextId('cmsg');
+    const startedAt = this.nowFn();
+
+    const payload = {
+      id: this._nextId('msg'),
+      clientMsgId: cid,
+      roomId,
+      senderUid,
+      type,
+      text: String(text || '').slice(0, 3000),
+      voiceUrl,
+      voiceDurationSec: Number(voiceDurationSec) || 0,
+      voiceMime,
+      stickerId,
+      status: 'pending',
+      createdAt: startedAt,
+      latencyMs: null
+    };
+
+    if (simulateOffline) {
+      if (!this.retryQueue.has(senderUid)) this.retryQueue.set(senderUid, []);
+      this.retryQueue.get(senderUid).push(payload);
+      return { ...payload, queued: true };
+    }
+
+    return this._commitServerMessage(room, payload, startedAt);
+  }
+
+  _commitServerMessage(room, payload, startedAt) {
+    const list = this.messages.get(room.id);
+    const existing = list.find((m) => m.clientMsgId === payload.clientMsgId);
+    if (existing) {
+      return { ...existing, deduplicated: true };
+    }
+    const ackAt = this.nowFn();
+    const committed = {
+      ...payload,
+      status: 'sent',
+      serverAckAt: ackAt,
+      latencyMs: Math.max(0, ackAt - startedAt)
+    };
+    list.push(committed);
+    room.updatedAt = ackAt;
+
+    if (room.type !== 'public_community') {
+      for (const memberUid of Object.keys(room.members)) {
+        if (memberUid === payload.senderUid) continue;
+        const map = this.unreadCounts.get(memberUid);
+        if (map) {
+          map.set(room.id, (map.get(room.id) || 0) + 1);
+        }
+      }
+    }
+    return committed;
+  }
+
+  flushRetryQueue(uid) {
+    const queue = this.retryQueue.get(uid) || [];
+    const results = [];
+    const remaining = [];
+    for (const item of queue) {
+      try {
+        const room = this.assertRoomAccess(item.roomId, uid);
+        results.push(this._commitServerMessage(room, item, item.createdAt));
+      } catch (_) {
+        remaining.push(item);
+      }
+    }
+    this.retryQueue.set(uid, remaining);
+    return results;
+  }
+
+  getMessages(roomId, viewerUid, { limit = 30, beforeTimestamp = null } = {}) {
+    this.assertRoomAccess(roomId, viewerUid);
+    let list = this.messages.get(roomId) || [];
+    if (beforeTimestamp !== null) {
+      list = list.filter((m) => m.createdAt < beforeTimestamp);
+    }
+    return list.slice(-limit);
+  }
+
+  markRoomRead(roomId, uid) {
+    this.assertRoomAccess(roomId, uid);
+    const map = this.unreadCounts.get(uid);
+    if (map) map.set(roomId, 0);
+  }
+
+  getUnreadMessageCount(uid) {
+    const map = this.unreadCounts.get(uid);
+    if (!map) return 0;
+    let total = 0;
+    for (const count of map.values()) total += count;
+    return total;
+  }
+
+  forwardMessage({ sourceRoomId, msgId, targetRoomId, senderUid }) {
+    this.assertRoomAccess(sourceRoomId, senderUid);
+    const src = (this.messages.get(sourceRoomId) || []).find((m) => m.id === msgId);
+    if (!src) throw new Error('Source message not found');
+    return this.sendMessage({
+      roomId: targetRoomId,
+      senderUid,
+      type: src.type,
+      text: src.text,
+      voiceUrl: src.voiceUrl,
+      voiceDurationSec: src.voiceDurationSec,
+      stickerId: src.stickerId
+    });
+  }
+
+  updatePresence(uid, online) {
+    this.presence.set(uid, { online: Boolean(online), lastSeen: this.nowFn() });
+  }
+
+  getPresenceStatus(uid) {
+    const p = this.presence.get(uid);
+    if (!p) return { activeNow: false, label: 'အော့ဖ်လိုင်း' };
+    const diff = this.nowFn() - p.lastSeen;
+    if (p.online && diff < PRESENCE_ACTIVE_WINDOW_MS) {
+      return { activeNow: true, label: 'ယခု အွန်လိုင်း' };
+    }
+    const mins = Math.max(1, Math.floor(diff / 60000));
+    if (mins < 60) return { activeNow: false, label: `လွန်ခဲ့သော ${mins} မိနစ်` };
+    const hours = Math.floor(mins / 60);
+    return { activeNow: false, label: `လွန်ခဲ့သော ${hours} နာရီ` };
+  }
+
+  // ==================== 7. BLUEMARK & MEDIATOR ====================
+
+  submitBluemarkApplication({ uid, telegramUsername, supportingLink = '', pledge = '', consent = false }) {
+    const user = this.users.get(uid);
+    if (!user) throw new Error('User not found');
+    const cleanTg = sanitizeTelegramUsername(telegramUsername);
+    if (!cleanTg || cleanTg.length < 3) {
+      throw new Error('ကိုယ်တိုင်သုံးနေတဲ့ Telegram username သို့မဟုတ် link မှန်ကန်စွာ ထည့်သွင်းပါ။');
+    }
+    if (!consent) {
+      throw new Error('စစ်ဆေးသူထံ အချက်အလက်ပေးပို့ရန် သဘောတူညီချက် အမှန်ခြစ်ပေးပါ။');
+    }
+    const finalPledge = String(pledge || buildBluemarkPledge(user.displayName)).trim();
+    const app = {
+      uid,
+      displayName: user.displayName,
+      friId: user.friId,
+      telegramUsername: `@${cleanTg}`,
+      supportingLink: String(supportingLink || '').trim().slice(0, 300),
+      pledge: finalPledge,
+      consent: true,
+      status: 'pending',
+      submittedAt: this.nowFn()
+    };
+    this.bluemarkApplications.set(uid, app);
+    user.bluemark = { status: 'pending', telegramUsername: app.telegramUsername };
+    user.telegram.username = cleanTg;
+    return app;
+  }
+
+  getBluemarkApplications(callerUid) {
+    if (callerUid !== this.ownerUid) {
+      throw new Error('Permission denied: Admin Bluemark review is restricted to verified founder UID.');
+    }
+    return [...this.bluemarkApplications.values()].sort((a, b) => b.submittedAt - a.submittedAt);
+  }
+
+  reviewBluemarkApplication({ reviewerUid, applicantUid, decision, reviewNote = '' }) {
+    if (reviewerUid !== this.ownerUid) {
+      throw new Error('Permission denied: Only verified founder UID can approve or decline Bluemark.');
+    }
+    if (!['approved', 'declined'].includes(decision)) {
+      throw new Error('Decision must be approved or declined');
+    }
+    const app = this.bluemarkApplications.get(applicantUid);
+    if (!app) throw new Error('Bluemark application not found');
+    const user = this.users.get(applicantUid);
+    const now = this.nowFn();
+    app.status = decision;
+    app.reviewedBy = reviewerUid;
+    app.reviewedAt = now;
+    app.reviewNote = reviewNote;
+    user.bluemark = {
+      status: decision,
+      approvedAt: decision === 'approved' ? now : null,
+      reviewedBy: reviewerUid,
+      telegramUsername: app.telegramUsername
+    };
+    if (decision === 'declined') {
+      user.mediatorOptIn = false;
+    }
+    this._pushNotification(applicantUid, {
+      type: 'bluemark',
+      actorUid: reviewerUid,
+      status: decision,
+      message:
+        decision === 'approved'
+          ? 'သင့် Bluemark လျှောက်လွှာကို အတည်ပြုပြီးပါပြီ။'
+          : 'သင့် Bluemark လျှောက်လွှာကို ငြင်းပယ်ခဲ့ပါသည်။'
+    });
+    return app;
+  }
+
+  getEligibleMediators({ buyerUid, sellerUid, query = '' }) {
+    const q = String(query || '').trim().toLowerCase();
+    return [...this.users.values()]
+      .filter((u) => u.bluemark?.status === 'approved' && u.mediatorOptIn === true)
+      .filter((u) => u.uid !== buyerUid && u.uid !== sellerUid)
+      .filter((u) => (!q ? true : u.displayName.toLowerCase().includes(q) || u.friId.toLowerCase().includes(q)))
+      .map((u) => {
+        const presence = this.getPresenceStatus(u.uid);
+        return {
+          uid: u.uid,
+          displayName: u.displayName,
+          friId: u.friId,
+          avatarUrl: u.avatarUrl,
+          activeNow: presence.activeNow,
+          presenceLabel: presence.label,
+          // Authorized tap-only Telegram link for offline mediator fallback
+          telegramUrl: !presence.activeNow ? buildTelegramTapUrl(u.telegram?.username || u.bluemark?.telegramUsername) : ''
+        };
+      });
+  }
+
+  createOrGetMediatorGroup({ callerUid, listingId, buyerUid, sellerUid, mediatorUid }) {
+    if (callerUid !== buyerUid && callerUid !== sellerUid) {
+      throw new Error('ဝယ်သူ သို့မဟုတ် ရောင်းသူသာ ကြားခံခေါ်ယူနိုင်ပါသည်။');
+    }
+    if (buyerUid === sellerUid) throw new Error('Buyer and seller must differ');
+    if (mediatorUid === buyerUid || mediatorUid === sellerUid) {
+      throw new Error('ဝယ်သူ သို့မဟုတ် ရောင်းသူကို ကြားခံအဖြစ် ရွေးချယ်၍ မရပါ။');
+    }
+    const listing = this.listings.get(listingId);
+    if (!listing) throw new Error('Listing not found');
+    const mediator = this.users.get(mediatorUid);
+    if (!mediator || mediator.bluemark?.status !== 'approved' || !mediator.mediatorOptIn) {
+      throw new Error('Bluemark အတည်ပြုပြီး ကြားခံလုပ်ရန် လက်ခံထားသူသာ ရွေးချယ်နိုင်ပါသည်။');
+    }
+
+    const pairKey = [buyerUid, sellerUid].sort().join('_');
+    const roomId = `mediator_${listingId}_${pairKey}_${mediatorUid}`;
+    if (this.chats.has(roomId)) {
+      return { roomId, created: false, room: this.chats.get(roomId) };
+    }
+
+    const now = this.nowFn();
+    const room = {
+      id: roomId,
+      type: 'mediator_group',
+      listingId,
+      listingTitle: listing.title,
+      listingPriceMmk: listing.priceMmk,
+      listingCategory: listing.category,
+      members: {
+        [buyerUid]: true,
+        [sellerUid]: true,
+        [mediatorUid]: true
+      },
+      roles: {
+        buyer: buyerUid,
+        seller: sellerUid,
+        mediator: mediatorUid
+      },
+      feeNotice: {
+        totalPercent: 10,
+        buyerPercent: 5,
+        sellerPercent: 5,
+        labelMy: 'ကြားခံဝန်ဆောင်ခ စုစုပေါင်း ၁၀% · ဝယ်သူ ၅% · ရောင်းသူ ၅%',
+        noInAppEscrow: true
+      },
+      createdAt: now,
+      updatedAt: now
+    };
+    this.chats.set(roomId, room);
+    this.messages.set(roomId, [
+      {
+        id: this._nextId('sys'),
+        senderUid: 'system',
+        type: 'system',
+        text: `${mediator.displayName} ပါဝင်လာပါပြီ`,
+        createdAt: now,
+        status: 'sent'
+      }
+    ]);
+
+    for (const targetUid of [buyerUid, sellerUid, mediatorUid]) {
+      this._pushNotification(targetUid, {
+        type: 'deal_group',
+        actorUid: callerUid,
+        roomId,
+        listingId,
+        message: `${listing.title} အတွက် ကြားခံ Group ဖွင့်လိုက်ပါပြီ။`
+      });
+    }
+
+    return { roomId, created: true, room };
+  }
+
+  // ==================== 8. BACKUP, MIGRATION & RESTORE ====================
+
+  exportBackupSnapshot() {
+    return JSON.parse(
+      JSON.stringify({
+        schemaVersion: this.schemaVersion,
+        exportedAt: this.nowFn(),
+        ownerUid: this.ownerUid,
+        users: [...this.users.entries()],
+        privateUserData: [...this.privateUserData.entries()],
+        friIdIndex: [...this.friIdIndex.entries()],
+        friends: [...this.friends.entries()].map(([k, v]) => [k, [...v]]),
+        posts: [...this.posts.entries()],
+        listings: [...this.listings.entries()],
+        chats: [...this.chats.entries()],
+        messages: [...this.messages.entries()],
+        bluemarkApplications: [...this.bluemarkApplications.entries()]
+      })
+    );
+  }
+
+  static migrateSnapshot(snapshot, targetVersion = 2) {
+    const next = JSON.parse(JSON.stringify(snapshot));
+    if ((next.schemaVersion || 1) < targetVersion) {
+      // Non-destructive additive migration preserving every account, Fri ID, post, and chat message.
+      next.users = (next.users || []).map(([uid, profile]) => [
+        uid,
+        { ...profile, migratedToV: targetVersion }
+      ]);
+      next.schemaVersion = targetVersion;
+    }
+    return next;
+  }
+
+  restoreBackupSnapshot(snapshot) {
+    this.schemaVersion = snapshot.schemaVersion || 1;
+    this.users = new Map(snapshot.users || []);
+    this.privateUserData = new Map(snapshot.privateUserData || []);
+    this.friIdIndex = new Map(snapshot.friIdIndex || []);
+    this.friends = new Map((snapshot.friends || []).map(([k, v]) => [k, new Set(v)]));
+    this.posts = new Map(snapshot.posts || []);
+    this.listings = new Map(snapshot.listings || []);
+    this.chats = new Map(snapshot.chats || []);
+    this.messages = new Map(snapshot.messages || []);
+    this.bluemarkApplications = new Map(snapshot.bluemarkApplications || []);
+    return {
+      restoredUsers: this.users.size,
+      restoredPosts: this.posts.size,
+      restoredChats: this.chats.size
+    };
+  }
+}
+
+
+const FOUNDER_UID = 'uid_founder_paing_zaw_htet';
+
+function esc(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function initials(name) {
+  const s = String(name || 'PP').trim();
+  return s.slice(0, 2);
+}
+
+function bluemarkHtml(user) {
+  if (user?.bluemark?.status !== 'approved') return '';
+  return `<span class="bluemark" title="Bluemark Verified">✓</span>`;
+}
+
+function seedLocalFixtures(engine) {
+  const now = Date.now();
+  const founder = engine.registerAccount({
+    uid: FOUNDER_UID,
+    email: 'paingzawhtet@ppw.local',
+    password: 'Password123',
+    displayName: 'ပိုင်ဇော်ထက်',
+    username: 'paingzawhtet',
+    location: 'ရန်ကုန်',
+    createdAt: now - 200 * 86400000
+  });
+  founder.profile.bluemark = { status: 'approved', telegramUsername: '@paingzawhtet' };
+  founder.profile.bio = 'ဖြေးဖြေး ဝယ် တည်ထောင်သူ';
+
+  const may = engine.registerAccount({
+    email: 'maythaet@ppw.local',
+    password: 'Password123',
+    displayName: 'မေသက်',
+    username: 'maythaet',
+    location: 'ရန်ကုန်',
+    createdAt: now - 120 * 86400000
+  });
+  may.profile.bio = 'မင်္ဂလာပါ။ Online shop ပုံလှလှလေးတွေ မျှဝေမယ်။';
+  may.profile.telegram = { username: 'maythae_sample', showOnProfile: true };
+
+  const thiha = engine.registerAccount({
+    email: 'thiha@ppw.local',
+    password: 'Password123',
+    displayName: 'သီဟအောင်',
+    username: 'thiha',
+    location: 'ရန်ကုန်',
+    createdAt: now - 140 * 86400000
+  });
+  thiha.profile.bluemark = { status: 'approved', telegramUsername: '@thiha_shop' };
+  thiha.profile.bio = 'Digital Design & Online Services';
+
+  const nway = engine.registerAccount({
+    email: 'nway@ppw.local',
+    password: 'Password123',
+    displayName: 'နွယ်နွယ်',
+    username: 'nwaynway',
+    location: 'မန္တလေး',
+    createdAt: now - 150 * 86400000
+  });
+  nway.profile.bluemark = { status: 'approved', telegramUsername: '@nwaynway_med' };
+  nway.profile.mediatorOptIn = true;
+  nway.profile.telegram = { username: 'nwaynway_med', showOnProfile: true };
+
+  const kolin = engine.registerAccount({
+    email: 'kolin@ppw.local',
+    password: 'Password123',
+    displayName: 'ကိုလင်း',
+    username: 'kolin',
+    location: 'နေပြည်တော်',
+    createdAt: now - 180 * 86400000
+  });
+  kolin.profile.bluemark = { status: 'approved', telegramUsername: '@kolin_med' };
+  kolin.profile.mediatorOptIn = true;
+  kolin.profile.telegram = { username: 'kolin_med', showOnProfile: true };
+  engine.presence.set(kolin.uid, { online: false, lastSeen: now - 2 * 3600 * 1000 });
+
+  // Pending Bluemark application for Admin Review demo
+  engine.submitBluemarkApplication({
+    uid: may.uid,
+    telegramUsername: '@maythae_sample',
+    supportingLink: 'မေသက် Online Shop',
+    pledge: buildBluemarkPledge('မေသက်'),
+    consent: true
+  });
+
+  // Friendships
+  engine.sendFriendRequest(may.uid, thiha.uid);
+  engine.acceptFriendRequest(thiha.uid, may.uid);
+  engine.sendFriendRequest(may.uid, nway.uid);
+  engine.acceptFriendRequest(nway.uid, may.uid);
+  engine.sendFriendRequest(may.uid, kolin.uid);
+  engine.acceptFriendRequest(kolin.uid, may.uid);
+
+  // Sample Post + Poll + Story + Reel + Marketplace Listing + Sales Chat
+  engine.createPost({
+    authorUid: may.uid,
+    text: 'ဖြေးဖြေး ဝယ်ကနေ မင်္ဂလာပါ။ ညနေခင်းလေးက ဒီနေ့ ပိုလှတယ် ☕',
+    visibility: 'public'
+  });
+  engine.createPost({
+    authorUid: thiha.uid,
+    text: 'ဆိုင်သုံး ဒီဇိုင်း Package အသစ်တွေ ရပါပြီ။ ကြားခံဖြင့် စိတ်ချလက်ချ ဝယ်ယူနိုင်ပါတယ်။',
+    visibility: 'public',
+    priceMmk: 100000,
+    poll: {
+      question: 'ဘယ် Service ကို အများဆုံး စိတ်ဝင်စားလဲ?',
+      options: ['Logo & Banner Package', 'Social Media Management']
+    }
+  });
+  engine.createStory({ authorUid: may.uid, text: 'ညနေခင်း အမှတ်တရ ✨', visibility: 'public' });
+  engine.publishReel({ authorUid: founder.uid, videoUrl: 'local://reel-intro.mp4', caption: 'ဖြေးဖြေး ဝယ် ၁၅ စက္ကန့် မိတ်ဆက်', durationSec: 12 });
+
+  const listing = engine.createListing({
+    sellerUid: thiha.uid,
+    title: 'ဆိုင်သုံး ဒီဇိုင်း Package',
+    category: 'AI/Digital Services',
+    priceMmk: 100000,
+    location: 'ရန်ကုန်',
+    description: 'Logo, Cover, Post Template ၁၀ ခု ပါဝင်သည်။'
+  });
+  engine.createListing({
+    sellerUid: nway.uid,
+    title: 'YouTube Channel Management (Monetized Setup)',
+    category: 'YouTube',
+    priceMmk: 250000,
+    location: 'မန္တလေး',
+    followersCount: 18500,
+    monetized: true,
+    description: 'Platform စည်းကမ်းနှင့်အညီ တရားဝင် ဝန်ဆောင်မှု။'
+  });
+
+  const salesChat = engine.openDirectChat(may.uid, thiha.uid, listing.id);
+  engine.sendMessage({ roomId: salesChat.id, senderUid: thiha.uid, text: 'မင်္ဂလာပါ။ Package ရှိသေးပါတယ်။' });
+  engine.sendMessage({ roomId: salesChat.id, senderUid: may.uid, text: 'နမူနာတွေ ကြည့်လို့ရမလားဗျ။' });
+  engine.sendMessage({ roomId: salesChat.id, senderUid: thiha.uid, text: 'ရပါတယ်။ အသံနဲ့ ရှင်းပြပေးထားတယ်နော်။' });
+  engine.sendMessage({ roomId: salesChat.id, senderUid: thiha.uid, type: 'voice', voiceUrl: 'local://voice_sample.webm', voiceDurationSec: 8 });
+  engine.sendMessage({ roomId: salesChat.id, senderUid: may.uid, text: 'အဆင်ပြေပါတယ်။ ကြားခံနဲ့ ဆက်လုပ်ရအောင်။' });
+
+  return { founderUid: founder.uid, buyerUid: may.uid, sellerUid: thiha.uid, medOnlineUid: nway.uid, medOfflineUid: kolin.uid, salesChatId: salesChat.id };
+}
+
+async function mountPPWApp(rootEl) {
+  const engine = new PPWEngine({ ownerUid: FOUNDER_UID });
+  const live = await connectFirebaseIfConfigured(FIREBASE_CONFIG, USE_EMULATORS).catch(() => ({ connected: false }));
+  const fixtures = seedLocalFixtures(engine);
+
+  const uiState = {
+    currentUid: fixtures.buyerUid,
+    darkMode: false,
+    marketCategory: 'All',
+    peopleQuery: '',
+    searchQuery: '',
+    reactionPickerPostId: null,
+    commentPostId: null,
+    activeStoryId: null,
+    activeChatId: null,
+    profileViewUid: null,
+    selectedListingId: null,
+    showStickers: false,
+    recordingVoice: false,
+    toastMsg: '',
+    toastTimer: null,
+    pendingPhoto: null,
+    firebaseConnected: Boolean(live && live.connected)
+  };
+
+  function showToast(msg) {
+    uiState.toastMsg = msg;
+    clearTimeout(uiState.toastTimer);
+    uiState.toastTimer = setTimeout(() => {
+      uiState.toastMsg = '';
+      render();
+    }, 2800);
+    render();
+  }
+
+  // Android WebView Back & Audio Lifecycle Bridges
+  window.PPW_HANDLE_BACK = () => {
+    const res = engine.nav.handleBack();
+    if (res.action === 'closed_sheet') {
+      uiState.commentPostId = null;
+      uiState.activeStoryId = null;
+      uiState.selectedListingId = null;
+      uiState.reactionPickerPostId = null;
+      render();
+      return 'handled';
+    }
+    if (res.action === 'popped_screen') {
+      engine.audio.onNavigate();
+      const top = engine.nav.screenStack[engine.nav.screenStack.length - 1];
+      uiState.activeChatId = top?.view === 'chat' ? top.params.roomId : null;
+      uiState.profileViewUid = top?.view === 'profile' ? top.params.uid : null;
+      render();
+      return 'handled';
+    }
+    if (res.action === 'returned_home') {
+      engine.audio.onNavigate();
+      uiState.activeChatId = null;
+      uiState.profileViewUid = null;
+      render();
+      return 'handled';
+    }
+    return 'exit_app';
+  };
+
+  window.PPW_PAUSE_ALL_MEDIA = () => {
+    engine.audio.onBackground();
+    document.querySelectorAll('audio, video').forEach((m) => { try { m.pause(); } catch (_) {} });
+    render();
+  };
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      window.PPW_PAUSE_ALL_MEDIA();
+    } else {
+      engine.audio.onForeground();
+    }
+  });
+
+  function currentUser() {
+    return engine.users.get(uiState.currentUid);
+  }
+
+  function topScreen() {
+    return engine.nav.screenStack[engine.nav.screenStack.length - 1] || null;
+  }
+
+  function renderHeader() {
+    const unread = formatUnreadBadge(engine.getUnreadMessageCount(uiState.currentUid));
+    const unreadNotifs = (engine.notifications.get(uiState.currentUid) || []).filter((n) => !n.read).length;
+    const notifBadge = formatUnreadBadge(unreadNotifs);
+    const tabs = [
+      { id: 'home', label: 'Home', icon: '⌂' },
+      { id: 'reels', label: 'Reels', icon: '▶' },
+      { id: 'marketplace', label: 'Market', icon: '🛍' },
+      { id: 'people', label: 'People', icon: '👥' },
+      { id: 'notifications', label: 'Alerts', icon: '🔔', badge: notifBadge },
+      { id: 'profile', label: 'Profile', icon: '👤' }
+    ];
+
+    return `
+      <header class="ppw-header">
+        <div class="ppw-header-top">
+          <div class="ppw-brand">ဖြေးဖြေး ဝယ်</div>
+          <div class="ppw-header-actions">
+            <button class="icon-btn" data-action="open-create" aria-label="Create">＋</button>
+            <button class="icon-btn" data-action="open-search" aria-label="Search">🔍</button>
+            <button class="icon-btn" data-action="open-messenger" aria-label="Messenger">
+              💬
+              ${unread ? `<span class="badge-red">${esc(unread)}</span>` : ''}
+            </button>
+            <button class="icon-btn" data-action="toggle-dark" aria-label="Dark Mode">${uiState.darkMode ? '☀️' : '🌙'}</button>
+          </div>
+        </div>
+        <nav class="ppw-tabs" role="tablist">
+          ${tabs
+            .map(
+              (t) => `
+            <button class="ppw-tab ${engine.nav.activeTab === t.id && !topScreen() ? 'active' : ''}" data-tab="${t.id}">
+              <span>${t.icon}</span>
+              <span>${t.label}</span>
+              ${t.badge ? `<span class="tab-dot">${esc(t.badge)}</span>` : ''}
+            </button>`
+            )
+            .join('')}
+        </nav>
+      </header>
+      <div class="mode-strip">
+        <span>${uiState.firebaseConnected ? '🟢 Firebase Live Connected' : '🧪 Local Test Mode (Firebase config not set)'}</span>
+        <select data-action="switch-account" aria-label="Switch test account">
+          ${[...engine.users.values()]
+            .map(
+              (u) =>
+                `<option value="${esc(u.uid)}" ${u.uid === uiState.currentUid ? 'selected' : ''}>${esc(u.displayName)}${
+                  u.uid === FOUNDER_UID ? ' (Admin)' : u.mediatorOptIn ? ' (ကြားခံ)' : ''
+                }</option>`
+            )
+            .join('')}
+        </select>
+      </div>
+    `;
+  }
+
+  function renderHome() {
+    const me = currentUser();
+    const stories = engine.getActiveStories(uiState.currentUid);
+    const feed = engine.getVisibleFeed(uiState.currentUid);
+
+    return `
+      <section class="composer-card">
+        <div class="composer-row">
+          <div class="avatar ring-green">${esc(initials(me.displayName))}</div>
+          <button class="composer-input-btn" data-action="open-post-composer">သင့်စိတ်ထဲ ဘာတွေရှိလဲ…</button>
+        </div>
+        <div class="composer-actions">
+          <button data-action="open-post-composer">🖼️ ဓာတ်ပုံ / ဗီဒီယို</button>
+          <button data-action="open-post-composer">😊 ခံစားချက် / Poll</button>
+        </div>
+      </section>
+
+      <section class="stories-strip" aria-label="My Day">
+        <button class="story-card create" data-action="open-story-composer">
+          <span class="story-plus">+</span>
+          <span style="font-size:12px;font-weight:700;">Story တင်မည်</span>
+        </button>
+        ${stories
+          .map((s) => {
+            const author = engine.users.get(s.authorUid);
+            return `
+            <button class="story-card" data-action="view-story" data-story-id="${esc(s.id)}">
+              <div class="avatar ring-green" style="width:32px;height:32px;font-size:12px;">${esc(initials(author?.displayName))}</div>
+              <div style="font-size:12px;font-weight:700;">${esc(author?.displayName)}</div>
+            </button>`;
+          })
+          .join('')}
+      </section>
+
+      <section>
+        ${feed
+          .map((post) => {
+            const author = engine.users.get(post.authorUid);
+            const reactionsMap = engine.postReactions.get(post.id) || new Map();
+            const myReaction = reactionsMap.get(uiState.currentUid);
+            const myReactionObj = REACTIONS.find((r) => r.id === myReaction);
+            const comments = engine.postComments.get(post.id) || [];
+            const pickerOpen = uiState.reactionPickerPostId === post.id;
+
+            return `
+            <article class="post-card">
+              <div class="post-head">
+                <button class="post-author-info" data-action="open-profile" data-uid="${esc(post.authorUid)}" style="text-align:left;">
+                  <div class="avatar ring-green">${esc(initials(author?.displayName))}</div>
+                  <div>
+                    <div class="post-name">${esc(author?.displayName)} ${bluemarkHtml(author)}</div>
+                    <div class="post-meta">ယခုလေးတင် · ${post.visibility === 'public' ? '🌍 Public' : '👥 Friends'}</div>
+                  </div>
+                </button>
+                ${
+                  post.authorUid === uiState.currentUid || uiState.currentUid === FOUNDER_UID
+                    ? `<button class="btn btn-gray btn-sm" data-action="delete-post" data-post-id="${esc(post.id)}">ဖျက်မည်</button>`
+                    : `<button class="btn btn-gray btn-sm" data-action="copy-post-link" data-post-id="${esc(post.id)}">Link</button>`
+                }
+              </div>
+              ${post.text ? `<div class="post-body">${esc(post.text)}</div>` : ''}
+              ${post.priceMmk ? `<div class="post-price-pill">💰 ${esc(formatMmk(post.priceMmk))}</div>` : ''}
+              ${
+                post.photos.length
+                  ? `<img class="post-photo" src="${esc(post.photos[0].url)}" alt="Post photo" />`
+                  : ''
+              }
+              ${
+                post.poll
+                  ? `<div class="poll-box">
+                      <div style="font-weight:700;font-size:14px;">📊 ${esc(post.poll.question)}</div>
+                      ${post.poll.options
+                        .map(
+                          (o) => `
+                        <button class="poll-opt" data-action="vote-poll" data-post-id="${esc(post.id)}" data-opt-id="${esc(o.id)}">
+                          <span>${esc(o.label)}</span>
+                          <strong>${o.votes} မဲ</strong>
+                        </button>`
+                        )
+                        .join('')}
+                    </div>`
+                  : ''
+              }
+              <div class="post-stats">
+                <span>👍 ${reactionsMap.size}</span>
+                <span>💬 ${comments.length} မှတ်ချက်</span>
+              </div>
+              <div class="post-action-bar">
+                <div class="like-wrap">
+                  ${
+                    pickerOpen
+                      ? `<div class="reaction-picker">
+                          ${REACTIONS.map(
+                            (r) =>
+                              `<button data-action="pick-reaction" data-post-id="${esc(post.id)}" data-reaction="${r.id}" title="${esc(r.label)}">${r.emoji}</button>`
+                          ).join('')}
+                        </div>`
+                      : ''
+                  }
+                  <button class="post-action-btn ${myReaction ? 'liked' : ''}" data-action="like-tap" data-post-id="${esc(post.id)}" data-longpress-post="${esc(post.id)}">
+                    ${myReactionObj ? `${myReactionObj.emoji} ${myReactionObj.label}` : '👍 ကြိုက်တယ်'}
+                  </button>
+                </div>
+                <button class="post-action-btn" data-action="open-comments" data-post-id="${esc(post.id)}">💬 မှတ်ချက်</button>
+                <button class="post-action-btn" data-action="save-post" data-post-id="${esc(post.id)}">⭐ သိမ်းမည်</button>
+                <button class="post-action-btn" data-action="share-post" data-post-id="${esc(post.id)}">↗ မျှဝေမည်</button>
+              </div>
+            </article>`;
+          })
+          .join('')}
+      </section>
+    `;
+  }
+
+  function renderReels() {
+    const reels = [...engine.reels.values()].sort((a, b) => b.createdAt - a.createdAt);
+    return `
+      <div style="padding:10px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--divider);">
+        <strong>Reels (အများဆုံး ၁၅ စက္ကန့်)</strong>
+        <button class="btn btn-green btn-sm" data-action="open-reel-composer">+ Reel တင်မည်</button>
+      </div>
+      ${reels
+        .map((r) => {
+          const author = engine.users.get(r.authorUid);
+          const playing = engine.audio.isPlaying(r.id);
+          return `
+          <div class="reel-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span style="background:rgba(255,255,255,0.16);padding:4px 10px;border-radius:999px;font-size:12px;">⏱ ${r.durationSec}s · Max 15s</span>
+              <button class="btn btn-sm" style="background:rgba(255,255,255,0.2);color:#fff;" data-action="toggle-reel-play" data-reel-id="${esc(r.id)}">
+                ${playing ? '⏸ ရပ်မည်' : '▶ ဖွင့်မည်'}
+              </button>
+            </div>
+            <div style="text-align:center;opacity:0.85;">
+              <div style="font-size:48px;">${playing ? '🔊' : '🎬'}</div>
+              <div style="font-size:13px;margin-top:8px;">${playing ? 'အသံဖွင့်ထားသည် (တစ်ခုတည်းသာ)' : 'ဖွင့်ရန် နှိပ်ပါ'}</div>
+            </div>
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+                <strong>${esc(author?.displayName)}</strong> ${bluemarkHtml(author)}
+                <button class="btn btn-sm btn-green" data-action="follow-user" data-uid="${esc(r.authorUid)}">+ Follow</button>
+              </div>
+              <p style="margin:0;font-size:14px;">${esc(r.caption)}</p>
+            </div>
+          </div>`;
+        })
+        .join('')}
+    `;
+  }
+
+  function renderMarketplace() {
+    const items = engine.listMarketplace({ category: uiState.marketCategory });
+    return `
+      <div style="padding:10px 14px 4px;display:flex;justify-content:space-between;align-items:center;">
+        <strong style="font-size:17px;">Marketplace</strong>
+        <button class="btn btn-green btn-sm" data-action="open-listing-composer">+ ရောင်းမည်</button>
+      </div>
+      <div class="cat-strip">
+        ${MARKETPLACE_CATEGORIES.map(
+          (c) => `<button class="cat-pill ${uiState.marketCategory === c ? 'active' : ''}" data-action="select-cat" data-cat="${esc(c)}">${esc(c)}</button>`
+        ).join('')}
+      </div>
+      <div class="market-grid">
+        ${items
+          .map(
+            (l) => `
+          <button class="listing-card" data-action="open-listing" data-listing-id="${esc(l.id)}">
+            <div class="listing-thumb">
+              <span>${esc(l.category)}</span>
+              <span class="listing-status-tag">${l.status === 'sold' ? 'ရောင်းပြီး' : 'ရောင်းရန်'}</span>
+            </div>
+            <div class="listing-body">
+              <div class="listing-price">${esc(formatMmk(l.priceMmk))}</div>
+              <div class="listing-title">${esc(l.title)}</div>
+              <div class="listing-loc">📍 ${esc(l.location || 'မြန်မာ')}</div>
+            </div>
+          </button>`
+          )
+          .join('')}
+      </div>
+    `;
+  }
+
+  function renderPeople() {
+    const reqs = [...(engine.friendRequests.get(uiState.currentUid)?.values() || [])];
+    const people = engine.findPeople(uiState.peopleQuery).filter((u) => u.uid !== uiState.currentUid);
+
+    return `
+      <div style="padding:12px 14px;display:flex;justify-content:space-between;align-items:center;">
+        <strong style="font-size:18px;">သူငယ်ချင်းများ</strong>
+        <button class="btn btn-outline-green btn-sm" data-action="copy-invite">ဖိတ်မည်</button>
+      </div>
+      <div style="padding:0 14px 10px;">
+        <input class="field-input" style="border-radius:999px;background:var(--surface-alt);border:none;" placeholder="🔍 အမည် / Fri ID နဲ့ ရှာရန်" value="${esc(uiState.peopleQuery)}" data-input="people-search" />
+      </div>
+      ${
+        reqs.length
+          ? `<div style="padding:6px 14px;font-size:13px;font-weight:700;color:var(--green);">သူငယ်ချင်း ဖိတ်ခေါ်မှုများ (${reqs.length})</div>
+             ${reqs
+               .map((r) => {
+                 const sender = engine.users.get(r.fromUid);
+                 return `
+                 <div class="list-row">
+                   <div style="display:flex;align-items:center;gap:10px;">
+                     <div class="avatar">${esc(initials(sender?.displayName))}</div>
+                     <div>
+                       <div style="font-weight:700;">${esc(sender?.displayName)}</div>
+                       <div style="font-size:12px;color:var(--text-muted);">${esc(sender?.friId)}</div>
+                     </div>
+                   </div>
+                   <button class="btn btn-green btn-sm" data-action="accept-friend" data-uid="${esc(r.fromUid)}">လက်ခံမည်</button>
+                 </div>`;
+               })
+               .join('')}`
+          : ''
+      }
+      <div>
+        ${people
+          .map((u) => {
+            const isFriend = engine.friends.get(uiState.currentUid)?.has(u.uid);
+            return `
+            <div class="list-row">
+              <button style="display:flex;align-items:center;gap:10px;text-align:left;flex:1;" data-action="open-profile" data-uid="${esc(u.uid)}">
+                <div class="avatar">${esc(initials(u.displayName))}</div>
+                <div>
+                  <div style="font-weight:700;">${esc(u.displayName)} ${bluemarkHtml(u)}</div>
+                  <div style="font-size:12px;color:var(--text-muted);">${esc(u.friId)}</div>
+                </div>
+              </button>
+              ${
+                isFriend
+                  ? `<button class="btn btn-gray btn-sm" data-action="start-dm" data-uid="${esc(u.uid)}">စာပို့မည်</button>`
+                  : `<button class="btn btn-green btn-sm" data-action="add-friend" data-uid="${esc(u.uid)}">သူငယ်ချင်းပေါင်း</button>`
+              }
+            </div>`;
+          })
+          .join('')}
+      </div>
+    `;
+  }
+
+  function renderNotifications() {
+    const list = engine.notifications.get(uiState.currentUid) || [];
+    return `
+      <div style="padding:12px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--divider);">
+        <strong style="font-size:17px;">အသိပေးချက်များ</strong>
+        <button class="btn btn-gray btn-sm" data-action="mark-notifs-read">အားလုံးဖတ်ပြီး</button>
+      </div>
+      ${
+        list.length === 0
+          ? `<div style="padding:36px 16px;text-align:center;color:var(--text-muted);">အသိပေးချက် မရှိသေးပါ။</div>`
+          : list
+              .map(
+                (n) => `
+            <div class="list-row" style="${n.read ? '' : 'background:var(--surface-green);'}">
+              <div>
+                <div style="font-size:14px;">${esc(n.message)}</div>
+                <div style="font-size:11.5px;color:var(--text-muted);">${esc(n.type)}</div>
+              </div>
+            </div>`
+              )
+              .join('')
+      }
+    `;
+  }
+
+  function renderProfile(targetUid) {
+    const prof = engine.getProfile(targetUid, uiState.currentUid);
+    const isOwner = targetUid === uiState.currentUid;
+    const sixFriends = engine.getSixFriendTiles(targetUid, uiState.currentUid);
+    const userPosts = [...engine.posts.values()].filter((p) => p.authorUid === targetUid);
+
+    return `
+      <div class="profile-cover"></div>
+      <div class="profile-head-body">
+        <div class="profile-avatar-row">
+          <div class="avatar profile-avatar-lg">${esc(initials(prof.displayName))}</div>
+          <div style="padding-bottom:6px;">
+            <div style="font-size:20px;font-weight:700;display:flex;align-items:center;gap:6px;">
+              ${esc(prof.displayName)} ${bluemarkHtml(prof)}
+            </div>
+            <div style="font-size:13px;color:var(--text-muted);">Fri ID: ${esc(prof.friId)}</div>
+            ${prof.location ? `<div style="font-size:13px;color:var(--text-muted);">${esc(prof.location)}</div>` : ''}
+          </div>
+        </div>
+        <div class="profile-stats-row">
+          <span><strong>${prof.followingCount}</strong> Following</span>
+          <span><strong>${prof.followerCount}</strong> Followers</span>
+          <span><strong>${prof.friendCount}</strong> သူငယ်ချင်း</span>
+        </div>
+        ${prof.bio ? `<p style="margin:10px 0 0;font-size:14.5px;">${esc(prof.bio)}</p>` : ''}
+        <div class="profile-actions-row">
+          ${
+            isOwner
+              ? `<button class="btn btn-green" data-action="open-story-composer">+ Add to Story</button>
+                 <button class="btn btn-gray" data-action="open-edit-profile">Edit Profile</button>`
+              : `<button class="btn btn-green" data-action="follow-user" data-uid="${esc(targetUid)}">${prof.isFollowing ? 'Following' : '+ Follow'}</button>
+                 <button class="btn btn-gray" data-action="start-dm" data-uid="${esc(targetUid)}">💬 စာပို့မည်</button>`
+          }
+        </div>
+        ${
+          isOwner
+            ? `<div style="display:flex;flex-direction:column;gap:8px;margin-top:10px;">
+                <button class="btn btn-soft-green btn-block" data-action="open-bluemark-apply">🛡️ Bluemark လျှောက်ထားရန် (${esc(prof.bluemark?.status || 'none')})</button>
+                ${
+                  uiState.currentUid === FOUNDER_UID
+                    ? `<button class="btn btn-outline-green btn-block" data-action="open-bluemark-review">🔒 Bluemark စစ်ဆေးရန် (Admin · ပိုင်ဇော်ထက်)</button>`
+                    : ''
+                }
+                ${
+                  prof.bluemark?.status === 'approved'
+                    ? `<button class="btn btn-gray btn-block" data-action="toggle-mediator-optin">
+                        ကြားခံအဖြစ် ပါဝင်မည်: ${prof.mediatorOptIn ? '✅ ဖွင့်ထားသည်' : '⚪ ပိတ်ထားသည်'}
+                      </button>`
+                    : ''
+                }
+              </div>`
+            : `<div style="display:flex;gap:8px;margin-top:8px;">
+                ${!prof.isFriend ? `<button class="btn btn-outline-green btn-sm" style="flex:1;" data-action="add-friend" data-uid="${esc(targetUid)}">သူငယ်ချင်းပေါင်း</button>` : ''}
+                <button class="btn btn-gray btn-sm" data-action="block-user" data-uid="${esc(targetUid)}">Block</button>
+                <button class="btn btn-gray btn-sm" data-action="report-user" data-uid="${esc(targetUid)}">Report</button>
+              </div>`
+        }
+      </div>
+
+      <div style="padding:12px 16px;border-bottom:1px solid var(--divider);">
+        <strong style="font-size:15px;">ကိုယ်ရေးအကျဉ်း</strong>
+        ${prof.location ? `<div style="margin-top:6px;font-size:14px;color:var(--text-muted);">📍 ${esc(prof.location)}</div>` : ''}
+        ${prof.telegram?.username ? `<div style="margin-top:4px;font-size:14px;color:var(--bluemark);">🔗 Telegram: @${esc(prof.telegram.username)}</div>` : ''}
+      </div>
+
+      <div style="padding:12px 16px;border-bottom:6px solid var(--surface-alt);">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong>သူငယ်ချင်း: <span style="color:var(--green);">${prof.friendCount}</span></strong>
+          <span style="font-size:12px;color:var(--text-muted);">${esc(prof.displayName)} ၏ သူငယ်ချင်းများ</span>
+        </div>
+        <div class="friend-tiles-grid">
+          ${sixFriends
+            .map(
+              (f) => `
+            <button class="friend-tile" data-action="open-profile" data-uid="${esc(f.uid)}">
+              <div class="avatar" style="width:44px;height:44px;margin-bottom:4px;">${esc(initials(f.displayName))}</div>
+              <div style="font-size:12.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(f.displayName)}</div>
+            </button>`
+            )
+            .join('')}
+        </div>
+      </div>
+
+      <div>
+        ${userPosts
+          .map(
+            (p) => `
+          <div class="post-card">
+            <div class="post-head">
+              <div class="post-author-info">
+                <div class="avatar ring-green">${esc(initials(prof.displayName))}</div>
+                <div>
+                  <div class="post-name">${esc(prof.displayName)} ${bluemarkHtml(prof)}</div>
+                  <div class="post-meta">ယခုလေးတင်</div>
+                </div>
+              </div>
+            </div>
+            <div class="post-body">${esc(p.text)}</div>
+          </div>`
+          )
+          .join('')}
+      </div>
+    `;
+  }
+
+  function renderMessengerList() {
+    const rooms = [...engine.chats.values()]
+      .filter((r) => r.type === 'public_community' || r.members?.[uiState.currentUid])
+      .sort((a, b) => b.updatedAt - a.updatedAt);
+
+    return `
+      <div class="chat-topbar">
+        <button class="btn btn-gray btn-sm" data-action="go-back">← နောက်သို့</button>
+        <strong>Messenger</strong>
+        <span></span>
+      </div>
+      ${rooms
+        .map((r) => {
+          const unread = engine.unreadCounts.get(uiState.currentUid)?.get(r.id) || 0;
+          let title = r.title || 'Chat';
+          let sub = r.type === 'mediator_group' ? '🔒 သီးသန့် ကြားခံ Group · ၃ ယောက်' : r.type === 'public_community' ? 'အများသုံး Community' : '1-to-1 Chat';
+          if (r.type === 'direct') {
+            const otherUid = Object.keys(r.members).find((u) => u !== uiState.currentUid);
+            const other = engine.users.get(otherUid);
+            title = other?.displayName || 'Chat';
+            if (r.listingTitle) sub = `🛍 ${r.listingTitle}`;
+          } else if (r.type === 'mediator_group') {
+            title = `ကြားခံ Group · ${r.listingTitle}`;
+          }
+          return `
+          <button class="list-row" style="width:100%;text-align:left;" data-action="open-chat" data-room-id="${esc(r.id)}">
+            <div>
+              <div style="font-weight:700;">${esc(title)}</div>
+              <div style="font-size:12.5px;color:var(--text-muted);">${esc(sub)}</div>
+            </div>
+            ${unread ? `<span class="badge-red" style="position:static;">${esc(formatUnreadBadge(unread))}</span>` : ''}
+          </button>`;
+        })
+        .join('')}
+    `;
+  }
+
+  function renderChatRoom(roomId) {
+    const room = engine.assertRoomAccess(roomId, uiState.currentUid);
+    engine.markRoomRead(roomId, uiState.currentUid);
+    const msgs = engine.getMessages(roomId, uiState.currentUid, { limit: 40 });
+    const draft = engine.nav.getDraft(`chat:${roomId}`);
+
+    let headerHtml = '';
+    let topBannerHtml = '';
+
+    if (room.type === 'direct') {
+      const otherUid = Object.keys(room.members).find((u) => u !== uiState.currentUid);
+      const other = engine.users.get(otherUid);
+      const presence = engine.getPresenceStatus(otherUid);
+      headerHtml = `
+        <div class="chat-topbar">
+          <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+            <button data-action="go-back" style="font-size:20px;padding:4px 6px;">‹</button>
+            <div class="avatar-wrap">
+              <div class="avatar" style="width:36px;height:36px;">${esc(initials(other?.displayName))}</div>
+              ${presence.activeNow ? '<span class="online-dot"></span>' : ''}
+            </div>
+            <div style="min-width:0;">
+              <div style="font-weight:700;font-size:14.5px;display:flex;align-items:center;gap:4px;">${esc(other?.displayName)} ${bluemarkHtml(other)}</div>
+              <div style="font-size:11.5px;color:${presence.activeNow ? 'var(--green)' : 'var(--text-muted)'};">${esc(presence.label)}</div>
+            </div>
+          </div>
+          ${
+            room.listingId
+              ? `<button class="btn btn-soft-green btn-sm" data-action="open-mediator-picker" data-room-id="${esc(roomId)}">🛡️ ကြားခံခေါ်မည်</button>`
+              : ''
+          }
+        </div>`;
+
+      if (room.listingId) {
+        topBannerHtml = `
+          <div class="linked-listing-card">
+            <div>
+              <div style="font-weight:700;font-size:14px;">${esc(room.listingTitle)}</div>
+              <div style="font-size:12.5px;color:var(--text-muted);">${esc(room.listingCategory)} · ${esc(formatMmk(room.listingPriceMmk))}</div>
+            </div>
+            <span>›</span>
+          </div>`;
+      }
+    } else if (room.type === 'mediator_group') {
+      const buyer = engine.users.get(room.roles.buyer);
+      const seller = engine.users.get(room.roles.seller);
+      const med = engine.users.get(room.roles.mediator);
+      headerHtml = `
+        <div class="chat-topbar">
+          <button data-action="go-back" style="font-size:20px;padding:4px 6px;">‹</button>
+          <strong>🛡️ ကြားခံ Group</strong>
+          <span style="font-size:12px;color:var(--text-muted);">၃ ယောက်</span>
+        </div>`;
+      topBannerHtml = `
+        <div style="padding:10px 12px 0;">
+          <div style="font-weight:700;font-size:15px;">${esc(room.listingTitle)}</div>
+          <div style="font-size:12px;color:var(--text-muted);">🔒 သီးသန့် Group · ၃ ယောက်</div>
+        </div>
+        <div class="role-cards-row">
+          <div class="role-card"><strong>${esc(buyer?.displayName)}</strong><div style="color:var(--text-muted);">ဝယ်သူ</div></div>
+          <div class="role-card"><strong>${esc(seller?.displayName)}</strong><div style="color:var(--text-muted);">ရောင်းသူ</div></div>
+          <div class="role-card"><strong>${esc(med?.displayName)} ${bluemarkHtml(med)}</strong><div style="color:var(--green);">ကြားခံ</div></div>
+        </div>
+        <div class="fee-banner">
+          <div style="font-weight:700;font-size:13.5px;">ⓘ ကြားခံဝန်ဆောင်ခ စုစုပေါင်း ၁၀%</div>
+          <div class="fee-pills">
+            <span class="fee-pill">ဝယ်သူ ၅%</span>
+            <span class="fee-pill">ရောင်းသူ ၅%</span>
+          </div>
+          <div style="font-size:12px;">ငွေပေးချေမှုကို App က လက်ခံသိမ်းထားခြင်း မရှိပါ။</div>
+        </div>`;
+    } else {
+      headerHtml = `
+        <div class="chat-topbar">
+          <button data-action="go-back" style="font-size:20px;padding:4px 6px;">‹</button>
+          <strong>${esc(room.title)}</strong>
+          <span></span>
+        </div>`;
+    }
+
+    return `
+      <div class="chat-screen">
+        ${headerHtml}
+        ${topBannerHtml}
+        <div class="chat-messages">
+          ${msgs
+            .map((m) => {
+              if (m.type === 'system') {
+                return `<div class="msg-row sys">${esc(m.text)}</div>`;
+              }
+              const isOut = m.senderUid === uiState.currentUid;
+              const sender = engine.users.get(m.senderUid);
+              const playing = engine.audio.isPlaying(m.id);
+              const content =
+                m.type === 'voice'
+                  ? `<div class="voice-bubble">
+                      <button class="voice-play-btn" data-action="toggle-voice-play" data-msg-id="${esc(m.id)}">${playing ? '⏸' : '▶'}</button>
+                      <div class="waveform">
+                        ${[10, 18, 14, 24, 16, 22, 12, 19, 15, 10, 14, 8]
+                          .map((h, i) => `<span class="wave-bar ${playing && i < 6 ? 'played' : ''}" style="height:${h}px;"></span>`)
+                          .join('')}
+                      </div>
+                      <span style="font-size:12px;">0:0${Math.min(9, m.voiceDurationSec || 5)}</span>
+                    </div>`
+                  : esc(m.text);
+
+              return `
+              <div class="msg-row ${isOut ? 'out' : 'in'}">
+                ${!isOut ? `<div class="avatar" style="width:28px;height:28px;font-size:11px;">${esc(initials(sender?.displayName))}</div>` : ''}
+                <div>
+                  ${!isOut && room.type !== 'direct' ? `<div style="font-size:11px;color:var(--text-muted);margin-bottom:2px;">${esc(sender?.displayName)}</div>` : ''}
+                  <div class="bubble ${isOut ? 'out' : 'in'}">${content}</div>
+                  ${isOut ? `<div style="font-size:10.5px;color:var(--text-muted);text-align:right;margin-top:2px;">${m.status === 'sent' ? '✓ ပေးပို့ပြီး' : '⏳ Pending'}</div>` : ''}
+                </div>
+              </div>`;
+            })
+            .join('')}
+        </div>
+        ${
+          uiState.showStickers
+            ? `<div class="sticker-tray">
+                ${MARKETPLACE_STICKERS.map(
+                  (s) => `<button class="sticker-chip" data-action="send-sticker" data-room-id="${esc(roomId)}" data-text="${esc(s.text)}">${esc(s.text)}</button>`
+                ).join('')}
+              </div>`
+            : ''
+        }
+        <div class="chat-composer">
+          <button class="icon-btn" data-action="toggle-stickers" title="Stickers">＋</button>
+          <input class="chat-input" placeholder="စာရေးပါ..." value="${esc(draft)}" data-input="chat-draft" data-room-id="${esc(roomId)}" />
+          <button class="icon-btn" style="color:var(--green);" data-action="send-voice" data-room-id="${esc(roomId)}" title="Voice">${uiState.recordingVoice ? '⏹' : '🎤'}</button>
+          <button class="icon-btn" style="background:var(--green);color:#fff;" data-action="send-chat" data-room-id="${esc(roomId)}" title="Send">➤</button>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderBluemarkApply() {
+    const me = currentUser();
+    const pledge = buildBluemarkPledge(me.displayName);
+    return `
+      <div class="chat-topbar">
+        <button data-action="go-back" style="font-size:20px;padding:4px 6px;">‹</button>
+        <strong>Bluemark လျှောက်ထားရန်</strong>
+        <span></span>
+      </div>
+      <form style="padding:16px;" data-form="bluemark-apply">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+          <div style="width:46px;height:46px;border-radius:12px;background:var(--surface-blue);color:var(--bluemark);display:flex;align-items:center;justify-content:center;font-size:22px;">🛡️</div>
+          <div>
+            <div style="font-weight:700;font-size:17px;">အပြာရောင် အမှန်ခြစ်</div>
+            <div style="font-size:12.5px;color:var(--text-muted);">ကိုယ်ရေးအချက်အလက် စစ်ဆေးပြီးမှ ပေးမည်။ (လုံခြုံမှုအာမခံချက်မဟုတ်ပါ)</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--border);border-radius:12px;margin-bottom:14px;">
+          <div class="avatar">${esc(initials(me.displayName))}</div>
+          <div>
+            <div style="font-weight:700;">${esc(me.displayName)}</div>
+            <div style="font-size:12px;color:var(--text-muted);">Fri ID · ${esc(me.friId)}</div>
+          </div>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Telegram username / link *</label>
+          <input class="field-input" name="telegram" required placeholder="@username သို့မဟုတ် https://t.me/username" value="${esc(me.telegram?.username ? '@' + me.telegram.username : '')}" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">အထောက်အထား link</label>
+          <input class="field-input" name="supportingLink" placeholder="ဆိုင် Page သို့မဟုတ် Profile လင့်ခ်" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">အတည်ပြုချက်</label>
+          <textarea class="field-textarea" name="pledge">${esc(pledge)}</textarea>
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;margin-bottom:14px;font-size:13.5px;">
+          <input type="checkbox" name="consent" required checked />
+          <span>စစ်ဆေးသူထံ အချက်အလက်ပေးပို့ရန် သဘောတူပါတယ်။</span>
+        </label>
+        <button class="btn btn-green btn-block" type="submit">လျှောက်လွှာ ပေးပို့မည် ➤</button>
+      </form>
+    `;
+  }
+
+  function renderBluemarkReview() {
+    let apps = [];
+    try {
+      apps = engine.getBluemarkApplications(uiState.currentUid);
+    } catch (err) {
+      return `<div style="padding:24px;text-align:center;color:var(--red);">${esc(err.message)}</div>`;
+    }
+    return `
+      <div class="chat-topbar">
+        <button data-action="go-back" style="font-size:20px;padding:4px 6px;">‹</button>
+        <strong>Bluemark စစ်ဆေးရန်</strong>
+        <span></span>
+      </div>
+      <div style="padding:14px;">
+        <div style="font-size:13px;color:var(--text-muted);margin-bottom:12px;">စစ်ဆေးသူ · ပိုင်ဇော်ထက် (Verified Immutable UID)</div>
+        ${apps
+          .map(
+            (a) => `
+          <div style="border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:14px;background:var(--surface);">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+              <div>
+                <div style="font-weight:700;">${esc(a.displayName)}</div>
+                <div style="font-size:12px;color:var(--text-muted);">Fri ID · ${esc(a.friId)}</div>
+              </div>
+              <span style="padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;background:var(--amber-bg);color:var(--amber-text);">${esc(a.status)}</span>
+            </div>
+            <div style="font-size:13px;margin-bottom:6px;"><strong>Telegram:</strong> <span style="color:var(--bluemark);">${esc(a.telegramUsername)}</span></div>
+            ${a.supportingLink ? `<div style="font-size:13px;margin-bottom:6px;"><strong>အထောက်အထား:</strong> ${esc(a.supportingLink)}</div>` : ''}
+            <div style="font-size:13px;background:var(--surface-alt);padding:10px;border-radius:10px;margin-bottom:10px;">${esc(a.pledge)}</div>
+            <div style="padding:8px 10px;border-radius:10px;background:var(--surface-green);color:var(--green);font-size:12px;margin-bottom:12px;">🔒 ဒီစာမျက်နှာကို စစ်ဆေးခွင့်ရှိသူသာ မြင်နိုင်မယ်။</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+              <button class="btn btn-gray" data-action="review-bluemark" data-uid="${esc(a.uid)}" data-decision="declined">ငြင်းပယ်မည်</button>
+              <button class="btn btn-green" data-action="review-bluemark" data-uid="${esc(a.uid)}" data-decision="approved">✓ အတည်ပြုမည်</button>
+            </div>
+          </div>`
+          )
+          .join('')}
+      </div>
+    `;
+  }
+
+  function renderSheets() {
+    const sheet = engine.nav.openSheet;
+    if (!sheet) return '';
+
+    if (sheet === 'create_menu') {
+      return `
+        <div class="sheet-backdrop" data-action="close-sheet">
+          <div class="sheet-panel" data-stop-prop="1">
+            <div class="sheet-handle"></div>
+            <strong style="display:block;margin-bottom:12px;">ဖန်တီးမည်</strong>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <button class="btn btn-gray btn-block" data-action="open-post-composer">📝 ပို့စ်တင်မည် (Post)</button>
+              <button class="btn btn-gray btn-block" data-action="open-story-composer">✨ My Day Story</button>
+              <button class="btn btn-gray btn-block" data-action="open-reel-composer">🎬 Reel (Max 15s)</button>
+              <button class="btn btn-green btn-block" data-action="open-listing-composer">🛍 ပစ္စည်းရောင်းမည် (Marketplace)</button>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    if (sheet === 'post_composer') {
+      return `
+        <div class="sheet-backdrop" data-action="close-sheet">
+          <div class="sheet-panel" data-stop-prop="1">
+            <div class="sheet-handle"></div>
+            <strong style="display:block;margin-bottom:10px;">ပို့စ်အသစ် တင်မည်</strong>
+            <form data-form="create-post">
+              <div class="field-group">
+                <textarea class="field-textarea" name="text" placeholder="သင့်စိတ်ထဲ ဘာတွေရှိလဲ…"></textarea>
+              </div>
+              <div class="field-group">
+                <label class="field-label">ဓာတ်ပုံရွေးရန် (JPG/PNG/WebP, max 8MB)</label>
+                <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" class="field-input" />
+              </div>
+              <div class="field-group" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                <select class="field-select" name="visibility">
+                  <option value="public">🌍 Public</option>
+                  <option value="friends">👥 Friends Only</option>
+                </select>
+                <input class="field-input" name="priceMmk" type="number" placeholder="ဈေးနှုန်း (MMK)" />
+              </div>
+              <button class="btn btn-green btn-block" type="submit">တင်မည်</button>
+            </form>
+          </div>
+        </div>`;
+    }
+
+    if (sheet === 'comments' && uiState.commentPostId) {
+      const comments = engine.postComments.get(uiState.commentPostId) || [];
+      return `
+        <div class="sheet-backdrop" data-action="close-sheet">
+          <div class="sheet-panel" data-stop-prop="1">
+            <div class="sheet-handle"></div>
+            <strong style="display:block;margin-bottom:10px;">မှတ်ချက်များ (${comments.length})</strong>
+            <div style="max-height:42dvh;overflow-y:auto;margin-bottom:12px;">
+              ${
+                comments.length === 0
+                  ? `<div style="color:var(--text-muted);font-size:13.5px;padding:12px 0;">မှတ်ချက် မရှိသေးပါ။</div>`
+                  : comments
+                      .map((c) => {
+                        const author = engine.users.get(c.authorUid);
+                        return `
+                        <div style="padding:8px 10px;border-radius:12px;background:var(--surface-alt);margin-bottom:8px;">
+                          <div style="font-weight:700;font-size:13px;">${esc(author?.displayName)}</div>
+                          <div style="font-size:14px;">${c.voiceUrl ? `🎤 အသံမှတ်ချက် (${c.voiceDurationSec}s)` : esc(c.text)}</div>
+                        </div>`;
+                      })
+                      .join('')
+              }
+            </div>
+            <form data-form="add-comment" style="display:flex;gap:8px;">
+              <input class="field-input" name="text" placeholder="မှတ်ချက်ရေးပါ (@အမည်ဖြင့် mention နိုင်သည်)" />
+              <button class="btn btn-green btn-sm" type="submit">ပို့မည်</button>
+            </form>
+          </div>
+        </div>`;
+    }
+
+    if (sheet === 'mediator_picker' && uiState.activeChatId) {
+      const room = engine.chats.get(uiState.activeChatId);
+      const listing = engine.listings.get(room?.listingId);
+      const members = Object.keys(room?.members || {});
+      const sellerUid = listing?.sellerUid;
+      const buyerUid = members.find((u) => u !== sellerUid) || uiState.currentUid;
+      const mediators = engine.getEligibleMediators({ buyerUid, sellerUid });
+
+      return `
+        <div class="sheet-backdrop" data-action="close-sheet">
+          <div class="sheet-panel" data-stop-prop="1">
+            <div class="sheet-handle"></div>
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+              <div style="width:40px;height:40px;border-radius:10px;background:var(--surface-green);color:var(--green);display:flex;align-items:center;justify-content:center;">🛡️</div>
+              <div>
+                <div style="font-weight:700;font-size:17px;">ကြားခံ ရွေးချယ်ရန်</div>
+                <div style="font-size:12px;color:var(--text-muted);">Bluemark ရပြီး ကြားခံလုပ်ရန် လက်ခံထားသူများ</div>
+              </div>
+            </div>
+            ${mediators
+              .map(
+                (m) => `
+              <div class="list-row" style="padding:10px 0;">
+                <div style="display:flex;align-items:center;gap:10px;">
+                  <div class="avatar-wrap">
+                    <div class="avatar">${esc(initials(m.displayName))}</div>
+                    ${m.activeNow ? '<span class="online-dot"></span>' : ''}
+                  </div>
+                  <div>
+                    <div style="font-weight:700;">${esc(m.displayName)} <span class="bluemark">✓</span></div>
+                    <div style="font-size:12px;color:${m.activeNow ? 'var(--green)' : 'var(--text-muted)'};">${esc(m.presenceLabel)}</div>
+                  </div>
+                </div>
+                ${
+                  m.activeNow
+                    ? `<button class="btn btn-green btn-sm" data-action="pick-mediator" data-mediator-uid="${esc(m.uid)}" data-buyer-uid="${esc(buyerUid)}" data-seller-uid="${esc(sellerUid)}" data-listing-id="${esc(room.listingId)}">ရွေးမည်</button>`
+                    : `<a class="btn btn-soft-green btn-sm" href="${esc(m.telegramUrl)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">✈ Telegram</a>`
+                }
+              </div>`
+              )
+              .join('')}
+            <div class="fee-banner" style="margin:12px 0 8px;">
+              <div style="font-weight:700;font-size:13.5px;">ⓘ ကြားခံဝန်ဆောင်ခ စုစုပေါင်း ၁၀%</div>
+              <div class="fee-pills">
+                <span class="fee-pill">ဝယ်သူ ၅%</span>
+                <span class="fee-pill">ရောင်းသူ ၅%</span>
+              </div>
+              <div style="font-size:12px;">ငွေပေးချေမှုကို App က လက်ခံသိမ်းထားခြင်း မရှိပါ။</div>
+            </div>
+            <div style="text-align:center;font-size:12px;color:var(--text-muted);">ကြားခံရွေးလိုက်တာနဲ့ သုံးယောက် Group ဖွင့်ပါမယ်။</div>
+          </div>
+        </div>`;
+    }
+
+    if (sheet === 'listing_detail' && uiState.selectedListingId) {
+      const l = engine.listings.get(uiState.selectedListingId);
+      if (!l) return '';
+      const seller = engine.users.get(l.sellerUid);
+      const isMine = l.sellerUid === uiState.currentUid;
+      return `
+        <div class="sheet-backdrop" data-action="close-sheet">
+          <div class="sheet-panel" data-stop-prop="1">
+            <div class="sheet-handle"></div>
+            <div style="font-size:18px;font-weight:700;">${esc(l.title)}</div>
+            <div style="color:var(--green);font-size:17px;font-weight:700;margin:4px 0;">${esc(formatMmk(l.priceMmk))}</div>
+            <div style="font-size:13px;color:var(--text-muted);margin-bottom:10px;">${esc(l.category)} · 📍 ${esc(l.location || 'မြန်မာ')} · ${l.status === 'sold' ? 'ရောင်းပြီး' : 'ရောင်းရန်'}</div>
+            <p style="font-size:14px;margin:0 0 12px;">${esc(l.description)}</p>
+            <div style="display:flex;align-items:center;gap:10px;padding:10px;border-radius:12px;background:var(--surface-alt);margin-bottom:12px;">
+              <div class="avatar">${esc(initials(seller?.displayName))}</div>
+              <div>
+                <div style="font-weight:700;">${esc(seller?.displayName)} ${bluemarkHtml(seller)}</div>
+                <div style="font-size:12px;color:var(--text-muted);">ရောင်းသူ · ${esc(seller?.friId)}</div>
+              </div>
+            </div>
+            <div style="font-size:12px;color:var(--text-muted);margin-bottom:12px;">ⓘ App သည် ငွေလက်ခံထိန်းသိမ်းခြင်း (Escrow) သို့မဟုတ် အာမခံခြင်း မပြုလုပ်ပါ။ Platform စကားဝှက်/Recovery code များ မတောင်းခံရပါ။</div>
+            ${
+              isMine
+                ? `<button class="btn btn-green btn-block" data-action="toggle-sold" data-listing-id="${esc(l.id)}">${l.status === 'sold' ? 'ပြန်ရောင်းမည် (Active)' : 'ရောင်းပြီးပါပြီ (Sold)'}</button>`
+                : `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                    <button class="btn btn-gray" data-action="message-seller" data-listing-id="${esc(l.id)}">💬 Message Seller</button>
+                    <button class="btn btn-green" data-action="buy-with-mediator" data-listing-id="${esc(l.id)}">🛡️ ကြားခံဖြင့် ဝယ်မည်</button>
+                  </div>`
+            }
+          </div>
+        </div>`;
+    }
+
+    if (sheet === 'listing_composer') {
+      return `
+        <div class="sheet-backdrop" data-action="close-sheet">
+          <div class="sheet-panel" data-stop-prop="1">
+            <div class="sheet-handle"></div>
+            <strong style="display:block;margin-bottom:10px;">ပစ္စည်း / ဝန်ဆောင်မှု ရောင်းမည်</strong>
+            <form data-form="create-listing">
+              <div class="field-group"><input class="field-input" name="title" required placeholder="ခေါင်းစဉ်" /></div>
+              <div class="field-group" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                <select class="field-select" name="category">
+                  ${MARKETPLACE_CATEGORIES.filter((c) => c !== 'All').map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join('')}
+                </select>
+                <input class="field-input" name="priceMmk" type="number" required placeholder="ဈေးနှုန်း (MMK)" />
+              </div>
+              <div class="field-group"><input class="field-input" name="location" placeholder="တည်နေရာ (ဥပမာ - ရန်ကုန်)" /></div>
+              <div class="field-group"><textarea class="field-textarea" name="description" placeholder="အသေးစိတ် (စကားဝှက်/Recovery code မထည့်ရ)"></textarea></div>
+              <button class="btn btn-green btn-block" type="submit">ရောင်းမည်</button>
+            </form>
+          </div>
+        </div>`;
+    }
+
+    if (sheet === 'reel_composer') {
+      return `
+        <div class="sheet-backdrop" data-action="close-sheet">
+          <div class="sheet-panel" data-stop-prop="1">
+            <div class="sheet-handle"></div>
+            <strong style="display:block;margin-bottom:10px;">Reel တင်မည် (Max 15s · Account ≥ 90 days)</strong>
+            <form data-form="create-reel">
+              <div class="field-group"><input class="field-input" name="caption" required placeholder="Caption ရေးပါ" /></div>
+              <div class="field-group"><input class="field-input" name="durationSec" type="number" min="1" max="30" value="12" placeholder="ကြာချိန် (စက္ကန့်)" /></div>
+              <button class="btn btn-green btn-block" type="submit">Reel တင်မည်</button>
+            </form>
+          </div>
+        </div>`;
+    }
+
+    return '';
+  }
+
+  function renderMainContent() {
+    const screen = topScreen();
+    if (screen) {
+      if (screen.view === 'messenger') return renderMessengerList();
+      if (screen.view === 'chat') return renderChatRoom(screen.params.roomId);
+      if (screen.view === 'profile') return renderProfile(screen.params.uid);
+      if (screen.view === 'bluemark_apply') return renderBluemarkApply();
+      if (screen.view === 'bluemark_review') return renderBluemarkReview();
+    }
+    switch (engine.nav.activeTab) {
+      case 'home': return renderHome();
+      case 'reels': return renderReels();
+      case 'marketplace': return renderMarketplace();
+      case 'people': return renderPeople();
+      case 'notifications': return renderNotifications();
+      case 'profile': return renderProfile(uiState.currentUid);
+      default: return renderHome();
+    }
+  }
+
+  function render() {
+    document.documentElement.setAttribute('data-theme', uiState.darkMode ? 'dark' : 'light');
+    rootEl.innerHTML = `
+      <div class="ppw-shell">
+        ${renderHeader()}
+        <main class="ppw-main">${renderMainContent()}</main>
+        ${renderSheets()}
+        ${uiState.toastMsg ? `<div class="toast">${esc(uiState.toastMsg)}</div>` : ''}
+      </div>
+    `;
+  }
+
+  // Event delegation
+  let longPressTimer = null;
+  rootEl.addEventListener('pointerdown', (e) => {
+    const lp = e.target.closest('[data-longpress-post]');
+    if (!lp) return;
+    const postId = lp.getAttribute('data-longpress-post');
+    longPressTimer = setTimeout(() => {
+      uiState.reactionPickerPostId = postId;
+      render();
+    }, 350);
+  });
+  rootEl.addEventListener('pointerup', () => clearTimeout(longPressTimer));
+  rootEl.addEventListener('pointercancel', () => clearTimeout(longPressTimer));
+
+  rootEl.addEventListener('click', (e) => {
+    const tabBtn = e.target.closest('[data-tab]');
+    if (tabBtn) {
+      engine.audio.onNavigate();
+      engine.nav.selectTab(tabBtn.getAttribute('data-tab'));
+      uiState.activeChatId = null;
+      uiState.profileViewUid = null;
+      render();
+      return;
+    }
+
+    const actEl = e.target.closest('[data-action]');
+    if (!actEl) return;
+    if (actEl.getAttribute('data-action') === 'close-sheet' && e.target.closest('[data-stop-prop]')) return;
+
+    const action = actEl.getAttribute('data-action');
+    try {
+      if (action === 'toggle-dark') {
+        uiState.darkMode = !uiState.darkMode;
+        render();
+      } else if (action === 'close-sheet') {
+        engine.nav.closeSheetModal();
+        render();
+      } else if (action === 'go-back') {
+        window.PPW_HANDLE_BACK();
+      } else if (action === 'open-create') {
+        engine.nav.openSheetModal('create_menu');
+        render();
+      } else if (action === 'open-post-composer') {
+        engine.nav.openSheetModal('post_composer');
+        render();
+      } else if (action === 'open-story-composer') {
+        const text = prompt('My Day Story စာသားရေးပါ:');
+        if (text && text.trim()) {
+          engine.createStory({ authorUid: uiState.currentUid, text: text.trim(), visibility: 'public' });
+          showToast('My Day Story တင်ပြီးပါပြီ');
+        }
+      } else if (action === 'open-reel-composer') {
+        engine.nav.openSheetModal('reel_composer');
+        render();
+      } else if (action === 'open-listing-composer') {
+        engine.nav.openSheetModal('listing_composer');
+        render();
+      } else if (action === 'open-messenger') {
+        engine.audio.onNavigate();
+        engine.nav.pushScreen('messenger');
+        render();
+      } else if (action === 'open-chat') {
+        const roomId = actEl.getAttribute('data-room-id');
+        uiState.activeChatId = roomId;
+        engine.nav.pushScreen('chat', { roomId });
+        render();
+      } else if (action === 'open-profile') {
+        const uid = actEl.getAttribute('data-uid');
+        uiState.profileViewUid = uid;
+        engine.nav.pushScreen('profile', { uid });
+        render();
+      } else if (action === 'like-tap') {
+        const postId = actEl.getAttribute('data-post-id');
+        if (uiState.reactionPickerPostId === postId) {
+          uiState.reactionPickerPostId = null;
+        } else {
+          engine.toggleLike(postId, uiState.currentUid);
+        }
+        render();
+      } else if (action === 'pick-reaction') {
+        engine.setReaction(actEl.getAttribute('data-post-id'), uiState.currentUid, actEl.getAttribute('data-reaction'));
+        uiState.reactionPickerPostId = null;
+        render();
+      } else if (action === 'open-comments') {
+        uiState.commentPostId = actEl.getAttribute('data-post-id');
+        engine.nav.openSheetModal('comments');
+        render();
+      } else if (action === 'vote-poll') {
+        engine.votePoll(actEl.getAttribute('data-post-id'), uiState.currentUid, actEl.getAttribute('data-opt-id'));
+        showToast('မဲပေးပြီးပါပြီ');
+      } else if (action === 'delete-post') {
+        engine.deletePost(actEl.getAttribute('data-post-id'), uiState.currentUid);
+        showToast('ပို့စ်ဖျက်ပြီးပါပြီ');
+      } else if (action === 'share-post') {
+        engine.sharePost(actEl.getAttribute('data-post-id'), uiState.currentUid, 'public');
+        showToast('ပို့စ်မျှဝေပြီးပါပြီ');
+      } else if (action === 'save-post') {
+        showToast('ပို့စ်သိမ်းဆည်းပြီးပါပြီ');
+      } else if (action === 'copy-post-link') {
+        showToast('လင့်ခ် ကူးယူပြီးပါပြီ');
+      } else if (action === 'select-cat') {
+        uiState.marketCategory = actEl.getAttribute('data-cat');
+        render();
+      } else if (action === 'open-listing') {
+        uiState.selectedListingId = actEl.getAttribute('data-listing-id');
+        engine.nav.openSheetModal('listing_detail');
+        render();
+      } else if (action === 'toggle-sold') {
+        const lid = actEl.getAttribute('data-listing-id');
+        const l = engine.listings.get(lid);
+        engine.updateListing(lid, uiState.currentUid, { status: l.status === 'sold' ? 'active' : 'sold' });
+        engine.nav.closeSheetModal();
+        showToast('အခြေအနေ ပြောင်းလဲပြီးပါပြီ');
+      } else if (action === 'message-seller' || action === 'buy-with-mediator') {
+        const l = engine.listings.get(actEl.getAttribute('data-listing-id'));
+        const room = engine.openDirectChat(uiState.currentUid, l.sellerUid, l.id);
+        engine.nav.closeSheetModal();
+        uiState.activeChatId = room.id;
+        engine.nav.pushScreen('chat', { roomId: room.id });
+        if (action === 'buy-with-mediator') {
+          engine.nav.openSheetModal('mediator_picker');
+        }
+        render();
+      } else if (action === 'open-mediator-picker') {
+        uiState.activeChatId = actEl.getAttribute('data-room-id');
+        engine.nav.openSheetModal('mediator_picker');
+        render();
+      } else if (action === 'pick-mediator') {
+        const res = engine.createOrGetMediatorGroup({
+          callerUid: uiState.currentUid,
+          listingId: actEl.getAttribute('data-listing-id'),
+          buyerUid: actEl.getAttribute('data-buyer-uid'),
+          sellerUid: actEl.getAttribute('data-seller-uid'),
+          mediatorUid: actEl.getAttribute('data-mediator-uid')
+        });
+        engine.nav.closeSheetModal();
+        uiState.activeChatId = res.roomId;
+        engine.nav.pushScreen('chat', { roomId: res.roomId });
+        showToast('သုံးယောက် ကြားခံ Group ဖွင့်ပြီးပါပြီ');
+      } else if (action === 'toggle-stickers') {
+        uiState.showStickers = !uiState.showStickers;
+        render();
+      } else if (action === 'send-sticker') {
+        engine.sendMessage({ roomId: actEl.getAttribute('data-room-id'), senderUid: uiState.currentUid, type: 'sticker', text: actEl.getAttribute('data-text') });
+        uiState.showStickers = false;
+        render();
+      } else if (action === 'send-chat') {
+        const roomId = actEl.getAttribute('data-room-id');
+        const text = engine.nav.getDraft(`chat:${roomId}`).trim();
+        if (text) {
+          engine.sendMessage({ roomId, senderUid: uiState.currentUid, text });
+          engine.nav.clearDraft(`chat:${roomId}`);
+          render();
+        }
+      } else if (action === 'send-voice') {
+        const roomId = actEl.getAttribute('data-room-id');
+        engine.sendMessage({ roomId, senderUid: uiState.currentUid, type: 'voice', voiceUrl: 'local://voice.webm', voiceDurationSec: 6 });
+        showToast('အသံမက်ဆေ့ချ် ပေးပို့ပြီးပါပြီ');
+      } else if (action === 'toggle-voice-play') {
+        const mid = actEl.getAttribute('data-msg-id');
+        if (engine.audio.isPlaying(mid)) engine.audio.stopCurrent('user');
+        else engine.audio.play(mid, 'voice');
+        render();
+      } else if (action === 'toggle-reel-play') {
+        const rid = actEl.getAttribute('data-reel-id');
+        if (engine.audio.isPlaying(rid)) engine.audio.stopCurrent('user');
+        else engine.audio.play(rid, 'reel');
+        render();
+      } else if (action === 'add-friend') {
+        engine.sendFriendRequest(uiState.currentUid, actEl.getAttribute('data-uid'));
+        showToast('သူငယ်ချင်းဖိတ်ခေါ်ပြီးပါပြီ');
+      } else if (action === 'accept-friend') {
+        engine.acceptFriendRequest(uiState.currentUid, actEl.getAttribute('data-uid'));
+        showToast('သူငယ်ချင်း လက်ခံပြီးပါပြီ');
+      } else if (action === 'follow-user') {
+        const r = engine.toggleFollow(uiState.currentUid, actEl.getAttribute('data-uid'));
+        showToast(r.following ? 'Follow လုပ်ပြီးပါပြီ' : 'Unfollow လုပ်ပြီးပါပြီ');
+      } else if (action === 'start-dm') {
+        const room = engine.openDirectChat(uiState.currentUid, actEl.getAttribute('data-uid'));
+        uiState.activeChatId = room.id;
+        engine.nav.pushScreen('chat', { roomId: room.id });
+        render();
+      } else if (action === 'open-bluemark-apply') {
+        engine.nav.pushScreen('bluemark_apply');
+        render();
+      } else if (action === 'open-bluemark-review') {
+        engine.nav.pushScreen('bluemark_review');
+        render();
+      } else if (action === 'review-bluemark') {
+        engine.reviewBluemarkApplication({
+          reviewerUid: uiState.currentUid,
+          applicantUid: actEl.getAttribute('data-uid'),
+          decision: actEl.getAttribute('data-decision')
+        });
+        showToast('Bluemark စစ်ဆေးမှု ပြီးမြောက်ပါပြီ');
+      } else if (action === 'toggle-mediator-optin') {
+        const me = currentUser();
+        engine.updateProfile(uiState.currentUid, { mediatorOptIn: !me.mediatorOptIn });
+        showToast('ကြားခံအခြေအနေ ပြောင်းလဲပြီးပါပြီ');
+      } else if (action === 'mark-notifs-read') {
+        (engine.notifications.get(uiState.currentUid) || []).forEach((n) => { n.read = true; });
+        render();
+      } else if (action === 'block-user') {
+        engine.blockUser(uiState.currentUid, actEl.getAttribute('data-uid'));
+        window.PPW_HANDLE_BACK();
+        showToast('အသုံးပြုသူကို Block ပြီးပါပြီ');
+      } else if (action === 'report-user') {
+        engine.reportContent({ reporterUid: uiState.currentUid, targetType: 'user', targetId: actEl.getAttribute('data-uid'), reason: 'User report' });
+        showToast('တိုင်ကြားမှု ပေးပို့ပြီးပါပြီ');
+      }
+    } catch (err) {
+      showToast(err.message || 'အမှားတစ်ခု ဖြစ်ပွားခဲ့ပါသည်။');
+    }
+  });
+
+  rootEl.addEventListener('change', (e) => {
+    if (e.target.matches('[data-action="switch-account"]')) {
+      engine.audio.onNavigate();
+      uiState.currentUid = e.target.value;
+      engine.nav.selectTab('home');
+      render();
+    }
+  });
+
+  rootEl.addEventListener('input', (e) => {
+    if (e.target.matches('[data-input="people-search"]')) {
+      uiState.peopleQuery = e.target.value;
+      render();
+    } else if (e.target.matches('[data-input="chat-draft"]')) {
+      engine.nav.saveDraft(`chat:${e.target.getAttribute('data-room-id')}`, e.target.value);
+    }
+  });
+
+  rootEl.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const form = e.target;
+    const formType = form.getAttribute('data-form');
+    const fd = new FormData(form);
+    try {
+      if (formType === 'create-post') {
+        const file = fd.get('photo');
+        const photos = [];
+        if (file && file.size > 0) {
+          const check = validatePhotoFile({ name: file.name, type: file.type, size: file.size });
+          if (!check.ok) throw new Error(check.error);
+          photos.push({ name: file.name, type: file.type, size: file.size, url: URL.createObjectURL(file) });
+        }
+        engine.createPost({
+          authorUid: uiState.currentUid,
+          text: fd.get('text'),
+          photos,
+          visibility: fd.get('visibility'),
+          priceMmk: fd.get('priceMmk')
+        });
+        engine.nav.closeSheetModal();
+        showToast('ပို့စ်တင်ပြီးပါပြီ');
+      } else if (formType === 'add-comment') {
+        engine.addComment({ postId: uiState.commentPostId, authorUid: uiState.currentUid, text: fd.get('text') });
+        render();
+      } else if (formType === 'create-listing') {
+        engine.createListing({
+          sellerUid: uiState.currentUid,
+          title: fd.get('title'),
+          category: fd.get('category'),
+          priceMmk: Number(fd.get('priceMmk')),
+          location: fd.get('location'),
+          description: fd.get('description')
+        });
+        engine.nav.closeSheetModal();
+        showToast('Marketplace တွင် တင်ပြီးပါပြီ');
+      } else if (formType === 'create-reel') {
+        engine.publishReel({
+          authorUid: uiState.currentUid,
+          videoUrl: 'local://reel.mp4',
+          caption: fd.get('caption'),
+          durationSec: Number(fd.get('durationSec'))
+        });
+        engine.nav.closeSheetModal();
+        showToast('Reel တင်ပြီးပါပြီ');
+      } else if (formType === 'bluemark-apply') {
+        engine.submitBluemarkApplication({
+          uid: uiState.currentUid,
+          telegramUsername: fd.get('telegram'),
+          supportingLink: fd.get('supportingLink'),
+          pledge: fd.get('pledge'),
+          consent: fd.get('consent') === 'on'
+        });
+        window.PPW_HANDLE_BACK();
+        showToast('Bluemark လျှောက်လွှာ ပေးပို့ပြီးပါပြီ');
+      }
+    } catch (err) {
+      showToast(err.message);
+    }
+  });
+
+  render();
+}
+
+
+mountPPWApp(document.getElementById('app'));
+  </script>
+</body>
+</html>
