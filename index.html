@@ -536,11 +536,15 @@
 
     // Per-message idempotent unread tracking (no cross-user .read needed, race-free!)
     async function markUnreadForRecipients(roomId, msgId) {
+      if (!state.authUser || !msgId) return;
       const room = state.chats[roomId];
-      if (!room?.members || !state.authUser || !msgId) return;
+      let memberUids = room?.members ? Object.keys(room.members).filter((u) => room.members[u] === true) : [];
+      if (!memberUids.length && String(roomId).startsWith('dm_')) {
+        memberUids = String(roomId).slice(3).split('_').filter(Boolean);
+      }
       const updates = {};
-      for (const uid of Object.keys(room.members)) {
-        if (uid === state.authUser.uid || room.members[uid] !== true) continue;
+      for (const uid of memberUids) {
+        if (uid === state.authUser.uid) continue;
         updates[`unreadMessages/${uid}/${roomId}/${msgId}`] = true;
       }
       if (Object.keys(updates).length) {
@@ -1102,9 +1106,10 @@
     function renderBottomNav() {
       const me = meProfile();
       const mBadge = fmtBadge(totalUnreadMsgs());
+      const fBadge = fmtBadge(Object.keys(state.friendRequests || {}).length);
       const scr = topScreen();
       const active = scr ? scr.view : state.activeTab;
-      return `<nav class="ppw-bottom-nav"><button class="ppw-bnav-btn ${active === 'home' ? 'active' : ''}" data-tab="home"><i data-lucide="home"></i></button><button class="ppw-bnav-btn ${active === 'reels' ? 'active' : ''}" data-tab="reels"><i data-lucide="clapperboard"></i></button><button class="ppw-bnav-btn ${active === 'marketplace' ? 'active' : ''}" data-tab="marketplace"><i data-lucide="store"></i></button><button class="ppw-bnav-btn ${active === 'people' ? 'active' : ''}" data-tab="people"><i data-lucide="users"></i></button><button class="ppw-bnav-btn ${active === 'messenger' || active === 'chat' ? 'active' : ''}" data-tab="messenger"><i data-lucide="message-circle"></i>${mBadge ? `<span class="bnav-badge">${esc(mBadge)}</span>` : ''}</button><button class="ppw-bnav-btn ${active === 'profile' ? 'active' : ''}" data-tab="profile"><span class="bnav-avatar">${me?.avatarUrl ? `<img src="${esc(me.avatarUrl)}" />` : `<i data-lucide="user"></i>`}</span></button></nav>`;
+      return `<nav class="ppw-bottom-nav"><button class="ppw-bnav-btn ${active === 'home' ? 'active' : ''}" data-tab="home"><i data-lucide="home"></i></button><button class="ppw-bnav-btn ${active === 'reels' ? 'active' : ''}" data-tab="reels"><i data-lucide="clapperboard"></i></button><button class="ppw-bnav-btn ${active === 'marketplace' ? 'active' : ''}" data-tab="marketplace"><i data-lucide="store"></i></button><button class="ppw-bnav-btn ${active === 'people' ? 'active' : ''}" data-tab="people"><i data-lucide="users"></i>${fBadge ? `<span class="bnav-badge">${esc(fBadge)}</span>` : ''}</button><button class="ppw-bnav-btn ${active === 'messenger' || active === 'chat' ? 'active' : ''}" data-tab="messenger"><i data-lucide="message-circle"></i>${mBadge ? `<span class="bnav-badge">${esc(mBadge)}</span>` : ''}</button><button class="ppw-bnav-btn ${active === 'profile' ? 'active' : ''}" data-tab="profile"><span class="bnav-avatar">${me?.avatarUrl ? `<img src="${esc(me.avatarUrl)}" />` : `<i data-lucide="user"></i>`}</span></button></nav>`;
     }
 
     function renderHome() {
@@ -1514,7 +1519,7 @@
 
       if (sh === 'menu_drawer') {
         const me = meProfile();
-        return `<div class="sheet-backdrop" data-action="close-sheet"><div class="sheet-panel" data-stop-prop="1"><div class="sheet-handle"></div>${me ? `<div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">${avatarHtml(me, 'avatar ring-green')}<div><div style="font-weight:700;">${esc(me.displayName)}</div><div style="font-size:12px;color:var(--text-muted);">Fri ID: ${esc(me.friId)}</div></div></div>` : ''}<div style="display:flex;flex-direction:column;gap:8px;"><button class="btn btn-gray btn-block" data-action="toggle-theme"><i data-lucide="${state.lightMode ? 'moon' : 'sun'}"></i> ${state.lightMode ? 'Dark Mode ပြောင်းမည်' : 'Light Mode ပြောင်းမည်'}</button>${me ? `<button class="btn btn-gray btn-block" data-action="open-edit-profile"><i data-lucide="edit-3"></i> Edit Profile & Telegram</button>${isBluemarkAdmin() ? `<button class="btn btn-green btn-block" data-action="open-bluemark-admin"><i data-lucide="shield"></i> Bluemark စီစစ်ရန် (Admin)</button>` : ''}<button class="btn btn-soft-green btn-block" data-action="open-bluemark-apply"><i data-lucide="shield-check"></i> Bluemark လျှောက်ထားရန်</button><button class="btn btn-danger btn-block" data-action="logout"><i data-lucide="log-out"></i> ထွက်မည် (Sign Out)</button>` : `<button class="btn btn-green btn-block" data-action="open-auth"><i data-lucide="log-in"></i> Login / အကောင့်အသစ်ဖွင့်မည်</button>`}<div style="text-align:center;font-size:11.5px;color:var(--text-muted);margin-top:6px;">ဖြေးဖြေး ဝယ် · v6.3</div></div></div></div>`;
+        return `<div class="sheet-backdrop" data-action="close-sheet"><div class="sheet-panel" data-stop-prop="1"><div class="sheet-handle"></div>${me ? `<div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">${avatarHtml(me, 'avatar ring-green')}<div><div style="font-weight:700;">${esc(me.displayName)}</div><div style="font-size:12px;color:var(--text-muted);">Fri ID: ${esc(me.friId)}</div></div></div>` : ''}<div style="display:flex;flex-direction:column;gap:8px;"><button class="btn btn-gray btn-block" data-action="toggle-theme"><i data-lucide="${state.lightMode ? 'moon' : 'sun'}"></i> ${state.lightMode ? 'Dark Mode ပြောင်းမည်' : 'Light Mode ပြောင်းမည်'}</button>${me ? `<button class="btn btn-gray btn-block" data-action="open-edit-profile"><i data-lucide="edit-3"></i> Edit Profile & Telegram</button>${isBluemarkAdmin() ? `<button class="btn btn-green btn-block" data-action="open-bluemark-admin"><i data-lucide="shield"></i> Bluemark စီစစ်ရန် (Admin)</button>` : ''}<button class="btn btn-soft-green btn-block" data-action="open-bluemark-apply"><i data-lucide="shield-check"></i> Bluemark လျှောက်ထားရန်</button><button class="btn btn-danger btn-block" data-action="logout"><i data-lucide="log-out"></i> ထွက်မည် (Sign Out)</button>` : `<button class="btn btn-green btn-block" data-action="open-auth"><i data-lucide="log-in"></i> Login / အကောင့်အသစ်ဖွင့်မည်</button>`}<div style="text-align:center;font-size:11.5px;color:var(--text-muted);margin-top:6px;">ဖြေးဖြေး ဝယ် · v6.4</div></div></div></div>`;
       }
 
       if (sh === 'create_menu') return `<div class="sheet-backdrop" data-action="close-sheet"><div class="sheet-panel" data-stop-prop="1"><div class="sheet-handle"></div><div style="display:flex;flex-direction:column;gap:8px;"><button class="btn btn-gray btn-block" data-action="open-post-composer"><i data-lucide="image-plus"></i> ပို့စ်တင်မည် (ဓာတ်ပုံ ၆ ပုံအထိ)</button><button class="btn btn-gray btn-block" data-action="open-story-composer"><i data-lucide="sparkles"></i> My Day Story</button><button class="btn btn-green btn-block" data-action="open-listing-composer"><i data-lucide="store"></i> ပစ္စည်းရောင်းမည်</button></div></div></div>`;
