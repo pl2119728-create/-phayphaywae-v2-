@@ -356,7 +356,7 @@
     const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
     const CATEGORIES = ['All', 'Facebook Page', 'YouTube', 'TikTok', 'AI/Digital Services', 'Other'];
     const FOUNDER_FRI_ID = 'PPW-9RE5FU';
-    const ADMIN_UID = 'REPLACE_WITH_PAING_ZAW_HTET_IMMUTABLE_UID';
+    const ADMIN_UID = 'ItPIsalc7paVtCjewI9fJY8IpL03';
     const REACTIONS = [
       { id: 'like', label: 'ကြိုက်တယ်', emo: '👍' },
       { id: 'love', label: 'အချစ်', emo: '❤️' },
@@ -1045,7 +1045,7 @@
     function meProfile() { return state.authUser ? (state.users[state.authUser.uid] || { uid: state.authUser.uid, displayName: 'အသုံးပြုသူ', friId: 'PPW-...' }) : null; }
     function isBluemarkAdmin() {
       if (!state.authUser) return false;
-      if (ADMIN_UID !== 'REPLACE_WITH_PAING_ZAW_HTET_IMMUTABLE_UID' && state.authUser.uid === ADMIN_UID) return true;
+      if (ADMIN_UID !== 'ItPIsalc7paVtCjewI9fJY8IpL03' && state.authUser.uid === ADMIN_UID) return true;
       return state.users[state.authUser.uid]?.friId === FOUNDER_FRI_ID;
     }
     function roomUnreadCount(roomId) { return Object.keys(state.unreadMessages?.[roomId] || {}).length; }
@@ -1579,7 +1579,7 @@
 
       if (sh === 'menu_drawer') {
         const me = meProfile();
-        return `<div class="sheet-backdrop" data-action="close-sheet"><div class="sheet-panel" data-stop-prop="1"><div class="sheet-handle"></div>${me ? `<div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">${avatarHtml(me, 'avatar ring-green')}<div><div style="font-weight:700;">${esc(me.displayName)}</div><div style="font-size:12px;color:var(--text-muted);">Fri ID: ${esc(me.friId)}</div></div></div>` : ''}<div style="display:flex;flex-direction:column;gap:8px;"><button class="btn btn-soft-green btn-block" data-action="open-rules-sheet"><i data-lucide="book-open-check"></i> စည်းမျဉ်းစည်းကမ်းနှင့် လမ်းညွှန်</button><button class="btn btn-gray btn-block" data-action="toggle-theme"><i data-lucide="${state.lightMode ? 'moon' : 'sun'}"></i> ${state.lightMode ? 'Dark Mode ပြောင်းမည်' : 'Light Mode ပြောင်းမည်'}</button>${me ? `<button class="btn btn-gray btn-block" data-action="open-edit-profile"><i data-lucide="edit-3"></i> Edit Profile & Telegram</button>${isBluemarkAdmin() ? `<button class="btn btn-green btn-block" data-action="open-bluemark-admin"><i data-lucide="shield"></i> Bluemark စီစစ်ရန် (Admin)</button>` : ''}<button class="btn btn-soft-green btn-block" data-action="open-bluemark-apply"><i data-lucide="shield-check"></i> Bluemark လျှောက်ထားရန်</button><button class="btn btn-danger btn-block" data-action="logout"><i data-lucide="log-out"></i> ထွက်မည် (Sign Out)</button>` : `<button class="btn btn-green btn-block" data-action="open-auth"><i data-lucide="log-in"></i> Login / အကောင့်အသစ်ဖွင့်မည်</button>`}<div style="text-align:center;font-size:11.5px;color:var(--text-muted);margin-top:6px;">ဖြေးဖြေး ဝယ် · v6.5.1</div></div></div></div>`;
+        return `<div class="sheet-backdrop" data-action="close-sheet"><div class="sheet-panel" data-stop-prop="1"><div class="sheet-handle"></div>${me ? `<div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">${avatarHtml(me, 'avatar ring-green')}<div><div style="font-weight:700;">${esc(me.displayName)}</div><div style="font-size:12px;color:var(--text-muted);">Fri ID: ${esc(me.friId)}</div></div></div>` : ''}<div style="display:flex;flex-direction:column;gap:8px;"><button class="btn btn-soft-green btn-block" data-action="open-rules-sheet"><i data-lucide="book-open-check"></i> စည်းမျဉ်းစည်းကမ်းနှင့် လမ်းညွှန်</button><button class="btn btn-gray btn-block" data-action="toggle-theme"><i data-lucide="${state.lightMode ? 'moon' : 'sun'}"></i> ${state.lightMode ? 'Dark Mode ပြောင်းမည်' : 'Light Mode ပြောင်းမည်'}</button>${me ? `<button class="btn btn-gray btn-block" data-action="open-edit-profile"><i data-lucide="edit-3"></i> Edit Profile & Telegram</button>${isBluemarkAdmin() ? `<button class="btn btn-green btn-block" data-action="open-bluemark-admin"><i data-lucide="shield"></i> Bluemark စီစစ်ရန် (Admin)</button>` : ''}<button class="btn btn-soft-green btn-block" data-action="open-bluemark-apply"><i data-lucide="shield-check"></i> Bluemark လျှောက်ထားရန်</button><button class="btn btn-danger btn-block" data-action="logout"><i data-lucide="log-out"></i> ထွက်မည် (Sign Out)</button>` : `<button class="btn btn-green btn-block" data-action="open-auth"><i data-lucide="log-in"></i> Login / အကောင့်အသစ်ဖွင့်မည်</button>`}<div style="text-align:center;font-size:11.5px;color:var(--text-muted);margin-top:6px;">ဖြေးဖြေး ဝယ် · v6.6</div></div></div></div>`;
       }
 
       if (sh === 'create_menu') return `<div class="sheet-backdrop" data-action="close-sheet"><div class="sheet-panel" data-stop-prop="1"><div class="sheet-handle"></div><div style="display:flex;flex-direction:column;gap:8px;"><button class="btn btn-gray btn-block" data-action="open-post-composer"><i data-lucide="image-plus"></i> ပို့စ်တင်မည် (ဓာတ်ပုံ ၆ ပုံအထိ)</button><button class="btn btn-gray btn-block" data-action="open-story-composer"><i data-lucide="sparkles"></i> My Day Story</button><button class="btn btn-green btn-block" data-action="open-listing-composer"><i data-lucide="store"></i> ပစ္စည်းရောင်းမည်</button></div></div></div>`;
@@ -2068,7 +2068,7 @@
             telegramUsername: `@${tg}`, supportingLink: String(fd.get('supportingLink') || '').slice(0, 300),
             pledge: String(fd.get('pledge') || '').trim(), consent: true, status: 'pending', submittedAt: Date.now()
           });
-          const admins = Object.values(state.users || {}).filter((u) => u && (u.friId === FOUNDER_FRI_ID || (ADMIN_UID !== 'REPLACE_WITH_PAING_ZAW_HTET_IMMUTABLE_UID' && u.uid === ADMIN_UID)));
+          const admins = Object.values(state.users || {}).filter((u) => u && (u.friId === FOUNDER_FRI_ID || (ADMIN_UID !== 'ItPIsalc7paVtCjewI9fJY8IpL03' && u.uid === ADMIN_UID)));
           for (const adm of admins) {
             pushNotification(adm.uid, 'bluemark_apply', `🛡️ ${me.displayName} (${me.friId}) က Bluemark လျှောက်လွှာ တင်ထားပါသည်။ Telegram: @${tg}`);
           }
