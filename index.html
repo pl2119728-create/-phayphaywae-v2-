@@ -304,7 +304,14 @@
     .field-input, .field-textarea, .field-select { width: 100%; padding: 10px 12px; border-radius: var(--radius-sm); border: 1px solid var(--divider); background: var(--bg-hover); color: var(--text-main); outline: none; }
     .field-textarea { min-height: 86px; resize: vertical; }
     .list-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; background: var(--bg-card); border-bottom: 1px solid var(--divider); }
-    .toast { position: fixed; bottom: 72px; left: 50%; transform: translateX(-50%); background: #3A3B3C; color: #E4E6EB; padding: 10px 16px; border-radius: var(--radius-pill); font-size: 13px; z-index: 95; max-width: 90%; text-align: center; box-shadow: var(--shadow-md); }
+    .toast { position: fixed; bottom: 74px; left: 50%; transform: translateX(-50%); background: #3A3B3C; color: #E4E6EB; padding: 10px 16px; border-radius: var(--radius-pill); font-size: 13px; z-index: 95; max-width: 90%; text-align: center; box-shadow: var(--shadow-md); pointer-events: none; }
+    .status-banner { position: fixed; top: 62px; left: 50%; transform: translateX(-50%); z-index: 98; display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 999px; font-size: 13.5px; font-weight: 700; box-shadow: 0 8px 24px rgba(0,0,0,0.45); background: #242526; color: #E4E6EB; border: 1px solid rgba(255,255,255,0.12); max-width: 92%; pointer-events: none; }
+    .status-banner.loading { border-color: rgba(34,197,94,0.5); }
+    .status-banner.success { background: #14532d; color: #dcfce7; border-color: #22c55e; }
+    .status-banner.error { background: #7f1d1d; color: #fee2e2; border-color: #ef4444; }
+    .ppw-spin { width: 15px; height: 15px; border: 2px solid rgba(255,255,255,0.25); border-top-color: var(--brand-green); border-radius: 50%; animation: ppwSpin 0.7s linear infinite; flex-shrink: 0; }
+    @keyframes ppwSpin { to { transform: rotate(360deg); } }
+    .post-action-btn.saved { color: var(--brand-green); }
   </style>
 </head>
 <body>
@@ -377,7 +384,12 @@
       lightboxPostId: null,
       lightboxIdx: 0,
       showStickers: false,
-      cropJob: null,
+      postDraftText: '',
+      postDraftPrice: '',
+      postDraftVis: 'public',
+      submittingForm: null,
+      savedPosts: JSON.parse(localStorage.getItem('ppw_saved_posts') || '{}'),
+      statusTimer: null,
       recActive: false,
       recSeconds: 0,
       recRoomId: null,
@@ -447,6 +459,25 @@
       if (!el) { el = document.createElement('div'); el.id = 'ppw-toast-el'; el.className = 'toast'; document.body.appendChild(el); }
       el.textContent = state.toastMsg;
     }
+    function showStatusBanner(type, msg, autoHideMs = 0) {
+      clearTimeout(state.statusTimer);
+      let el = document.getElementById('ppw-status-banner');
+      if (!msg) { if (el) el.remove(); return; }
+      if (!el) { el = document.createElement('div'); el.id = 'ppw-status-banner'; document.body.appendChild(el); }
+      el.className = `status-banner ${type}`;
+      const iconHtml = type === 'loading'
+        ? '<span class="ppw-spin"></span>'
+        : type === 'success'
+          ? '<span style="color:#4ade80;font-size:15px;line-height:1;">✓</span>'
+          : '<span style="color:#fca5a5;font-size:15px;line-height:1;">!</span>';
+      el.innerHTML = `${iconHtml}<span>${esc(msg)}</span>`;
+      if (autoHideMs > 0) {
+        state.statusTimer = setTimeout(() => {
+          const cur = document.getElementById('ppw-status-banner');
+          if (cur) cur.remove();
+        }, autoHideMs);
+      }
+    }
     function friendlyError(err) {
       const msg = String(err?.message || err || '');
       if (/PERMISSION_DENIED|Permission denied/i.test(msg)) return 'Firebase Database Rules အသစ်ကို Publish လုပ်ပေးပါ။';
@@ -494,30 +525,36 @@
       return c.toDataURL('image/jpeg', quality);
     }
 
-    async function openDragAdjuster(file, kind) {
+    // Facebook-style instant auto center-crop to exact aspect ratio (1:1 avatar, 820x380 cover)
+    async function autoCropToRatio(file, outW, outH, quality = 0.82) {
+      if (file.size > 15 * 1024 * 1024) throw new Error('ပုံအရွယ်အစား 15MB ထက် မကျော်ရပါ။');
       const dataUrl = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = () => rej(new Error('ပုံဖတ်မရပါ။')); fr.readAsDataURL(file); });
       const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('ပုံဖွင့်မရပါ။')); i.src = dataUrl; });
-      state.cropJob = { kind, dataUrl, img, offsetX: 0, offsetY: 0 };
-      state.openSheet = 'crop_sheet';
-      render();
-    }
-
-    // Zero black bars: clamp offsetX/offsetY strictly inside image bounds!
-    function exportDraggedPhoto(job) {
-      const outW = job.kind === 'avatar' ? 400 : 820;
-      const outH = job.kind === 'avatar' ? 400 : 420;
       const c = document.createElement('canvas');
       c.width = outW; c.height = outH;
       const ctx = c.getContext('2d');
-      const scale = Math.max(outW / job.img.width, outH / job.img.height) * 1.15;
-      const drawW = job.img.width * scale;
-      const drawH = job.img.height * scale;
-      const maxShiftX = Math.max(0, (drawW - outW) / 2);
-      const maxShiftY = Math.max(0, (drawH - outH) / 2);
-      const shiftX = Math.max(-maxShiftX, Math.min(maxShiftX, job.offsetX * 1.8));
-      const shiftY = Math.max(-maxShiftY, Math.min(maxShiftY, job.offsetY * 1.8));
-      ctx.drawImage(job.img, (outW - drawW) / 2 + shiftX, (outH - drawH) / 2 + shiftY, drawW, drawH);
-      return c.toDataURL('image/jpeg', 0.8);
+      const scale = Math.max(outW / img.width, outH / img.height);
+      const drawW = img.width * scale;
+      const drawH = img.height * scale;
+      ctx.drawImage(img, (outW - drawW) / 2, (outH - drawH) / 2, drawW, drawH);
+      return c.toDataURL('image/jpeg', quality);
+    }
+
+    async function uploadProfilePhotoInstant(file, kind) {
+      if (!state.authUser) { requireAuth('ပုံပြောင်းရန်'); return; }
+      const isAvatar = kind === 'avatar';
+      const label = isAvatar ? 'Profile ပုံ' : 'Cover ပုံ';
+      showStatusBanner('loading', `${label} တင်နေသည်...`);
+      try {
+        const dataUrl = await autoCropToRatio(file, isAvatar ? 400 : 820, isAvatar ? 400 : 380, 0.82);
+        const field = isAvatar ? 'avatarUrl' : 'coverUrl';
+        await update(ref(db, `users/${state.authUser.uid}`), { [field]: dataUrl, updatedAt: Date.now() });
+        if (state.users[state.authUser.uid]) state.users[state.authUser.uid][field] = dataUrl;
+        render();
+        showStatusBanner('success', `${label} ပြောင်းလဲပြီးပါပြီ`, 2000);
+      } catch (err) {
+        showStatusBanner('error', friendlyError(err), 3500);
+      }
     }
 
     // Real Voice Recording & Playback
@@ -624,8 +661,8 @@
     }
 
     // Persistent file input handlers
-    document.getElementById('ppw-avatar-file').addEventListener('change', (e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) openDragAdjuster(f, 'avatar').catch((err) => showToast(friendlyError(err))); });
-    document.getElementById('ppw-cover-file').addEventListener('change', (e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) openDragAdjuster(f, 'cover').catch((err) => showToast(friendlyError(err))); });
+    document.getElementById('ppw-avatar-file').addEventListener('change', (e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) uploadProfilePhotoInstant(f, 'avatar'); });
+    document.getElementById('ppw-cover-file').addEventListener('change', (e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) uploadProfilePhotoInstant(f, 'cover'); });
     document.getElementById('ppw-post-files').addEventListener('change', async (e) => {
       const files = Array.from(e.target.files || []); e.target.value = '';
       if (!files.length) return;
@@ -635,11 +672,14 @@
       catch (err) { showToast(friendlyError(err)); }
     });
 
-    // Smart re-render guard: don't clobber active typing in chat or search inputs!
+    // Smart re-render guard: don't clobber active typing in ANY input/textarea or open form sheet!
     function safeRender() {
       const activeEl = document.activeElement;
-      if (activeEl && (activeEl.id === 'ppw-chat-input' || activeEl.id === 'ppw-people-search' || activeEl.id === 'ppw-global-search')) {
+      if (activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA' || activeEl.tagName === 'SELECT')) {
         if (activeEl.id === 'ppw-chat-input' && activeChatRoomId) updateChatMessagesDom(activeChatRoomId);
+        return;
+      }
+      if (state.openSheet && ['post_composer', 'story_composer', 'listing_composer', 'edit_profile', 'bluemark_apply', 'auth_sheet'].includes(state.openSheet)) {
         return;
       }
       render();
@@ -697,7 +737,7 @@
       stopActiveAudio();
       if (state.activeStoryId) { state.activeStoryId = null; render(); return 'handled'; }
       if (state.lightboxPostId) { state.lightboxPostId = null; render(); return 'handled'; }
-      if (state.openSheet) { state.openSheet = null; state.cropJob = null; state.postMenuId = null; state.selectedListingId = null; render(); return 'handled'; }
+      if (state.openSheet) { state.openSheet = null; state.postMenuId = null; state.selectedListingId = null; render(); return 'handled'; }
       if (state.screenStack.length) {
         const popped = state.screenStack.pop();
         if (popped?.view === 'chat' && activeChatUnsub) { try { activeChatUnsub(); } catch (_) {} activeChatUnsub = null; activeChatRoomId = null; }
@@ -749,14 +789,22 @@
           ${post.text ? `<div class="post-body">${esc(post.text)}</div>` : ''}
           ${post.priceMmk ? `<div class="post-price-pill"><i data-lucide="tag" style="width:14px;height:14px;"></i> ${esc(fmtMmk(post.priceMmk))}</div>` : ''}
           ${renderPhotoGrid(post)}
-          <div class="post-stats"><span style="display:inline-flex;align-items:center;gap:5px;"><i data-lucide="thumbs-up" style="width:14px;height:14px;color:var(--brand-green);"></i> ${Object.keys(rMap).length}</span><span>${cCount} မှတ်ချက်</span></div>
+          <div class="post-stats">
+            <span style="display:inline-flex;align-items:center;gap:4px;">${(() => {
+              const vals = Object.values(rMap);
+              if (!vals.length) return '<i data-lucide="thumbs-up" style="width:14px;height:14px;color:var(--text-muted);"></i> 0';
+              const uniq = [...new Set(vals)].slice(0, 3);
+              return uniq.map((id) => { const o = REACTIONS.find((x) => x.id === id); return `<i data-lucide="${o ? o.icon : 'thumbs-up'}" style="width:14px;height:14px;color:var(--brand-green);"></i>`; }).join('') + ` <span>${vals.length}</span>`;
+            })()}</span>
+            <button data-action="open-comments" data-post-id="${esc(post.id)}" style="color:var(--text-muted);font-size:13px;">${cCount} မှတ်ချက်</button>
+          </div>
           <div class="post-action-bar">
             <div class="like-wrap">
               ${pickerOpen ? `<div class="reaction-picker">${REACTIONS.map((r) => `<button data-action="pick-reaction" data-post-id="${esc(post.id)}" data-reaction="${r.id}"><i data-lucide="${r.icon}"></i></button>`).join('')}</div>` : ''}
               <button class="post-action-btn ${myR ? 'liked' : ''}" data-action="like-tap" data-post-id="${esc(post.id)}" data-longpress-post="${esc(post.id)}"><i data-lucide="${myRObj ? myRObj.icon : 'thumbs-up'}"></i><span>${myRObj ? myRObj.label : 'ကြိုက်တယ်'}</span></button>
             </div>
             <button class="post-action-btn" data-action="open-comments" data-post-id="${esc(post.id)}"><i data-lucide="message-circle"></i><span>မှတ်ချက်</span></button>
-            <button class="post-action-btn" data-action="save-post"><i data-lucide="bookmark"></i><span>သိမ်းမည်</span></button>
+            <button class="post-action-btn ${state.savedPosts[post.id] ? 'saved' : ''}" data-action="save-post" data-post-id="${esc(post.id)}"><i data-lucide="bookmark"></i><span>${state.savedPosts[post.id] ? 'သိမ်းပြီး' : 'သိမ်းမည်'}</span></button>
             <button class="post-action-btn" data-action="copy-link"><i data-lucide="share-2"></i><span>မျှဝေမည်</span></button>
           </div>
         </article>`;
@@ -779,7 +827,13 @@
       const me = meProfile();
       const now = Date.now();
       const stories = Object.values(state.stories || {}).filter((s) => s && (!s.expiresAt || s.expiresAt > now)).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-      const posts = Object.values(state.posts || {}).filter(Boolean).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      const myUid = state.authUser?.uid;
+      const myFriends = myUid ? (state.allFriends[myUid] || {}) : {};
+      const posts = Object.values(state.posts || {}).filter((p) => {
+        if (!p) return false;
+        if (p.visibility === 'friends') return myUid && (p.authorUid === myUid || myFriends[p.authorUid] === true);
+        return true;
+      }).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
       return `
         <section class="composer-card"><div class="composer-row">${avatarHtml(me, 'avatar ring-green')}<button class="composer-input-btn" data-action="open-post-composer">သင့်စိတ်ထဲ ဘာတွေရှိလဲ…</button><button class="icon-btn" style="color:var(--brand-green);" data-action="open-post-composer"><i data-lucide="image"></i></button></div></section>
         <section class="stories-strip">
@@ -1063,7 +1117,7 @@
       if (sh === 'post_menu' && state.postMenuId) {
         const post = state.posts[state.postMenuId];
         const canDelete = state.authUser && post && post.authorUid === state.authUser.uid;
-        return `<div class="sheet-backdrop" data-action="close-sheet"><div class="sheet-panel" data-stop-prop="1"><div class="sheet-handle"></div><div style="display:flex;flex-direction:column;gap:8px;"><button class="btn btn-gray btn-block" data-action="save-post"><i data-lucide="bookmark"></i> ပို့စ်သိမ်းမည်</button><button class="btn btn-gray btn-block" data-action="copy-link"><i data-lucide="link"></i> လင့်ခ်ကူးမည်</button>${canDelete ? `<button class="btn btn-danger btn-block" data-action="delete-post" data-post-id="${esc(state.postMenuId)}"><i data-lucide="trash-2"></i> ပို့စ်ဖျက်မည်</button>` : ''}</div></div></div>`;
+        return `<div class="sheet-backdrop" data-action="close-sheet"><div class="sheet-panel" data-stop-prop="1"><div class="sheet-handle"></div><div style="display:flex;flex-direction:column;gap:8px;"><button class="btn btn-gray btn-block" data-action="save-post" data-post-id="${esc(state.postMenuId)}"><i data-lucide="bookmark"></i> ${state.savedPosts[state.postMenuId] ? 'သိမ်းထားသည်ကို ဖျက်မည်' : 'ပို့စ်သိမ်းမည်'}</button><button class="btn btn-gray btn-block" data-action="copy-link"><i data-lucide="link"></i> လင့်ခ်ကူးမည်</button>${canDelete ? `<button class="btn btn-danger btn-block" data-action="delete-post" data-post-id="${esc(state.postMenuId)}"><i data-lucide="trash-2"></i> ပို့စ်ဖျက်မည်</button>` : ''}</div></div></div>`;
       }
 
       if (sh === 'crop_sheet' && state.cropJob) {
@@ -1084,7 +1138,8 @@
       }
 
       if (sh === 'post_composer') {
-        return `<div class="sheet-backdrop" data-action="close-sheet"><div class="sheet-panel" data-stop-prop="1"><div class="sheet-handle"></div><strong style="display:block;margin-bottom:10px;">ပို့စ်အသစ် တင်မည်</strong><form data-form="create-post"><div class="field-group"><textarea class="field-textarea" name="text" placeholder="သင့်စိတ်ထဲ ဘာတွေရှိလဲ…"></textarea></div><button type="button" class="fb-upload-box" data-action="pick-post-photos"><span class="fb-upload-icon"><i data-lucide="image-plus"></i></span><strong>ဓာတ်ပုံများ ထည့်ရန် (${state.draftPostPhotos.length} / 6)</strong></button>${state.draftPostPhotos.length ? `<div class="fb-preview-grid">${state.draftPostPhotos.map((u, i) => `<div class="fb-preview-item"><img src="${esc(u)}" /><button type="button" class="fb-preview-del" data-action="remove-draft-photo" data-idx="${i}"><i data-lucide="x" style="width:13px;height:13px;"></i></button></div>`).join('')}</div>` : ''}<div class="field-group" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><select class="field-select" name="visibility"><option value="public">Public</option><option value="friends">Friends</option></select><input class="field-input" name="priceMmk" type="number" placeholder="ဈေးနှုန်း (MMK)" /></div><button class="btn btn-green btn-block" type="submit">တင်မည်</button></form></div></div>`;
+        const busy = state.submittingForm === 'create-post';
+        return `<div class="sheet-backdrop" data-action="close-sheet"><div class="sheet-panel" data-stop-prop="1"><div class="sheet-handle"></div><strong style="display:block;margin-bottom:10px;">ပို့စ်အသစ် တင်မည်</strong><form data-form="create-post"><div class="field-group"><textarea id="ppw-post-text" class="field-textarea" name="text" data-input="post-text" placeholder="သင့်စိတ်ထဲ ဘာတွေရှိလဲ…">${esc(state.postDraftText)}</textarea></div><button type="button" class="fb-upload-box" data-action="pick-post-photos"><span class="fb-upload-icon"><i data-lucide="image-plus"></i></span><strong>ဓာတ်ပုံများ ထည့်ရန် (${state.draftPostPhotos.length} / 6)</strong></button>${state.draftPostPhotos.length ? `<div class="fb-preview-grid">${state.draftPostPhotos.map((u, i) => `<div class="fb-preview-item"><img src="${esc(u)}" /><button type="button" class="fb-preview-del" data-action="remove-draft-photo" data-idx="${i}"><i data-lucide="x" style="width:13px;height:13px;"></i></button></div>`).join('')}</div>` : ''}<div class="field-group" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><select class="field-select" name="visibility" data-input="post-vis"><option value="public" ${state.postDraftVis === 'public' ? 'selected' : ''}>Public</option><option value="friends" ${state.postDraftVis === 'friends' ? 'selected' : ''}>Friends</option></select><input class="field-input" name="priceMmk" data-input="post-price" type="number" value="${esc(state.postDraftPrice)}" placeholder="ဈေးနှုန်း (MMK)" /></div><button class="btn btn-green btn-block" type="submit" ${busy ? 'disabled style="opacity:0.6;"' : ''}>${busy ? 'တင်နေသည်...' : 'တင်မည်'}</button></form></div></div>`;
       }
 
       if (sh === 'comments' && state.commentPostId) {
@@ -1212,7 +1267,6 @@
       const inChat = topScreen()?.view === 'chat';
       rootEl.innerHTML = `<div class="ppw-shell">${inChat ? '' : renderHeader()}<main class="ppw-main" style="${inChat ? 'padding-bottom:0;' : ''}">${renderMain()}</main>${inChat ? '' : renderBottomNav()}${renderSheets()}${renderStoryViewer()}${renderLightbox()}</div>`;
       if (window.lucide) window.lucide.createIcons();
-      if (state.openSheet === 'crop_sheet') bindDragCropper();
       if (inChat) {
         updateChatReplyBarDom();
         bindChatGestures();
@@ -1243,6 +1297,12 @@
         if (box) { box.innerHTML = renderSearchResultsHtml(); if (window.lucide) window.lucide.createIcons(); }
       } else if (e.target.matches('[data-input="comment-draft"]')) {
         state.commentDraft = e.target.value;
+      } else if (e.target.matches('[data-input="post-text"]')) {
+        state.postDraftText = e.target.value;
+      } else if (e.target.matches('[data-input="post-price"]')) {
+        state.postDraftPrice = e.target.value;
+      } else if (e.target.matches('[data-input="post-vis"]')) {
+        state.postDraftVis = e.target.value;
       }
     });
 
@@ -1266,7 +1326,7 @@
       const action = el.getAttribute('data-action');
 
       try {
-        if (action === 'close-sheet') { state.openSheet = null; state.cropJob = null; state.postMenuId = null; state.selectedListingId = null; state.replyToComment = null; render(); }
+        if (action === 'close-sheet') { state.openSheet = null; state.postMenuId = null; state.selectedListingId = null; state.replyToComment = null; render(); }
         else if (action === 'go-back') { window.PPW_HANDLE_BACK(); }
         else if (action === 'open-menu') { state.openSheet = 'menu_drawer'; render(); }
         else if (action === 'open-search') { state.openSheet = 'search_sheet'; render(); }
@@ -1302,7 +1362,7 @@
           const dataUrl = exportDraggedPhoto(state.cropJob);
           const field = state.cropJob.kind === 'avatar' ? 'avatarUrl' : 'coverUrl';
           await update(ref(db, `users/${state.authUser.uid}`), { [field]: dataUrl, updatedAt: Date.now() });
-          state.cropJob = null; state.openSheet = null; render();
+          state.openSheet = null; render();
           showToast(field === 'avatarUrl' ? 'Profile ပုံ ပြောင်းပြီးပါပြီ' : 'Cover ပုံ ပြောင်းပြီးပါပြီ');
         } else if (action === 'like-tap') {
           if (!requireAuth('Like ပေးရန်')) return;
@@ -1414,9 +1474,19 @@
           await set(mRef, { id: mRef.key, senderUid: state.authUser.uid, type: 'sticker', text: el.getAttribute('data-text'), createdAt: Date.now(), seenBy: { [state.authUser.uid]: true } });
           await incrementOtherUnread(roomId);
           state.showStickers = false; render();
-        } else if (action === 'copy-link' || action === 'save-post') {
-          state.openSheet = null; state.postMenuId = null; render();
-          showToast(action === 'save-post' ? 'သိမ်းဆည်းပြီးပါပြီ' : 'လင့်ခ် ကူးယူပြီးပါပြီ');
+        } else if (action === 'save-post') {
+          const pid = el.getAttribute('data-post-id');
+          if (pid) {
+            if (state.savedPosts[pid]) { delete state.savedPosts[pid]; showToast('သိမ်းထားသည်မှ ဖယ်ရှားပြီးပါပြီ'); }
+            else { state.savedPosts[pid] = true; showToast('ပို့စ် သိမ်းဆည်းပြီးပါပြီ'); }
+            try { localStorage.setItem('ppw_saved_posts', JSON.stringify(state.savedPosts)); } catch (_) {}
+          }
+          if (state.openSheet === 'post_menu') { state.openSheet = null; state.postMenuId = null; }
+          render();
+        } else if (action === 'copy-link') {
+          await navigator.clipboard?.writeText(location.href).catch(() => {});
+          if (state.openSheet === 'post_menu') { state.openSheet = null; state.postMenuId = null; render(); }
+          showToast('လင့်ခ် ကူးယူပြီးပါပြီ');
         }
       } catch (err) { showToast(friendlyError(err)); }
     });
@@ -1425,9 +1495,12 @@
       e.preventDefault();
       const form = e.target;
       const ft = form.getAttribute('data-form');
+      if (state.submittingForm === ft) return; // Hard lock against duplicate taps!
       const fd = new FormData(form);
+      state.submittingForm = ft;
       try {
         if (ft === 'signup') {
+          showStatusBanner('loading', 'အကောင့်ဖွင့်နေသည်...');
           const phone = String(fd.get('phone')).trim();
           const email = phoneToAuthEmail(phone);
           const displayName = String(fd.get('displayName')).trim();
@@ -1438,20 +1511,23 @@
             telegram: { username: '', showOnProfile: false }, bluemark: { status: 'none' }, mediatorOptIn: false,
             createdAt: Date.now(), private: { phone }
           });
-          state.openSheet = null; render(); showToast(`အကောင့်ဖွင့်ပြီးပါပြီ (${friId})`);
+          state.openSheet = null; render(); showStatusBanner('success', `အကောင့်ဖွင့်ပြီးပါပြီ (${friId})`, 2400);
         } else if (ft === 'login') {
+          showStatusBanner('loading', 'Login ဝင်နေသည်...');
           await signInWithEmailAndPassword(auth, phoneToAuthEmail(fd.get('phone')), String(fd.get('password')));
-          state.openSheet = null; render(); showToast('Login ဝင်ပြီးပါပြီ');
+          state.openSheet = null; render(); showStatusBanner('success', 'Login ဝင်ပြီးပါပြီ', 2000);
         } else if (ft === 'bluemark-apply' && state.authUser) {
           const tg = cleanTg(fd.get('telegram'));
           if (tg.length < 3) throw new Error('Telegram username မှန်ကန်စွာ ထည့်ပါ။');
           const me = meProfile();
+          state.openSheet = null; render();
+          showStatusBanner('loading', 'Bluemark လျှောက်လွှာ ပို့နေသည်...');
           await set(ref(db, `bluemarkApplications/${state.authUser.uid}`), {
             uid: state.authUser.uid, displayName: me.displayName, friId: me.friId,
             telegramUsername: `@${tg}`, supportingLink: String(fd.get('supportingLink') || '').slice(0, 300),
             pledge: String(fd.get('pledge') || '').trim(), consent: true, status: 'pending', submittedAt: Date.now()
           });
-          state.openSheet = null; render(); showToast('Bluemark လျှောက်လွှာ ပေးပို့ပြီးပါပြီ');
+          showStatusBanner('success', 'Bluemark လျှောက်လွှာ ရောက်သွားပါပြီ', 2200);
         } else if (ft === 'edit-profile' && state.authUser) {
           const cur = meProfile() || {};
           const newName = String(fd.get('displayName') || '').trim().slice(0, 60);
@@ -1464,44 +1540,70 @@
           }
           const patch = { location: String(fd.get('location') || '').slice(0, 60), telegram: { username: cleanTg(fd.get('telegram')), showOnProfile: fd.get('showTelegram') === 'on' }, updatedAt: Date.now() };
           if (changedNameOrBio) { patch.displayName = newName; patch.bio = newBio; patch.lastNameBioChangeAt = Date.now(); }
+          state.openSheet = null; render();
+          showStatusBanner('loading', 'Profile သိမ်းနေသည်...');
           await update(ref(db, `users/${state.authUser.uid}`), patch);
-          state.openSheet = null; render(); showToast('Profile သိမ်းပြီးပါပြီ');
+          showStatusBanner('success', 'Profile သိမ်းပြီးပါပြီ', 2000);
         } else if (ft === 'create-post') {
           if (!requireAuth()) return;
+          const postText = String(fd.get('text') || state.postDraftText || '').trim().slice(0, 5000);
+          const postPhotos = [...state.draftPostPhotos];
+          const visibility = fd.get('visibility') || state.postDraftVis || 'public';
+          const priceRaw = fd.get('priceMmk') || state.postDraftPrice;
+          if (!postText && !postPhotos.length) throw new Error('စာသား သို့မဟုတ် ဓာတ်ပုံ ထည့်သွင်းပါ။');
+          // Close sheet IMMEDIATELY so user can never tap multiple times or get stuck!
+          state.draftPostPhotos = []; state.postDraftText = ''; state.postDraftPrice = ''; state.postDraftVis = 'public';
+          state.openSheet = null; render();
+          showStatusBanner('loading', 'ပို့စ်တင်နေသည်...');
           const pRef = push(ref(db, 'posts'));
-          await set(pRef, { id: pRef.key, authorUid: state.authUser.uid, text: String(fd.get('text') || '').slice(0, 5000), photos: [...state.draftPostPhotos], visibility: fd.get('visibility') || 'public', priceMmk: fd.get('priceMmk') ? Number(fd.get('priceMmk')) : null, createdAt: Date.now() });
-          state.draftPostPhotos = []; state.openSheet = null; render(); showToast('ပို့စ်တင်ပြီးပါပြီ');
+          await set(pRef, { id: pRef.key, authorUid: state.authUser.uid, text: postText, photos: postPhotos, visibility, priceMmk: priceRaw ? Number(priceRaw) : null, createdAt: Date.now() });
+          showStatusBanner('success', 'ပို့စ်ရောက်သွားပါပြီ', 2000);
         } else if (ft === 'create-story') {
           if (!requireAuth()) return;
           const f = fd.get('storyPhoto');
+          const text = String(fd.get('storyText') || '').trim();
+          if ((!f || f.size === 0) && !text) throw new Error('ဓာတ်ပုံ သို့မဟုတ် စာသား ထည့်သွင်းပါ။');
+          state.openSheet = null; render();
+          showStatusBanner('loading', 'My Day တင်နေသည်...');
           let imageUrl = '';
           if (f && f.size > 0) imageUrl = await compressFileToDataUrl(f, 880, 0.78);
-          const text = String(fd.get('storyText') || '').trim();
-          if (!imageUrl && !text) throw new Error('ဓာတ်ပုံ သို့မဟုတ် စာသား ထည့်သွင်းပါ။');
           const sRef = push(ref(db, 'stories'));
           const now = Date.now();
           await set(sRef, { id: sRef.key, authorUid: state.authUser.uid, imageUrl, text, visibility: 'public', createdAt: now, expiresAt: now + 86400000 });
-          state.openSheet = null; render(); showToast('My Day တင်ပြီးပါပြီ');
+          showStatusBanner('success', 'My Day ရောက်သွားပါပြီ', 2000);
         } else if (ft === 'add-comment') {
           if (!requireAuth('မှတ်ချက်ရေးရန်')) return;
           const text = String(fd.get('text') || state.commentDraft || '').trim().slice(0, 1500);
           if (!text) return;
+          const replyTarget = state.replyToComment;
+          state.commentDraft = ''; state.replyToComment = null; render();
           const cRef = push(ref(db, `postComments/${state.commentPostId}`));
-          await set(cRef, { id: cRef.key, authorUid: state.authUser.uid, text, parentId: state.replyToComment ? state.replyToComment.id : null, createdAt: Date.now() });
+          await set(cRef, { id: cRef.key, authorUid: state.authUser.uid, text, parentId: replyTarget ? replyTarget.id : null, createdAt: Date.now() });
           const post = state.posts[state.commentPostId];
           if (post) pushNotification(post.authorUid, 'comment', `${meProfile()?.displayName || 'အသုံးပြုသူ'} က သင့်ပို့စ်တွင် မှတ်ချက်ရေးခဲ့ပါသည်။`);
-          if (state.replyToComment?.authorUid) pushNotification(state.replyToComment.authorUid, 'reply', `${meProfile()?.displayName || 'အသုံးပြုသူ'} က သင့်မှတ်ချက်ကို Reply ပြန်ခဲ့ပါသည်။`);
-          state.commentDraft = ''; state.replyToComment = null; render();
+          if (replyTarget?.authorUid) pushNotification(replyTarget.authorUid, 'reply', `${meProfile()?.displayName || 'အသုံးပြုသူ'} က သင့်မှတ်ချက်ကို Reply ပြန်ခဲ့ပါသည်။`);
         } else if (ft === 'create-listing') {
           if (!requireAuth()) return;
           const f = fd.get('photo');
+          const title = String(fd.get('title') || '').trim();
+          if (!title) throw new Error('ခေါင်းစဉ် ထည့်သွင်းပါ။');
+          const category = fd.get('category');
+          const priceMmk = Number(fd.get('priceMmk')) || 0;
+          const location = String(fd.get('location') || '');
+          const description = String(fd.get('description') || '');
+          state.openSheet = null; render();
+          showStatusBanner('loading', 'Marketplace တွင် တင်နေသည်...');
           let photoUrl = '';
           if (f && f.size > 0) photoUrl = await compressFileToDataUrl(f, 820, 0.76);
           const lRef = push(ref(db, 'listings'));
-          await set(lRef, { id: lRef.key, sellerUid: state.authUser.uid, title: String(fd.get('title') || ''), category: fd.get('category'), priceMmk: Number(fd.get('priceMmk')) || 0, location: String(fd.get('location') || ''), description: String(fd.get('description') || ''), photoUrl, status: 'active', createdAt: Date.now() });
-          state.openSheet = null; render(); showToast('Marketplace တွင် တင်ပြီးပါပြီ');
+          await set(lRef, { id: lRef.key, sellerUid: state.authUser.uid, title, category, priceMmk, location, description, photoUrl, status: 'active', createdAt: Date.now() });
+          showStatusBanner('success', 'Marketplace တွင် ရောက်သွားပါပြီ', 2000);
         }
-      } catch (err) { showToast(friendlyError(err)); }
+      } catch (err) {
+        showStatusBanner('error', friendlyError(err), 3500);
+      } finally {
+        state.submittingForm = null;
+      }
     });
 
     render();
