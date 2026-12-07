@@ -430,6 +430,7 @@
       pendingCmtReact: {},
       cmtPickerId: null,
       tabHistory: [],
+      mediatorTargetRoomId: null,
       notifications: {},
       allFriends: {},
       friendRequests: {},
@@ -509,6 +510,38 @@
     function buildPledge(name) {
       return `ကျွန်တော်/ကျွန်မ ${name || '[အမည်]'} ဖြစ်ပါတယ်။ ပေးထားတဲ့ အချက်အလက်တွေ မှန်ကန်ကြောင်း အတည်ပြုပြီး Bluemark အမှတ်အသား ခွင့်ပြုပေးပါရန် လျှောက်ထားအပ်ပါတယ်။`;
     }
+    function activeStoryForUser(uid) {
+      if (!uid) return null;
+      const now = Date.now();
+      return Object.values(state.stories || {})
+        .filter((s) => s && s.authorUid === uid && (!s.expiresAt || s.expiresAt > now))
+        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))[0] || null;
+    }
+
+    function downloadPhotoToPhone(src, idx = 0) {
+      try {
+        const fname = `ppw-photo-${Date.now()}-${idx + 1}.jpg`;
+        if (String(src).startsWith('data:')) {
+          const parsed = dataUrlToBlob(src, 'image/jpeg');
+          if (parsed) {
+            const url = URL.createObjectURL(parsed.blob);
+            const a = document.createElement('a');
+            a.href = url; a.download = fname;
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 4000);
+            showToast('ဓာတ်ပုံ ဒေါင်းလုဒ်ဆွဲပြီးပါပြီ');
+            return;
+          }
+        }
+        const a = document.createElement('a');
+        a.href = src; a.download = fname; a.target = '_blank'; a.rel = 'noopener noreferrer';
+        document.body.appendChild(a); a.click(); a.remove();
+        showToast('ဓာတ်ပုံ ဒေါင်းလုဒ်ဆွဲနေပါသည်');
+      } catch (_) {
+        showToast('ပုံကို ဖိထားပြီး Save Image နှိပ်နိုင်ပါသည်။');
+      }
+    }
+
     async function copyTextWithFallback(txt) {
       const val = String(txt || '');
       if (!val) return false;
@@ -1210,6 +1243,7 @@
             return `<button class="story-card" data-action="view-story" data-story-id="${esc(s.id)}">${s.imageUrl ? `<img class="story-bg" src="${esc(s.imageUrl)}" />` : ''}${avatarHtml(author, 'avatar ring-green')}<div>${isOwn ? `<div style="font-size:11px;background:rgba(0,0,0,0.55);padding:2px 7px;border-radius:999px;display:inline-flex;align-items:center;gap:4px;margin-bottom:4px;"><i data-lucide="eye" style="width:12px;height:12px;"></i> ${vCount}</div>` : ''}<div style="font-size:12.5px;font-weight:700;">${esc(author?.displayName || 'အသုံးပြုသူ')}</div></div></button>`;
           }).join('')}
         </section>
+        ${!state.authUser && !posts.length ? `<div style="margin:12px 14px;padding:20px;background:var(--bg-card);border-radius:16px;text-align:center;"><strong style="font-size:17px;display:block;margin-bottom:6px;">ဖြေးဖြေး ဝယ် မှ ကြိုဆိုပါသည်</strong><div style="font-size:13px;color:var(--text-muted);margin-bottom:14px;">ပို့စ်များကြည့်ရှုရန်နှင့် အရောင်းအဝယ်လုပ်ရန် အကောင့်ဝင်ပါ</div><button class="btn btn-green btn-block" data-action="open-auth">Login / အကောင့်အသစ်ဖွင့်မည်</button></div>` : ''}
         ${posts.map(renderPostCard).join('')}`;
     }
 
@@ -1237,7 +1271,12 @@
         <div class="profile-head-body">
           <div class="profile-avatar-row">
             <div class="profile-avatar-box">
-              ${avatarHtml(prof, 'avatar profile-avatar-lg')}
+              ${(() => {
+                const st = activeStoryForUser(uid);
+                return st
+                  ? `<button data-action="view-story" data-story-id="${esc(st.id)}" title="My Day ကြည့်ရန်">${avatarHtml(prof, 'avatar profile-avatar-lg')}</button>`
+                  : avatarHtml(prof, 'avatar profile-avatar-lg');
+              })()}
               ${isOwner ? `<button class="avatar-edit-btn" data-action="pick-avatar"><i data-lucide="camera"></i></button>` : ''}
             </div>
             <div style="padding-bottom:4px;">
@@ -1326,7 +1365,11 @@
 
     function renderChatRoom(roomId) {
       const room = state.chats[roomId] || { id: roomId, title: 'Chat', members: {} };
-      const otherUid = Object.keys(room.members || {}).find((u) => !state.authUser || u !== state.authUser.uid);
+      const isMedGroup = room.type === 'mediator_group';
+      const medUser = isMedGroup && room.mediatorUid ? (state.users[room.mediatorUid] || null) : null;
+      const medTg = cleanTg(medUser?.telegram?.username || room.mediatorTg || '');
+      const medPres = room.mediatorUid ? getPresence(room.mediatorUid) : { online: false, label: '' };
+      const otherUid = Object.keys(room.members || {}).find((u) => (!state.authUser || u !== state.authUser.uid) && (!isMedGroup || u !== room.mediatorUid));
       const other = otherUid ? state.users[otherUid] : null;
       const pres = otherUid ? getPresence(otherUid) : { online: false, label: '' };
       return `
@@ -1334,15 +1377,17 @@
           <div class="chat-topbar">
             <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
               <button data-action="go-back" style="padding:4px;"><i data-lucide="chevron-left"></i></button>
-              <button data-action="open-profile" data-uid="${esc(otherUid || '')}" style="display:flex;align-items:center;gap:8px;min-width:0;text-align:left;flex:1;">
-                <div class="avatar-wrap">${avatarHtml(other, 'avatar')}${pres.online ? '<span class="online-dot"></span>' : ''}</div>
+              <button data-action="open-profile" data-uid="${esc(isMedGroup ? (room.mediatorUid || otherUid || '') : (otherUid || ''))}" style="display:flex;align-items:center;gap:8px;min-width:0;text-align:left;flex:1;">
+                <div class="avatar-wrap">${avatarHtml(isMedGroup ? (medUser || other) : other, 'avatar')}${(isMedGroup ? medPres.online : pres.online) ? '<span class="online-dot"></span>' : ''}</div>
                 <div style="min-width:0;">
-                  <div style="font-weight:700;font-size:14.5px;display:flex;align-items:center;gap:4px;">${esc(other?.displayName || room.title || 'Chat')} ${bluemarkHtml(other)}</div>
-                  <div style="font-size:11.5px;color:${pres.online ? 'var(--brand-green)' : 'var(--text-muted)'};">${esc(pres.label)}</div>
+                  <div style="font-weight:700;font-size:14.5px;display:flex;align-items:center;gap:4px;"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(isMedGroup ? (room.title || 'ကြားခံ Group') : (other?.displayName || room.title || 'Chat'))}</span> ${isMedGroup ? bluemarkHtml(medUser) : bluemarkHtml(other)}</div>
+                  <div style="font-size:11.5px;color:${(isMedGroup ? medPres.online : pres.online) ? 'var(--brand-green)' : 'var(--text-muted)'};">${esc(isMedGroup ? `ကြားခံ: ${medPres.label}` : pres.label)}</div>
                 </div>
               </button>
             </div>
+            ${!isMedGroup ? `<button class="btn btn-soft-green btn-sm" data-action="open-mediator-picker" data-room-id="${esc(roomId)}" style="flex-shrink:0;padding:6px 10px;font-size:12px;"><i data-lucide="shield-check" style="width:14px;height:14px;"></i> ကြားခံ</button>` : ''}
           </div>
+          ${isMedGroup ? `<div style="background:var(--brand-green-soft);border-bottom:1px solid var(--divider);padding:8px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;"><div style="min-width:0;"><strong style="color:var(--brand-green);">🛡️ ကြားခံ: ${esc(medUser?.displayName || room.mediatorName || 'Mediator')}</strong>${medTg ? `<div style="color:var(--text-main);">Telegram: @${esc(medTg)}</div>` : '<div style="color:var(--text-muted);">Telegram မထည့်ထားပါ</div>'}</div>${medTg ? `<a href="https://t.me/${esc(medTg)}" target="_blank" rel="noopener noreferrer" class="btn btn-green btn-sm" style="flex-shrink:0;text-decoration:none;"><i data-lucide="send" style="width:13px;height:13px;"></i> Telegram စာပို့</a>` : ''}</div>` : ''}
           <div class="chat-messages" id="ppw-chat-messages">${renderChatMessagesHtml(roomId)}</div>
           <div id="ppw-chat-reply-bar" class="chat-reply-bar" style="display:${state.chatReplyMsg ? 'flex' : 'none'};"></div>
           ${state.showStickers ? `<div class="sticker-tray">${STICKERS.map((t) => `<button class="sticker-chip" data-action="send-sticker" data-room-id="${esc(roomId)}" data-text="${esc(t)}">${esc(t)}</button>`).join('')}</div>` : ''}
@@ -1415,7 +1460,7 @@
       const author = state.users[s.authorUid];
       const isOwner = state.authUser && s.authorUid === state.authUser.uid;
       const viewerIds = Object.keys(s.viewers || {});
-      return `<div class="story-viewer"><div class="story-progress"><div class="story-progress-fill"></div></div><div class="story-viewer-head"><div style="display:flex;align-items:center;gap:10px;">${avatarHtml(author, 'avatar ring-green')}<div><strong>${esc(author?.displayName || 'အသုံးပြုသူ')}</strong><div style="font-size:11.5px;opacity:0.75;">${esc(fmtTime(s.createdAt))}</div></div></div><button data-action="close-story" style="color:#fff;padding:6px;"><i data-lucide="x"></i></button></div><div class="story-viewer-body">${s.imageUrl ? `<img src="${esc(s.imageUrl)}" style="margin-bottom:12px;" />` : ''}${s.text ? `<div style="font-size:20px;font-weight:700;">${esc(s.text)}</div>` : ''}</div><div class="story-viewer-foot">${isOwner ? `<div style="background:rgba(255,255,255,0.12);padding:10px 12px;border-radius:12px;"><div style="font-weight:700;display:flex;align-items:center;gap:6px;"><i data-lucide="eye" style="width:16px;height:16px;"></i> ကြည့်ရှုသူ: ${viewerIds.length} ဦး</div><div style="font-size:12.5px;margin-top:4px;">${viewerIds.map((id) => esc(state.users[id]?.displayName || 'User')).join('၊ ') || 'ကြည့်ရှုသူ မရှိသေးပါ။'}</div></div>` : `<div class="story-react-row"><button class="story-react-btn" data-action="react-story" data-story-id="${esc(s.id)}" data-react="like"><i data-lucide="thumbs-up" style="width:16px;height:16px;"></i> Like</button><button class="story-react-btn" data-action="react-story" data-story-id="${esc(s.id)}" data-react="love"><i data-lucide="heart" style="width:16px;height:16px;"></i> Love</button><button class="story-react-btn" data-action="react-story" data-story-id="${esc(s.id)}" data-react="haha"><i data-lucide="laugh" style="width:16px;height:16px;"></i> Haha</button></div>`}</div></div>`;
+      return `<div class="story-viewer"><div class="story-progress"><div class="story-progress-fill"></div></div><div class="story-viewer-head"><button data-action="open-profile" data-uid="${esc(s.authorUid)}" style="display:flex;align-items:center;gap:10px;text-align:left;color:#fff;">${avatarHtml(author, 'avatar ring-green', true)}<div><strong>${esc(author?.displayName || 'အသုံးပြုသူ')} ${bluemarkHtml(author)}</strong><div style="font-size:11.5px;opacity:0.75;">${esc(fmtTime(s.createdAt))} · Profile ကြည့်ရန်</div></div></button><button data-action="close-story" style="color:#fff;padding:6px;"><i data-lucide="x"></i></button></div><div class="story-viewer-body">${s.imageUrl ? `<img src="${esc(s.imageUrl)}" style="margin-bottom:12px;" />` : ''}${s.text ? `<div style="font-size:20px;font-weight:700;">${esc(s.text)}</div>` : ''}</div><div class="story-viewer-foot">${isOwner ? `<div style="background:rgba(255,255,255,0.12);padding:10px 12px;border-radius:12px;"><div style="font-weight:700;display:flex;align-items:center;gap:6px;"><i data-lucide="eye" style="width:16px;height:16px;"></i> ကြည့်ရှုသူ: ${viewerIds.length} ဦး</div><div style="font-size:12.5px;margin-top:4px;">${viewerIds.map((id) => esc(state.users[id]?.displayName || 'User')).join('၊ ') || 'ကြည့်ရှုသူ မရှိသေးပါ။'}</div></div>` : `<div class="story-react-row"><button class="story-react-btn" data-action="react-story" data-story-id="${esc(s.id)}" data-react="like"><i data-lucide="thumbs-up" style="width:16px;height:16px;"></i> Like</button><button class="story-react-btn" data-action="react-story" data-story-id="${esc(s.id)}" data-react="love"><i data-lucide="heart" style="width:16px;height:16px;"></i> Love</button><button class="story-react-btn" data-action="react-story" data-story-id="${esc(s.id)}" data-react="haha"><i data-lucide="laugh" style="width:16px;height:16px;"></i> Haha</button></div>`}</div></div>`;
     }
 
     function renderLightbox() {
@@ -1443,11 +1488,12 @@
         <div id="ppw-photo-feed-scroll" class="fb-photo-feed-scroll">
           ${photos.map((u, idx) => `
             <div id="ppw-pf-item-${idx}" class="fb-photo-feed-item">
-              <img src="${esc(typeof u === 'string' ? u : u.url)}" />
+              <img src="${esc(typeof u === 'string' ? u : u.url)}" data-longpress-dl-post="${esc(p.id)}" data-longpress-dl-idx="${idx}" />
               <div class="fb-photo-feed-bar">
-                <button class="post-action-btn ${myR ? 'liked' : ''}" data-action="like-tap" data-post-id="${esc(p.id)}">${myRObj ? `<span>${myRObj.emo}</span>` : `<i data-lucide="thumbs-up"></i>`}<span>${Object.keys(rMap).length}</span></button>
-                <button class="post-action-btn" data-action="open-comments" data-post-id="${esc(p.id)}"><i data-lucide="message-circle"></i><span>${cCount}</span></button>
-                <button class="post-action-btn" data-action="copy-link"><i data-lucide="share-2"></i><span>မျှဝေ</span></button>
+                <button class="post-action-btn ${myR === 'like' ? 'liked' : ''}" data-action="pick-reaction" data-post-id="${esc(p.id)}" data-reaction="like"><span>👍</span><span>Like</span></button>
+                <button class="post-action-btn ${myR === 'love' ? 'liked' : ''}" data-action="pick-reaction" data-post-id="${esc(p.id)}" data-reaction="love"><span>❤️</span><span>Love</span></button>
+                <button class="post-action-btn ${myR === 'haha' ? 'liked' : ''}" data-action="pick-reaction" data-post-id="${esc(p.id)}" data-reaction="haha"><span>😂</span><span>Haha</span></button>
+                <button class="post-action-btn" data-action="download-photo" data-post-id="${esc(p.id)}" data-idx="${idx}"><i data-lucide="download"></i><span>ဒေါင်းမည်</span></button>
               </div>
             </div>`).join('')}
         </div>
@@ -1569,6 +1615,16 @@
         </div></div>`;
       }
 
+      if (sh === 'mediator_picker') {
+        const room = state.chats[state.mediatorTargetRoomId] || { members: {} };
+        const mediators = Object.values(state.users || {}).filter((u) => u && u.bluemark?.status === 'approved' && (!state.authUser || u.uid !== state.authUser.uid) && !room.members?.[u.uid]);
+        return `<div class="sheet-backdrop" data-action="close-sheet"><div class="sheet-panel" data-stop-prop="1"><div class="sheet-handle"></div><strong style="display:block;font-size:17px;margin-bottom:6px;">🛡️ ကြားခံ (Mediator) ရွေးချယ်ရန်</strong><div style="font-size:12.5px;color:var(--text-muted);margin-bottom:10px;">Bluemark ရရှိထားသော ကြားခံကို နှိပ်လိုက်ပါက ၃ ဦးပါ ကြားခံ Group တစ်ခု Auto ဖန်တီးပေးပါမည်။</div>${mediators.length ? mediators.map((m) => {
+          const pres = getPresence(m.uid);
+          const tg = cleanTg(m.telegram?.username);
+          return `<button class="list-row" style="width:100%;text-align:left;border-radius:12px;margin-bottom:6px;background:var(--bg-hover);" data-action="create-mediator-group" data-uid="${esc(m.uid)}"><div style="display:flex;align-items:center;gap:10px;"><div class="avatar-wrap">${avatarHtml(m)}${pres.online ? '<span class="online-dot"></span>' : ''}</div><div><div style="font-weight:700;display:flex;align-items:center;gap:5px;">${esc(m.displayName)} ${bluemarkHtml(m)}</div><div style="font-size:12px;color:${pres.online ? 'var(--brand-green)' : 'var(--text-muted)'};">${esc(pres.label)}${tg ? ` · @${esc(tg)}` : ''}</div></div></div><span class="btn btn-green btn-sm">Group ဖွဲ့မည်</span></button>`;
+        }).join('') : '<div style="padding:18px 0;text-align:center;color:var(--text-muted);">လက်ရှိတွင် အခြား Bluemark ကြားခံ မရှိသေးပါ။</div>'}</div></div>`;
+      }
+
       if (sh === 'bluemark_admin' && isBluemarkAdmin()) {
         const apps = Object.values(state.bluemarkApps || {}).sort((a, b) => ((a.status === 'pending' ? 0 : 1) - (b.status === 'pending' ? 0 : 1)) || ((b.submittedAt || 0) - (a.submittedAt || 0)));
         const myUid = state.authUser?.uid || '';
@@ -1618,7 +1674,7 @@
 
       if (sh === 'menu_drawer') {
         const me = meProfile();
-        return `<div class="sheet-backdrop" data-action="close-sheet"><div class="sheet-panel" data-stop-prop="1"><div class="sheet-handle"></div>${me ? `<div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">${avatarHtml(me, 'avatar ring-green')}<div><div style="font-weight:700;">${esc(me.displayName)}</div><div style="font-size:12px;color:var(--text-muted);">Fri ID: ${esc(me.friId)}</div></div></div>` : ''}<div style="display:flex;flex-direction:column;gap:8px;"><button class="btn btn-soft-green btn-block" data-action="open-rules-sheet"><i data-lucide="book-open-check"></i> စည်းမျဉ်းစည်းကမ်းနှင့် လမ်းညွှန်</button><button class="btn btn-gray btn-block" data-action="toggle-theme"><i data-lucide="${state.lightMode ? 'moon' : 'sun'}"></i> ${state.lightMode ? 'Dark Mode ပြောင်းမည်' : 'Light Mode ပြောင်းမည်'}</button>${me ? `<button class="btn btn-gray btn-block" data-action="open-edit-profile"><i data-lucide="edit-3"></i> Edit Profile & Telegram</button>${isBluemarkAdmin() ? `<button class="btn btn-green btn-block" data-action="open-bluemark-admin"><i data-lucide="shield"></i> Bluemark စီစစ်ရန် (Admin)</button>` : ''}<button class="btn btn-soft-green btn-block" data-action="open-bluemark-apply"><i data-lucide="shield-check"></i> Bluemark လျှောက်ထားရန်</button><button class="btn btn-danger btn-block" data-action="logout"><i data-lucide="log-out"></i> ထွက်မည် (Sign Out)</button>` : `<button class="btn btn-green btn-block" data-action="open-auth"><i data-lucide="log-in"></i> Login / အကောင့်အသစ်ဖွင့်မည်</button>`}<div style="text-align:center;font-size:11.5px;color:var(--text-muted);margin-top:6px;">ဖြေးဖြေး ဝယ် · v6.7</div></div></div></div>`;
+        return `<div class="sheet-backdrop" data-action="close-sheet"><div class="sheet-panel" data-stop-prop="1"><div class="sheet-handle"></div>${me ? `<div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">${avatarHtml(me, 'avatar ring-green')}<div><div style="font-weight:700;">${esc(me.displayName)}</div><div style="font-size:12px;color:var(--text-muted);">Fri ID: ${esc(me.friId)}</div></div></div>` : ''}<div style="display:flex;flex-direction:column;gap:8px;"><button class="btn btn-soft-green btn-block" data-action="open-rules-sheet"><i data-lucide="book-open-check"></i> စည်းမျဉ်းစည်းကမ်းနှင့် လမ်းညွှန်</button><button class="btn btn-gray btn-block" data-action="toggle-theme"><i data-lucide="${state.lightMode ? 'moon' : 'sun'}"></i> ${state.lightMode ? 'Dark Mode ပြောင်းမည်' : 'Light Mode ပြောင်းမည်'}</button>${me ? `<button class="btn btn-gray btn-block" data-action="open-edit-profile"><i data-lucide="edit-3"></i> Edit Profile & Telegram</button>${isBluemarkAdmin() ? `<button class="btn btn-green btn-block" data-action="open-bluemark-admin"><i data-lucide="shield"></i> Bluemark စီစစ်ရန် (Admin)</button>` : ''}<button class="btn btn-soft-green btn-block" data-action="open-bluemark-apply"><i data-lucide="shield-check"></i> Bluemark လျှောက်ထားရန်</button><button class="btn btn-danger btn-block" data-action="logout"><i data-lucide="log-out"></i> ထွက်မည် (Sign Out)</button>` : `<button class="btn btn-green btn-block" data-action="open-auth"><i data-lucide="log-in"></i> Login / အကောင့်အသစ်ဖွင့်မည်</button>`}<div style="text-align:center;font-size:11.5px;color:var(--text-muted);margin-top:6px;">ဖြေးဖြေး ဝယ် · v6.8</div></div></div></div>`;
       }
 
       if (sh === 'create_menu') return `<div class="sheet-backdrop" data-action="close-sheet"><div class="sheet-panel" data-stop-prop="1"><div class="sheet-handle"></div><div style="display:flex;flex-direction:column;gap:8px;"><button class="btn btn-gray btn-block" data-action="open-post-composer"><i data-lucide="image-plus"></i> ပို့စ်တင်မည် (ဓာတ်ပုံ ၆ ပုံအထိ)</button><button class="btn btn-gray btn-block" data-action="open-story-composer"><i data-lucide="sparkles"></i> My Day Story</button><button class="btn btn-green btn-block" data-action="open-listing-composer"><i data-lucide="store"></i> ပစ္စည်းရောင်းမည်</button></div></div></div>`;
@@ -1764,6 +1820,16 @@
 
     let lpTimer = null;
     rootEl.addEventListener('pointerdown', (e) => {
+      const dlEl = e.target.closest('[data-longpress-dl-post]');
+      if (dlEl) {
+        lpTimer = setTimeout(() => {
+          const pid = dlEl.getAttribute('data-longpress-dl-post');
+          const idx = Number(dlEl.getAttribute('data-longpress-dl-idx')) || 0;
+          const u = state.posts[pid]?.photos?.[idx];
+          if (u) downloadPhotoToPhone(typeof u === 'string' ? u : u.url, idx);
+        }, 520);
+        return;
+      }
       const el = e.target.closest('[data-longpress-post]');
       if (!el) return;
       lpTimer = setTimeout(() => { state.reactionPickerPostId = el.getAttribute('data-longpress-post'); render(); }, 350);
@@ -2035,9 +2101,48 @@
           const fid = el.getAttribute('data-fri-id') || '';
           const ok = await copyTextWithFallback(fid);
           showToast(ok ? `Fri ID (${fid}) ကူးယူပြီးပါပြီ` : `Fri ID: ${fid}`);
+        } else if (action === 'download-photo') {
+          const pid = el.getAttribute('data-post-id');
+          const idx = Number(el.getAttribute('data-idx')) || 0;
+          const u = state.posts[pid]?.photos?.[idx];
+          if (u) downloadPhotoToPhone(typeof u === 'string' ? u : u.url, idx);
+        } else if (action === 'open-mediator-picker') {
+          if (!requireAuth('ကြားခံခေါ်ရန်')) return;
+          state.mediatorTargetRoomId = el.getAttribute('data-room-id');
+          pushNavHistory();
+          state.openSheet = 'mediator_picker'; render();
+        } else if (action === 'create-mediator-group') {
+          if (!requireAuth('ကြားခံ Group ဖွဲ့ရန်')) return;
+          const medUid = el.getAttribute('data-uid');
+          const baseRoom = state.chats[state.mediatorTargetRoomId];
+          if (!baseRoom || !medUid) return;
+          const medUser = state.users[medUid] || {};
+          const medTg = cleanTg(medUser.telegram?.username);
+          const members = Object.assign({}, baseRoom.members || {}, { [state.authUser.uid]: true, [medUid]: true });
+          const cRef = push(ref(db, 'chats'));
+          const grpId = cRef.key;
+          await set(cRef, {
+            id: grpId, type: 'mediator_group',
+            title: `🛡️ ကြားခံ: ${medUser.displayName || 'Mediator'}`,
+            members, mediatorUid: medUid, mediatorName: medUser.displayName || 'Mediator',
+            mediatorTg: medTg, createdAt: Date.now()
+          });
+          const mRef = push(ref(db, `messages/${grpId}`));
+          await set(mRef, {
+            id: mRef.key, senderUid: state.authUser.uid, type: 'text',
+            text: `🛡️ ကြားခံ (${medUser.displayName || 'Mediator'}) ပါဝင်သော ၃ ဦး Group ဖွဲ့ပြီးပါပြီ။${medTg ? ` (Telegram: @${medTg})` : ''}`,
+            createdAt: Date.now(), seenBy: { [state.authUser.uid]: true }
+          });
+          await pushNotification(medUid, 'mediator_group', `🛡️ ${meProfile()?.displayName || 'အသုံးပြုသူ'} က သင့်ကို ကြားခံ Group ထဲသို့ ဖိတ်ခေါ်ထားပါသည်။`);
+          state.openSheet = null; state.mediatorTargetRoomId = null;
+          pushNavHistory();
+          state.screenStack.push({ view: 'chat', params: { roomId: grpId } });
+          render();
+          subscribeToChatRoom(grpId);
+          showToast('ကြားခံ Group ဖွဲ့ပြီးပါပြီ');
         }
         else if (action === 'close-lightbox') { state.lightboxPostId = null; render(); }
-        else if (action === 'open-profile') { state.openSheet = null; pushNavHistory(); state.screenStack.push({ view: 'profile', params: { uid: el.getAttribute('data-uid') } }); render(); }
+        else if (action === 'open-profile') { state.openSheet = null; state.activeStoryId = null; state.lightboxPostId = null; pushNavHistory(); state.screenStack.push({ view: 'profile', params: { uid: el.getAttribute('data-uid') } }); render(); }
         else if (action === 'select-cat') { state.marketCategory = el.getAttribute('data-cat'); render(); }
         else if (action === 'start-dm') {
           if (!requireAuth('စာပို့ရန်')) return;
