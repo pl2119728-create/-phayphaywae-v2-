@@ -209,11 +209,11 @@
     .profile-cover { height: 175px; background: linear-gradient(135deg, #1b4332, #243b55); position: relative; overflow: hidden; }
     .profile-cover img { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; }
     .cover-edit-btn {
-      position: absolute; top: 12px; right: 12px; background: rgba(24,25,26,0.82); color: #fff;
-      padding: 7px 12px; border-radius: var(--radius-pill); font-size: 12.5px; font-weight: 600;
-      display: inline-flex; align-items: center; gap: 6px; z-index: 5;
+      position: absolute; bottom: 10px; right: 12px; width: 36px; height: 36px; border-radius: 50%;
+      background: rgba(24,25,26,0.84); color: #fff; border: 1.5px solid rgba(255,255,255,0.2);
+      display: inline-flex; align-items: center; justify-content: center; z-index: 5;
     }
-    .cover-edit-btn svg.lucide { width: 15px; height: 15px; }
+    .cover-edit-btn svg.lucide { width: 17px; height: 17px; }
     .profile-head-body { padding: 0 16px 14px; background: var(--bg-card); margin-bottom: 8px; }
     .profile-avatar-row { display: flex; align-items: flex-end; gap: 14px; margin-top: -48px; position: relative; z-index: 2; }
     .profile-avatar-box { position: relative; flex-shrink: 0; }
@@ -355,13 +355,15 @@
 
     const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
     const CATEGORIES = ['All', 'Facebook Page', 'YouTube', 'TikTok', 'AI/Digital Services', 'Other'];
+    const FOUNDER_FRI_ID = 'PPW-9RE5FU';
+    const ADMIN_UID = 'REPLACE_WITH_PAING_ZAW_HTET_IMMUTABLE_UID';
     const REACTIONS = [
-      { id: 'like', label: 'ကြိုက်တယ်', icon: 'thumbs-up' },
-      { id: 'love', label: 'အချစ်', icon: 'heart' },
-      { id: 'haha', label: 'ဟားဟား', icon: 'laugh' },
-      { id: 'wow', label: 'ဝိုး', icon: 'sparkles' },
-      { id: 'sad', label: 'ဝမ်းနည်း', icon: 'frown' },
-      { id: 'angry', label: 'ဒေါသ', icon: 'flame' }
+      { id: 'like', label: 'ကြိုက်တယ်', emo: '👍' },
+      { id: 'love', label: 'အချစ်', emo: '❤️' },
+      { id: 'haha', label: 'ဟားဟား', emo: '😂' },
+      { id: 'wow', label: 'ဝိုး', emo: '😮' },
+      { id: 'sad', label: 'ဝမ်းနည်း', emo: '😢' },
+      { id: 'angry', label: 'ဒေါသ', emo: '😡' }
     ];
     const STICKERS = ['ရှိသေးလား', 'ဈေးညှိလို့ရပါတယ်', 'ဝယ်မယ်', 'သဘောတူပါတယ်', 'ရောင်းပြီးပါပြီ', 'ကျေးဇူးတင်ပါတယ်'];
     const FRI_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -412,6 +414,7 @@
       postComments: {},
       commentReactions: {},
       stories: {},
+      bluemarkApps: {},
       listings: {},
       chats: {},
       messages: {},
@@ -968,13 +971,19 @@
           onValue(ref(db, `unreadMessages/${user.uid}`), (s) => { state.unreadMessages = s.val() || {}; safeRender(); }, () => {}),
           onValue(ref(db, `notifications/${user.uid}`), (s) => { state.notifications = s.val() || {}; safeRender(); }, () => {}),
           onValue(ref(db, `friendRequests/${user.uid}`), (s) => { state.friendRequests = s.val() || {}; safeRender(); }, () => {}),
-          onValue(ref(db, `sentFriendRequests/${user.uid}`), (s) => { state.sentFriendRequests = s.val() || {}; safeRender(); }, () => {})
+          onValue(ref(db, `sentFriendRequests/${user.uid}`), (s) => { state.sentFriendRequests = s.val() || {}; safeRender(); }, () => {}),
+          onValue(ref(db, 'bluemarkApplications'), (s) => { state.bluemarkApps = s.val() || {}; safeRender(); }, () => {})
         );
       }
       render();
     });
 
     function meProfile() { return state.authUser ? (state.users[state.authUser.uid] || { uid: state.authUser.uid, displayName: 'အသုံးပြုသူ', friId: 'PPW-...' }) : null; }
+    function isBluemarkAdmin() {
+      if (!state.authUser) return false;
+      if (ADMIN_UID !== 'REPLACE_WITH_PAING_ZAW_HTET_IMMUTABLE_UID' && state.authUser.uid === ADMIN_UID) return true;
+      return state.users[state.authUser.uid]?.friId === FOUNDER_FRI_ID;
+    }
     function roomUnreadCount(roomId) { return Object.keys(state.unreadMessages?.[roomId] || {}).length; }
     function totalUnreadMsgs() {
       return Object.values(state.unreadMessages || {}).reduce((sum, roomMap) => sum + (roomMap && typeof roomMap === 'object' ? Object.keys(roomMap).length : 0), 0);
@@ -1067,16 +1076,16 @@
           <div class="post-stats">
             <span style="display:inline-flex;align-items:center;gap:4px;">${(() => {
               const vals = Object.values(rMap);
-              if (!vals.length) return '<i data-lucide="thumbs-up" style="width:14px;height:14px;color:var(--text-muted);"></i> 0';
+              if (!vals.length) return '<span style="font-size:14px;">👍</span> 0';
               const uniq = [...new Set(vals)].slice(0, 3);
-              return uniq.map((id) => { const o = REACTIONS.find((x) => x.id === id); return `<i data-lucide="${o ? o.icon : 'thumbs-up'}" style="width:14px;height:14px;color:var(--brand-green);"></i>`; }).join('') + ` <span>${vals.length}</span>`;
+              return `<span style="font-size:14px;letter-spacing:-1px;">${uniq.map((id) => REACTIONS.find((x) => x.id === id)?.emo || '👍').join('')}</span> <span>${vals.length}</span>`;
             })()}</span>
             <button data-action="open-comments" data-post-id="${esc(post.id)}" style="color:var(--text-muted);font-size:13px;">${cCount} မှတ်ချက်</button>
           </div>
           <div class="post-action-bar">
             <div class="like-wrap">
-              ${pickerOpen ? `<div class="reaction-picker">${REACTIONS.map((r) => `<button data-action="pick-reaction" data-post-id="${esc(post.id)}" data-reaction="${r.id}"><i data-lucide="${r.icon}"></i></button>`).join('')}</div>` : ''}
-              <button class="post-action-btn ${myR ? 'liked' : ''}" data-action="like-tap" data-post-id="${esc(post.id)}" data-longpress-post="${esc(post.id)}"><i data-lucide="${myRObj ? myRObj.icon : 'thumbs-up'}"></i><span>${myRObj ? myRObj.label : 'ကြိုက်တယ်'}</span></button>
+              ${pickerOpen ? `<div class="reaction-picker">${REACTIONS.map((r) => `<button data-action="pick-reaction" data-post-id="${esc(post.id)}" data-reaction="${r.id}" style="font-size:23px;line-height:1;">${r.emo}</button>`).join('')}</div>` : ''}
+              <button class="post-action-btn ${myR ? 'liked' : ''}" data-action="like-tap" data-post-id="${esc(post.id)}" data-longpress-post="${esc(post.id)}">${myRObj ? `<span style="font-size:17px;line-height:1;">${myRObj.emo}</span>` : `<i data-lucide="thumbs-up"></i>`}<span>${myRObj ? myRObj.label : 'ကြိုက်တယ်'}</span></button>
             </div>
             <button class="post-action-btn" data-action="open-comments" data-post-id="${esc(post.id)}"><i data-lucide="message-circle"></i><span>မှတ်ချက်</span></button>
             <button class="post-action-btn ${state.savedPosts[post.id] ? 'saved' : ''}" data-action="save-post" data-post-id="${esc(post.id)}"><i data-lucide="bookmark"></i><span>${state.savedPosts[post.id] ? 'သိမ်းပြီး' : 'သိမ်းမည်'}</span></button>
@@ -1146,7 +1155,7 @@
       return `
         <div class="profile-cover">
           ${prof.coverUrl ? `<img src="${esc(prof.coverUrl)}" alt="Cover" />` : ''}
-          ${isOwner ? `<button class="cover-edit-btn" data-action="pick-cover"><i data-lucide="camera"></i> Cover ပြောင်းမည်</button>` : ''}
+          ${isOwner ? `<button class="cover-edit-btn" data-action="pick-cover" aria-label="Cover ပြောင်းမည်"><i data-lucide="camera"></i></button>` : ''}
         </div>
         <div class="profile-head-body">
           <div class="profile-avatar-row">
@@ -1456,6 +1465,12 @@
         </div></div>`;
       }
 
+      if (sh === 'bluemark_admin' && isBluemarkAdmin()) {
+        const apps = Object.values(state.bluemarkApps || {}).sort((a, b) => ((a.status === 'pending' ? 0 : 1) - (b.status === 'pending' ? 0 : 1)) || ((b.submittedAt || 0) - (a.submittedAt || 0)));
+        const myUid = state.authUser?.uid || '';
+        return `<div class="sheet-backdrop" data-action="close-sheet"><div class="sheet-panel" data-stop-prop="1"><div class="sheet-handle"></div><strong style="display:block;font-size:17px;margin-bottom:6px;">Bluemark စီစစ်ရန် (Admin)</strong><div style="background:var(--bg-hover);padding:8px 10px;border-radius:10px;font-size:11.5px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Admin UID: <strong>${esc(myUid)}</strong></span><button class="btn btn-soft-green btn-sm" data-action="copy-my-uid">UID ကူးမည်</button></div>${apps.length ? apps.map((a) => `<div style="background:var(--bg-hover);border-radius:12px;padding:10px 12px;margin-bottom:8px;"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px;"><strong>${esc(a.displayName)} (${esc(a.friId)})</strong><span style="font-size:11.5px;padding:2px 8px;border-radius:999px;background:${a.status === 'approved' ? '#14532d' : a.status === 'declined' ? '#7f1d1d' : '#3A3B3C'};">${esc(a.status)}</span></div><div style="font-size:12.5px;color:var(--brand-green);margin-top:3px;">Telegram: ${esc(a.telegramUsername || '')}</div>${a.supportingLink ? `<div style="font-size:12px;color:var(--text-muted);word-break:break-all;margin-top:2px;">Link: ${esc(a.supportingLink)}</div>` : ''}<div style="font-size:12.5px;margin-top:4px;">${esc(a.pledge || '')}</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;"><button class="btn btn-green btn-sm" data-action="approve-bluemark" data-uid="${esc(a.uid)}">✓ Approve</button><button class="btn btn-danger btn-sm" data-action="decline-bluemark" data-uid="${esc(a.uid)}">✕ Decline</button></div></div>`).join('') : '<div style="padding:18px 0;text-align:center;color:var(--text-muted);">Bluemark လျှောက်လွှာ မရှိသေးပါ (Firebase Rules ထဲမှာ Admin UID ထည့်ပြီး Publish လုပ်ထားရပါမည်)။</div>'}</div></div>`;
+      }
+
       if (sh === 'bluemark_apply') {
         const me = meProfile();
         return `<div class="sheet-backdrop" data-action="close-sheet"><div class="sheet-panel" data-stop-prop="1"><div class="sheet-handle"></div><strong style="display:block;font-size:17px;margin-bottom:8px;">Bluemark လျှောက်ထားရန်</strong><div style="font-size:12.5px;color:var(--text-muted);margin-bottom:10px;">${esc(me?.displayName)} · Fri ID: ${esc(me?.friId)}</div><form data-form="bluemark-apply"><div class="field-group"><label class="field-label">Telegram username / link *</label><input class="field-input" name="telegram" required placeholder="@username" value="${esc(me?.telegram?.username ? '@' + me.telegram.username : '')}" /></div><div class="field-group"><label class="field-label">အထောက်အထား link</label><input class="field-input" name="supportingLink" placeholder="Page သို့မဟုတ် Profile လင့်ခ်" /></div><div class="field-group"><label class="field-label">အတည်ပြုချက်</label><textarea class="field-textarea" name="pledge">${esc(buildPledge(me?.displayName))}</textarea></div><label style="display:flex;align-items:center;gap:8px;margin-bottom:14px;font-size:13px;"><input type="checkbox" name="consent" required checked /><span>စစ်ဆေးသူထံ အချက်အလက်ပေးပို့ရန် သဘောတူပါတယ်။</span></label><button class="btn btn-green btn-block" type="submit">လျှောက်လွှာ ပေးပို့မည်</button></form></div></div>`;
@@ -1499,7 +1514,7 @@
 
       if (sh === 'menu_drawer') {
         const me = meProfile();
-        return `<div class="sheet-backdrop" data-action="close-sheet"><div class="sheet-panel" data-stop-prop="1"><div class="sheet-handle"></div>${me ? `<div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">${avatarHtml(me, 'avatar ring-green')}<div><div style="font-weight:700;">${esc(me.displayName)}</div><div style="font-size:12px;color:var(--text-muted);">Fri ID: ${esc(me.friId)}</div></div></div>` : ''}<div style="display:flex;flex-direction:column;gap:8px;"><button class="btn btn-gray btn-block" data-action="toggle-theme"><i data-lucide="${state.lightMode ? 'moon' : 'sun'}"></i> ${state.lightMode ? 'Dark Mode ပြောင်းမည်' : 'Light Mode ပြောင်းမည်'}</button>${me ? `<button class="btn btn-gray btn-block" data-action="open-edit-profile"><i data-lucide="edit-3"></i> Edit Profile & Telegram</button><button class="btn btn-soft-green btn-block" data-action="open-bluemark-apply"><i data-lucide="shield-check"></i> Bluemark လျှောက်ထားရန်</button><button class="btn btn-danger btn-block" data-action="logout"><i data-lucide="log-out"></i> ထွက်မည် (Sign Out)</button>` : `<button class="btn btn-green btn-block" data-action="open-auth"><i data-lucide="log-in"></i> Login / အကောင့်အသစ်ဖွင့်မည်</button>`}<div style="text-align:center;font-size:11.5px;color:var(--text-muted);margin-top:6px;">ဖြေးဖြေး ဝယ် · v6.2</div></div></div></div>`;
+        return `<div class="sheet-backdrop" data-action="close-sheet"><div class="sheet-panel" data-stop-prop="1"><div class="sheet-handle"></div>${me ? `<div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">${avatarHtml(me, 'avatar ring-green')}<div><div style="font-weight:700;">${esc(me.displayName)}</div><div style="font-size:12px;color:var(--text-muted);">Fri ID: ${esc(me.friId)}</div></div></div>` : ''}<div style="display:flex;flex-direction:column;gap:8px;"><button class="btn btn-gray btn-block" data-action="toggle-theme"><i data-lucide="${state.lightMode ? 'moon' : 'sun'}"></i> ${state.lightMode ? 'Dark Mode ပြောင်းမည်' : 'Light Mode ပြောင်းမည်'}</button>${me ? `<button class="btn btn-gray btn-block" data-action="open-edit-profile"><i data-lucide="edit-3"></i> Edit Profile & Telegram</button>${isBluemarkAdmin() ? `<button class="btn btn-green btn-block" data-action="open-bluemark-admin"><i data-lucide="shield"></i> Bluemark စီစစ်ရန် (Admin)</button>` : ''}<button class="btn btn-soft-green btn-block" data-action="open-bluemark-apply"><i data-lucide="shield-check"></i> Bluemark လျှောက်ထားရန်</button><button class="btn btn-danger btn-block" data-action="logout"><i data-lucide="log-out"></i> ထွက်မည် (Sign Out)</button>` : `<button class="btn btn-green btn-block" data-action="open-auth"><i data-lucide="log-in"></i> Login / အကောင့်အသစ်ဖွင့်မည်</button>`}<div style="text-align:center;font-size:11.5px;color:var(--text-muted);margin-top:6px;">ဖြေးဖြေး ဝယ် · v6.3</div></div></div></div>`;
       }
 
       if (sh === 'create_menu') return `<div class="sheet-backdrop" data-action="close-sheet"><div class="sheet-panel" data-stop-prop="1"><div class="sheet-handle"></div><div style="display:flex;flex-direction:column;gap:8px;"><button class="btn btn-gray btn-block" data-action="open-post-composer"><i data-lucide="image-plus"></i> ပို့စ်တင်မည် (ဓာတ်ပုံ ၆ ပုံအထိ)</button><button class="btn btn-gray btn-block" data-action="open-story-composer"><i data-lucide="sparkles"></i> My Day Story</button><button class="btn btn-green btn-block" data-action="open-listing-composer"><i data-lucide="store"></i> ပစ္စည်းရောင်းမည်</button></div></div></div>`;
@@ -1685,6 +1700,24 @@
         else if (action === 'open-search') { state.openSheet = 'search_sheet'; render(); }
         else if (action === 'open-post-menu') { state.postMenuId = el.getAttribute('data-post-id'); state.openSheet = 'post_menu'; render(); }
         else if (action === 'open-bluemark-apply') { if (!requireAuth('Bluemark လျှောက်ထားရန်')) return; state.openSheet = 'bluemark_apply'; render(); }
+        else if (action === 'open-bluemark-admin') {
+          if (!isBluemarkAdmin()) return;
+          pushNavHistory();
+          state.openSheet = 'bluemark_admin'; render();
+        } else if (action === 'copy-my-uid') {
+          await navigator.clipboard?.writeText(state.authUser?.uid || '').catch(() => {});
+          showToast('Admin UID ကူးယူပြီးပါပြီ');
+        } else if (action === 'approve-bluemark' || action === 'decline-bluemark') {
+          if (!isBluemarkAdmin()) return;
+          const targetUid = el.getAttribute('data-uid');
+          const status = action === 'approve-bluemark' ? 'approved' : 'declined';
+          await update(ref(db), {
+            [`users/${targetUid}/bluemark`]: { status, reviewedAt: Date.now(), reviewedBy: state.authUser.uid },
+            [`bluemarkApplications/${targetUid}/status`]: status
+          });
+          await pushNotification(targetUid, 'bluemark', status === 'approved' ? 'သင့် Bluemark လျှောက်လွှာကို အတည်ပြုလိုက်ပါပြီ ✓' : 'သင့် Bluemark လျှောက်လွှာကို ငြင်းပယ်လိုက်ပါသည်။');
+          showToast(status === 'approved' ? 'Bluemark အတည်ပြုပြီးပါပြီ' : 'Bluemark ငြင်းပယ်ပြီးပါပြီ');
+        }
         else if (action === 'open-listing') { state.selectedListingId = el.getAttribute('data-id'); state.openSheet = 'listing_detail'; render(); }
         else if (action === 'toggle-sold') {
           const lid = el.getAttribute('data-id');
