@@ -631,10 +631,10 @@
       return false;
     }
 
-    async function pushNotification(targetUid, type, message) {
+    async function pushNotification(targetUid, type, message, extra = {}) {
       if (!targetUid || (state.authUser && targetUid === state.authUser.uid)) return;
       const nRef = push(ref(db, `notifications/${targetUid}`));
-      await set(nRef, { id: nRef.key, type, actorUid: state.authUser?.uid || '', message, read: false, createdAt: Date.now() }).catch(() => {});
+      await set(nRef, Object.assign({ id: nRef.key, type, actorUid: state.authUser?.uid || '', message, read: false, createdAt: Date.now() }, extra)).catch(() => {});
     }
 
     // Per-message idempotent unread tracking (no cross-user .read needed, race-free!)
@@ -894,6 +894,7 @@
       const audioData = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = () => rej(new Error('အသံဖိုင် ဖတ်မရပါ။')); fr.readAsDataURL(finalBlob); });
       const mRef = push(ref(db, `messages/${roomId}`));
       await set(mRef, { id: mRef.key, senderUid: state.authUser.uid, type: 'voice', audioData, audioMime: finalMime, durationSec: dur, createdAt: Date.now(), seenBy: { [state.authUser.uid]: true } });
+      update(ref(db, `chats/${roomId}`), { lastMessageText: `🎤 အသံမက်ဆေ့ချ် (${fmtSec(dur)})`, lastMessageAt: Date.now() }).catch(() => {});
       await markUnreadForRecipients(roomId, mRef.key);
       showToast(`အသံမက်ဆေ့ချ် (${fmtSec(dur)}) ပို့ပြီးပါပြီ`);
     }
@@ -1001,6 +1002,7 @@
         const payload = { id: mRef.key, senderUid: state.authUser.uid, type: 'text', text, createdAt: Date.now(), seenBy: { [state.authUser.uid]: true } };
         if (state.chatReplyMsg) { payload.replyTo = state.chatReplyMsg; state.chatReplyMsg = null; updateChatReplyBarDom(); }
         await set(mRef, payload);
+        update(ref(db, `chats/${roomId}`), { lastMessageText: text.slice(0, 60), lastMessageAt: Date.now() }).catch(() => {});
         await markUnreadForRecipients(roomId, mRef.key);
       } catch (err) { showToast(friendlyError(err, 'စာပို့ရန်')); }
     }
@@ -1103,6 +1105,13 @@
       if (ADMIN_UID !== 'ItPIsalc7paVtCjewI9fJY8IpL03' && state.authUser.uid === ADMIN_UID) return true;
       return state.users[state.authUser.uid]?.friId === FOUNDER_FRI_ID;
     }
+    function getSavedPostsMap() {
+      if (state.authUser && state.users[state.authUser.uid]?.savedPosts) {
+        return state.users[state.authUser.uid].savedPosts;
+      }
+      return state.savedPosts || {};
+    }
+    function isPostSaved(pid) { return Boolean(getSavedPostsMap()?.[pid]); }
     function roomUnreadCount(roomId) { return Object.keys(state.unreadMessages?.[roomId] || {}).length; }
     function totalUnreadMsgs() {
       return Object.values(state.unreadMessages || {}).reduce((sum, roomMap) => sum + (roomMap && typeof roomMap === 'object' ? Object.keys(roomMap).length : 0), 0);
@@ -1214,7 +1223,7 @@
               <button class="post-action-btn ${myR ? 'liked' : ''}" data-action="like-tap" data-post-id="${esc(post.id)}" data-longpress-post="${esc(post.id)}">${myRObj ? `<span style="font-size:17px;line-height:1;">${myRObj.emo}</span>` : `<i data-lucide="thumbs-up"></i>`}<span>${myRObj ? myRObj.label : 'ကြိုက်တယ်'}</span></button>
             </div>
             <button class="post-action-btn" data-action="open-comments" data-post-id="${esc(post.id)}"><i data-lucide="message-circle"></i><span>မှတ်ချက်</span></button>
-            <button class="post-action-btn ${state.savedPosts[post.id] ? 'saved' : ''}" data-action="save-post" data-post-id="${esc(post.id)}"><i data-lucide="bookmark"></i><span>${state.savedPosts[post.id] ? 'သိမ်းပြီး' : 'သိမ်းမည်'}</span></button>
+            <button class="post-action-btn ${isPostSaved(post.id) ? 'saved' : ''}" data-action="save-post" data-post-id="${esc(post.id)}"><i data-lucide="bookmark"></i><span>${isPostSaved(post.id) ? 'သိမ်းပြီး' : 'သိမ်းမည်'}</span></button>
             <button class="post-action-btn" data-action="open-share" data-post-id="${esc(post.id)}"><i data-lucide="share-2"></i><span>မျှဝေမည်</span></button>
           </div>
         </article>`;
@@ -1459,19 +1468,30 @@
 
     function renderMessengerList() {
       if (!state.authUser) return renderProfile(null);
-      const myRooms = Object.values(state.chats || {}).filter((r) => r && r.members?.[state.authUser.uid]);
+      const myRooms = Object.values(state.chats || {})
+        .filter((r) => r && r.members?.[state.authUser.uid])
+        .sort((a, b) => (b.lastMessageAt || b.createdAt || 0) - (a.lastMessageAt || a.createdAt || 0));
       return `<div class="chat-topbar"><strong style="font-size:18px;">Messenger</strong><span></span></div>${!myRooms.length ? `<div style="padding:28px;text-align:center;color:var(--text-muted);">စကားပြောခန်း မရှိသေးပါ။</div>` : myRooms.map((r) => {
-        const otherUid = Object.keys(r.members || {}).find((u) => u !== state.authUser.uid);
+        const isGroup = r.type === 'mediator_group';
+        const medUser = isGroup && r.mediatorUid ? (state.users[r.mediatorUid] || null) : null;
+        const otherUid = Object.keys(r.members || {}).find((u) => u !== state.authUser.uid && (!isGroup || u !== r.mediatorUid));
         const other = otherUid ? state.users[otherUid] : null;
-        const pres = otherUid ? getPresence(otherUid) : { online: false, label: '' };
+        const displayUser = isGroup ? (medUser || other) : other;
+        const pres = displayUser?.uid ? getPresence(displayUser.uid) : { online: false, label: '' };
         const unread = fmtBadge(roomUnreadCount(r.id));
-        return `<button class="list-row" style="width:100%;text-align:left;" data-action="open-chat" data-room-id="${esc(r.id)}"><div style="display:flex;align-items:center;gap:10px;"><div class="avatar-wrap">${avatarHtml(other)}${pres.online ? '<span class="online-dot"></span>' : ''}</div><div><div style="font-weight:700;display:flex;align-items:center;gap:5px;">${esc(other?.displayName || r.title || 'Chat')} ${bluemarkHtml(other)}</div><div style="font-size:12px;color:var(--text-muted);">${unread ? 'မက်ဆေ့ချ်အသစ် ရှိသည်' : 'စာပို့ရန် နှိပ်ပါ'}</div></div></div>${unread ? `<span class="badge-red" style="position:static;">${esc(unread)}</span>` : `<i data-lucide="chevron-right"></i>`}</button>`;
+        const titleHtml = isGroup
+          ? `<span style="background:var(--brand-green-soft);color:var(--brand-green);font-size:10.5px;padding:1px 6px;border-radius:999px;font-weight:700;">🛡️ ကြားခံ Group</span> <span>${esc(other?.displayName || r.mediatorName || 'Group')}</span> ${bluemarkHtml(medUser)}`
+          : `<span>${esc(other?.displayName || r.title || 'Chat')}</span> ${bluemarkHtml(other)}`;
+        const subText = r.lastMessageText
+          ? r.lastMessageText
+          : (isGroup ? `ကြားခံ: ${medUser?.displayName || r.mediatorName || 'Mediator'}` : (unread ? 'မက်ဆေ့ချ်အသစ် ရှိသည်' : 'စာပို့ရန် နှိပ်ပါ'));
+        return `<button class="list-row" style="width:100%;text-align:left;" data-action="open-chat" data-room-id="${esc(r.id)}"><div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;"><div class="avatar-wrap">${avatarHtml(displayUser)}${pres.online ? '<span class="online-dot"></span>' : ''}</div><div style="min-width:0;"><div style="font-weight:700;display:flex;align-items:center;gap:5px;flex-wrap:wrap;">${titleHtml}</div><div style="font-size:12px;color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:230px;">${esc(subText)}</div></div></div>${unread ? `<span class="badge-red" style="position:static;">${esc(unread)}</span>` : `<i data-lucide="chevron-right"></i>`}</button>`;
       }).join('')}`;
     }
 
     function renderSettingsPage() {
       const me = meProfile();
-      const savedCount = Object.keys(state.savedPosts || {}).filter((pid) => state.posts[pid]).length;
+      const savedCount = Object.keys(getSavedPostsMap()).filter((pid) => getSavedPostsMap()[pid] && state.posts[pid]).length;
       return `<div class="settings-page">
         <div class="chat-topbar">
           <button class="btn btn-gray btn-sm" data-action="go-back"><i data-lucide="chevron-left" style="width:16px;height:16px;"></i> နောက်သို့</button>
@@ -1492,12 +1512,12 @@
         <div class="settings-group">
           <button class="settings-item" style="color:#fca5a5;" data-action="logout"><span class="settings-item-left"><span class="settings-icon-box" style="color:#fca5a5;"><i data-lucide="log-out"></i></span><span>ထွက်မည် (Sign Out)</span></span><i data-lucide="chevron-right"></i></button>
         </div>` : `<div class="settings-group" style="padding:12px;"><button class="btn btn-green btn-block" data-action="open-auth"><i data-lucide="log-in"></i> Login / အကောင့်အသစ်ဖွင့်မည်</button></div>`}
-        <div style="text-align:center;font-size:12px;color:var(--text-muted);margin-top:16px;">ဖြေးဖြေး ဝယ် · v6.9</div>
+        <div style="text-align:center;font-size:12px;color:var(--text-muted);margin-top:16px;">ဖြေးဖြေး ဝယ် · v7.0</div>
       </div>`;
     }
 
     function renderSavedPostsPage() {
-      const saved = Object.keys(state.savedPosts || {}).map((pid) => state.posts[pid]).filter(Boolean).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      const savedMap = getSavedPostsMap(); const saved = Object.keys(savedMap).filter((pid) => savedMap[pid]).map((pid) => state.posts[pid]).filter(Boolean).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
       return `<div class="settings-page">
         <div class="chat-topbar">
           <button class="btn btn-gray btn-sm" data-action="go-back"><i data-lucide="chevron-left" style="width:16px;height:16px;"></i> နောက်သို့</button>
@@ -1508,9 +1528,24 @@
       </div>`;
     }
 
+    function renderPostDetailPage(postId) {
+      const p = state.posts[postId];
+      return `<div class="settings-page">
+        <div class="chat-topbar">
+          <button class="btn btn-gray btn-sm" data-action="go-back"><i data-lucide="chevron-left" style="width:16px;height:16px;"></i> နောက်သို့</button>
+          <strong style="font-size:17px;">ပို့စ်</strong>
+          <span style="width:64px;"></span>
+        </div>
+        ${p ? renderPostCard(p) : '<div style="padding:40px 18px;text-align:center;color:var(--text-muted);">ဤပို့စ်ကို ဖျက်လိုက်ပြီး ဖြစ်နိုင်ပါသည်။</div>'}
+      </div>`;
+    }
+
     function renderNotifications() {
       const list = Object.values(state.notifications || {}).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-      return `<div class="chat-topbar"><button class="btn btn-gray btn-sm" data-action="go-back"><i data-lucide="chevron-left" style="width:16px;height:16px;"></i> နောက်သို့</button><strong>အသိပေးချက်များ</strong><button class="btn btn-gray btn-sm" data-action="mark-notifs-read">ဖတ်ပြီး</button></div>${list.map((n) => `<div class="list-row" style="${n.read ? '' : 'background:var(--brand-green-soft);'}"><div><div>${esc(n.message)}</div><div style="font-size:11.5px;color:var(--text-muted);">${esc(fmtTime(n.createdAt))}</div></div></div>`).join('') || '<div style="padding:32px;text-align:center;color:var(--text-muted);">အသိပေးချက် မရှိသေးပါ။</div>'}`;
+      return `<div class="chat-topbar"><button class="btn btn-gray btn-sm" data-action="go-back"><i data-lucide="chevron-left" style="width:16px;height:16px;"></i> နောက်သို့</button><strong>အသိပေးချက်များ</strong><button class="btn btn-gray btn-sm" data-action="mark-notifs-read">ဖတ်ပြီး</button></div>${list.map((n) => {
+        const actor = n.actorUid ? (state.users[n.actorUid] || { uid: n.actorUid, displayName: 'အသုံးပြုသူ' }) : null;
+        return `<button class="list-row" style="width:100%;text-align:left;${n.read ? '' : 'background:var(--brand-green-soft);'}" data-action="open-notif" data-nid="${esc(n.id)}"><div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">${avatarHtml(actor, 'avatar', true)}<div style="min-width:0;"><div style="font-size:13.5px;line-height:1.4;">${esc(n.message)}</div><div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">${esc(fmtTime(n.createdAt))}</div></div></div><i data-lucide="chevron-right" style="flex-shrink:0;color:var(--text-muted);"></i></button>`;
+      }).join('') || '<div style="padding:32px;text-align:center;color:var(--text-muted);">အသိပေးချက် မရှိသေးပါ။</div>'}`;
     }
 
     function renderStoryViewer() {
@@ -1716,7 +1751,7 @@
       if (sh === 'post_menu' && state.postMenuId) {
         const post = state.posts[state.postMenuId];
         const canDelete = state.authUser && post && post.authorUid === state.authUser.uid;
-        return `<div class="sheet-backdrop" data-action="close-sheet"><div class="sheet-panel" data-stop-prop="1"><div class="sheet-handle"></div><div style="display:flex;flex-direction:column;gap:8px;"><button class="btn btn-gray btn-block" data-action="save-post" data-post-id="${esc(state.postMenuId)}"><i data-lucide="bookmark"></i> ${state.savedPosts[state.postMenuId] ? 'သိမ်းထားသည်ကို ဖျက်မည်' : 'ပို့စ်သိမ်းမည်'}</button><button class="btn btn-gray btn-block" data-action="copy-link"><i data-lucide="link"></i> လင့်ခ်ကူးမည်</button>${canDelete ? `<button class="btn btn-danger btn-block" data-action="delete-post" data-post-id="${esc(state.postMenuId)}"><i data-lucide="trash-2"></i> ပို့စ်ဖျက်မည်</button>` : ''}</div></div></div>`;
+        return `<div class="sheet-backdrop" data-action="close-sheet"><div class="sheet-panel" data-stop-prop="1"><div class="sheet-handle"></div><div style="display:flex;flex-direction:column;gap:8px;"><button class="btn btn-gray btn-block" data-action="save-post" data-post-id="${esc(state.postMenuId)}"><i data-lucide="bookmark"></i> ${isPostSaved(state.postMenuId) ? 'သိမ်းထားသည်ကို ဖျက်မည်' : 'ပို့စ်သိမ်းမည်'}</button><button class="btn btn-gray btn-block" data-action="copy-link"><i data-lucide="link"></i> လင့်ခ်ကူးမည်</button>${canDelete ? `<button class="btn btn-danger btn-block" data-action="delete-post" data-post-id="${esc(state.postMenuId)}"><i data-lucide="trash-2"></i> ပို့စ်ဖျက်မည်</button>` : ''}</div></div></div>`;
       }
 
       if (sh === 'edit_profile') {
@@ -1743,7 +1778,7 @@
 
       if (sh === 'menu_drawer') {
         const me = meProfile();
-        return `<div class="sheet-backdrop" data-action="close-sheet"><div class="sheet-panel" data-stop-prop="1"><div class="sheet-handle"></div>${me ? `<div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">${avatarHtml(me, 'avatar ring-green')}<div><div style="font-weight:700;">${esc(me.displayName)}</div><div style="font-size:12px;color:var(--text-muted);">Fri ID: ${esc(me.friId)}</div></div></div>` : ''}<div style="display:flex;flex-direction:column;gap:8px;"><button class="btn btn-soft-green btn-block" data-action="open-rules-sheet"><i data-lucide="book-open-check"></i> စည်းမျဉ်းစည်းကမ်းနှင့် လမ်းညွှန်</button><button class="btn btn-gray btn-block" data-action="toggle-theme"><i data-lucide="${state.lightMode ? 'moon' : 'sun'}"></i> ${state.lightMode ? 'Dark Mode ပြောင်းမည်' : 'Light Mode ပြောင်းမည်'}</button>${me ? `<button class="btn btn-gray btn-block" data-action="open-edit-profile"><i data-lucide="edit-3"></i> Edit Profile & Telegram</button>${isBluemarkAdmin() ? `<button class="btn btn-green btn-block" data-action="open-bluemark-admin"><i data-lucide="shield"></i> Bluemark စီစစ်ရန် (Admin)</button>` : ''}<button class="btn btn-soft-green btn-block" data-action="open-bluemark-apply"><i data-lucide="shield-check"></i> Bluemark လျှောက်ထားရန်</button><button class="btn btn-danger btn-block" data-action="logout"><i data-lucide="log-out"></i> ထွက်မည် (Sign Out)</button>` : `<button class="btn btn-green btn-block" data-action="open-auth"><i data-lucide="log-in"></i> Login / အကောင့်အသစ်ဖွင့်မည်</button>`}<div style="text-align:center;font-size:11.5px;color:var(--text-muted);margin-top:6px;">ဖြေးဖြေး ဝယ် · v6.9</div></div></div></div>`;
+        return `<div class="sheet-backdrop" data-action="close-sheet"><div class="sheet-panel" data-stop-prop="1"><div class="sheet-handle"></div>${me ? `<div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">${avatarHtml(me, 'avatar ring-green')}<div><div style="font-weight:700;">${esc(me.displayName)}</div><div style="font-size:12px;color:var(--text-muted);">Fri ID: ${esc(me.friId)}</div></div></div>` : ''}<div style="display:flex;flex-direction:column;gap:8px;"><button class="btn btn-soft-green btn-block" data-action="open-rules-sheet"><i data-lucide="book-open-check"></i> စည်းမျဉ်းစည်းကမ်းနှင့် လမ်းညွှန်</button><button class="btn btn-gray btn-block" data-action="toggle-theme"><i data-lucide="${state.lightMode ? 'moon' : 'sun'}"></i> ${state.lightMode ? 'Dark Mode ပြောင်းမည်' : 'Light Mode ပြောင်းမည်'}</button>${me ? `<button class="btn btn-gray btn-block" data-action="open-edit-profile"><i data-lucide="edit-3"></i> Edit Profile & Telegram</button>${isBluemarkAdmin() ? `<button class="btn btn-green btn-block" data-action="open-bluemark-admin"><i data-lucide="shield"></i> Bluemark စီစစ်ရန် (Admin)</button>` : ''}<button class="btn btn-soft-green btn-block" data-action="open-bluemark-apply"><i data-lucide="shield-check"></i> Bluemark လျှောက်ထားရန်</button><button class="btn btn-danger btn-block" data-action="logout"><i data-lucide="log-out"></i> ထွက်မည် (Sign Out)</button>` : `<button class="btn btn-green btn-block" data-action="open-auth"><i data-lucide="log-in"></i> Login / အကောင့်အသစ်ဖွင့်မည်</button>`}<div style="text-align:center;font-size:11.5px;color:var(--text-muted);margin-top:6px;">ဖြေးဖြေး ဝယ် · v7.0</div></div></div></div>`;
       }
 
       if (sh === 'create_menu') return `<div class="sheet-backdrop" data-action="close-sheet"><div class="sheet-panel" data-stop-prop="1"><div class="sheet-handle"></div><div style="display:flex;flex-direction:column;gap:8px;"><button class="btn btn-gray btn-block" data-action="open-post-composer"><i data-lucide="image-plus"></i> ပို့စ်တင်မည် (ဓာတ်ပုံ ၆ ပုံအထိ)</button><button class="btn btn-gray btn-block" data-action="open-story-composer"><i data-lucide="sparkles"></i> My Day Story</button><button class="btn btn-green btn-block" data-action="open-listing-composer"><i data-lucide="store"></i> ပစ္စည်းရောင်းမည်</button></div></div></div>`;
@@ -1791,6 +1826,7 @@
       if (scr) {
         if (scr.view === 'settings') return renderSettingsPage();
         if (scr.view === 'saved') return renderSavedPostsPage();
+        if (scr.view === 'post_detail') return renderPostDetailPage(scr.params.postId);
         if (scr.view === 'notifications') return renderNotifications();
         if (scr.view === 'profile') return renderProfile(scr.params.uid);
         if (scr.view === 'chat') return renderChatRoom(scr.params.roomId);
@@ -1887,7 +1923,7 @@
       const locked = Boolean(state.openSheet || state.activeStoryId || state.lightboxPostId);
       document.body.classList.toggle('scroll-locked', locked);
       const topView = topScreen()?.view;
-      const inChat = topView === 'chat' || topView === 'settings' || topView === 'saved';
+      const inChat = topView === 'chat' || topView === 'settings' || topView === 'saved' || topView === 'post_detail';
       rootEl.innerHTML = `<div class="ppw-shell">${inChat ? '' : renderHeader()}<main class="ppw-main" style="${inChat ? 'padding-bottom:0;' : ''}">${renderMain()}</main>${inChat ? '' : renderBottomNav()}${renderSheets()}${renderStoryViewer()}${renderLightbox()}</div>`;
       if (window.lucide) window.lucide.createIcons();
       if (inChat) {
@@ -2012,6 +2048,28 @@
         else if (action === 'remove-draft-photo') { state.draftPostPhotos.splice(Number(el.getAttribute('data-idx')), 1); render(); }
         else if (action === 'open-edit-profile') { if (!requireAuth()) return; state.openSheet = 'edit_profile'; render(); }
         else if (action === 'open-notifications') { if (!requireAuth()) return; pushNavHistory(); state.screenStack.push({ view: 'notifications' }); render(); }
+        else if (action === 'open-notif') {
+          const nid = el.getAttribute('data-nid');
+          const n = state.notifications[nid];
+          if (!n) return;
+          if (state.authUser && !n.read) set(ref(db, `notifications/${state.authUser.uid}/${nid}/read`), true).catch(() => {});
+          pushNavHistory();
+          if (n.targetPostId) {
+            state.screenStack.push({ view: 'post_detail', params: { postId: n.targetPostId } });
+          } else if (n.targetRoomId) {
+            state.screenStack.push({ view: 'chat', params: { roomId: n.targetRoomId } });
+            render();
+            subscribeToChatRoom(n.targetRoomId);
+            return;
+          } else if (n.type === 'bluemark_apply' && isBluemarkAdmin()) {
+            state.openSheet = 'bluemark_admin';
+          } else if (n.type === 'friend_request') {
+            state.screenStack = []; state.activeTab = 'people';
+          } else if (n.actorUid) {
+            state.screenStack.push({ view: 'profile', params: { uid: n.actorUid } });
+          }
+          render();
+        }
         else if (action === 'mark-notifs-read' && state.authUser) {
           const ups = {}; Object.keys(state.notifications || {}).forEach((nid) => { ups[`notifications/${state.authUser.uid}/${nid}/read`] = true; });
           if (Object.keys(ups).length) await update(ref(db), ups);
@@ -2028,7 +2086,7 @@
           else {
             await set(rRef, 'like');
             const post = state.posts[pid];
-            if (post) pushNotification(post.authorUid, 'like', `${meProfile()?.displayName || 'အသုံးပြုသူ'} က သင့်ပို့စ်ကို ကြိုက်နှစ်သက်ခဲ့ပါသည်။`);
+            if (post) pushNotification(post.authorUid, 'like', `${meProfile()?.displayName || 'အသုံးပြုသူ'} က သင့်ပို့စ်ကို ကြိုက်နှစ်သက်ခဲ့ပါသည်။`, { targetPostId: pid });
           }
         } else if (action === 'pick-reaction') {
           if (!requireAuth('တုံ့ပြန်ရန်')) return;
@@ -2204,21 +2262,23 @@
           const medUser = state.users[medUid] || {};
           const medTg = cleanTg(medUser.telegram?.username);
           const members = Object.assign({}, baseRoom.members || {}, { [state.authUser.uid]: true, [medUid]: true });
-          const cRef = push(ref(db, 'chats'));
-          const grpId = cRef.key;
-          await set(cRef, {
-            id: grpId, type: 'mediator_group',
-            title: `🛡️ ကြားခံ: ${medUser.displayName || 'Mediator'}`,
-            members, mediatorUid: medUid, mediatorName: medUser.displayName || 'Mediator',
-            mediatorTg: medTg, createdAt: Date.now()
-          });
+          const pair = Object.keys(baseRoom.members || {}).filter((u) => u && u !== medUid).sort().join('_') || state.authUser.uid;
+          const grpId = `med_${pair}_${medUid}`;
+          if (!state.chats[grpId]) {
+            await set(ref(db, `chats/${grpId}`), {
+              id: grpId, type: 'mediator_group',
+              title: `🛡️ ကြားခံ: ${medUser.displayName || 'Mediator'}`,
+              members, mediatorUid: medUid, mediatorName: medUser.displayName || 'Mediator',
+              mediatorTg: medTg, lastMessageAt: Date.now(), createdAt: Date.now()
+            });
           const mRef = push(ref(db, `messages/${grpId}`));
           await set(mRef, {
             id: mRef.key, senderUid: state.authUser.uid, type: 'text',
             text: `🛡️ ကြားခံ (${medUser.displayName || 'Mediator'}) ပါဝင်သော ၃ ဦး Group ဖွဲ့ပြီးပါပြီ။${medTg ? ` (Telegram: @${medTg})` : ''}`,
             createdAt: Date.now(), seenBy: { [state.authUser.uid]: true }
           });
-          await pushNotification(medUid, 'mediator_group', `🛡️ ${meProfile()?.displayName || 'အသုံးပြုသူ'} က သင့်ကို ကြားခံ Group ထဲသို့ ဖိတ်ခေါ်ထားပါသည်။`);
+            await pushNotification(medUid, 'mediator_group', `🛡️ ${meProfile()?.displayName || 'အသုံးပြုသူ'} က သင့်ကို ကြားခံ Group ထဲသို့ ဖိတ်ခေါ်ထားပါသည်။`, { targetRoomId: grpId });
+          }
           state.openSheet = null; state.mediatorTargetRoomId = null;
           pushNavHistory();
           state.screenStack.push({ view: 'chat', params: { roomId: grpId } });
@@ -2252,13 +2312,22 @@
           const roomId = el.getAttribute('data-room-id');
           const mRef = push(ref(db, `messages/${roomId}`));
           await set(mRef, { id: mRef.key, senderUid: state.authUser.uid, type: 'sticker', text: el.getAttribute('data-text'), createdAt: Date.now(), seenBy: { [state.authUser.uid]: true } });
+          update(ref(db, `chats/${roomId}`), { lastMessageText: el.getAttribute('data-text'), lastMessageAt: Date.now() }).catch(() => {});
           await markUnreadForRecipients(roomId, mRef.key);
           state.showStickers = false; render();
         } else if (action === 'save-post') {
           const pid = el.getAttribute('data-post-id');
           if (pid) {
-            if (state.savedPosts[pid]) { delete state.savedPosts[pid]; showToast('သိမ်းထားသည်မှ ဖယ်ရှားပြီးပါပြီ'); }
-            else { state.savedPosts[pid] = true; showToast('ပို့စ် သိမ်းဆည်းပြီးပါပြီ'); }
+            const currentlySaved = isPostSaved(pid);
+            if (currentlySaved) {
+              delete state.savedPosts[pid];
+              if (state.authUser) set(ref(db, `users/${state.authUser.uid}/savedPosts/${pid}`), null).catch(() => {});
+              showToast('သိမ်းထားသည်မှ ဖယ်ရှားပြီးပါပြီ');
+            } else {
+              state.savedPosts[pid] = true;
+              if (state.authUser) set(ref(db, `users/${state.authUser.uid}/savedPosts/${pid}`), true).catch(() => {});
+              showToast('ပို့စ် သိမ်းဆည်းပြီးပါပြီ');
+            }
             try { localStorage.setItem('ppw_saved_posts', JSON.stringify(state.savedPosts)); } catch (_) {}
           }
           if (state.openSheet === 'post_menu') { state.openSheet = null; state.postMenuId = null; }
@@ -2355,7 +2424,7 @@
             sharedPost: { id: orig.id, authorUid: orig.authorUid, text: String(orig.text || '').slice(0, 600), photoUrl: firstPhoto, createdAt: orig.createdAt || Date.now() },
             createdAt: Date.now()
           });
-          if (orig.authorUid) pushNotification(orig.authorUid, 'share', `${meProfile()?.displayName || 'အသုံးပြုသူ'} က သင့်ပို့စ်ကို မျှဝေခဲ့ပါသည်။`);
+          if (orig.authorUid) pushNotification(orig.authorUid, 'share', `${meProfile()?.displayName || 'အသုံးပြုသူ'} က သင့်ပို့စ်ကို မျှဝေခဲ့ပါသည်။`, { targetPostId: orig.id });
           showStatusBanner('success', 'ပို့စ်မျှဝေပြီးပါပြီ', 2000);
         } else if (ft === 'create-post') {
           if (!requireAuth()) return;
@@ -2393,8 +2462,8 @@
           const cRef = push(ref(db, `postComments/${state.commentPostId}`));
           await set(cRef, { id: cRef.key, authorUid: state.authUser.uid, text, parentId: replyTarget ? replyTarget.id : null, createdAt: Date.now() });
           const post = state.posts[state.commentPostId];
-          if (post) pushNotification(post.authorUid, 'comment', `${meProfile()?.displayName || 'အသုံးပြုသူ'} က သင့်ပို့စ်တွင် မှတ်ချက်ရေးခဲ့ပါသည်။`);
-          if (replyTarget?.authorUid) pushNotification(replyTarget.authorUid, 'reply', `${meProfile()?.displayName || 'အသုံးပြုသူ'} က သင့်မှတ်ချက်ကို Reply ပြန်ခဲ့ပါသည်။`);
+          if (post) pushNotification(post.authorUid, 'comment', `${meProfile()?.displayName || 'အသုံးပြုသူ'} က သင့်ပို့စ်တွင် မှတ်ချက်ရေးခဲ့ပါသည်။`, { targetPostId: state.commentPostId });
+          if (replyTarget?.authorUid) pushNotification(replyTarget.authorUid, 'reply', `${meProfile()?.displayName || 'အသုံးပြုသူ'} က သင့်မှတ်ချက်ကို Reply ပြန်ခဲ့ပါသည်။`, { targetPostId: state.commentPostId });
         } else if (ft === 'create-listing') {
           if (!requireAuth()) return;
           const f = fd.get('photo');
