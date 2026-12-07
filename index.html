@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <meta name="theme-color" content="#242526" />
   <title>ဖြေးဖြေး ဝယ် — Phay Phay Wae</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -127,7 +130,7 @@
       display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; border: 2px solid var(--bg-card);
     }
     .avatar.ring-green { box-shadow: 0 0 0 2px var(--brand-green); }
-    .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; }
     .avatar svg.lucide { width: 22px; height: 22px; }
 
     .composer-card { padding: 12px 14px; margin-bottom: 8px; background: var(--bg-card); }
@@ -204,7 +207,7 @@
 
     /* Profile (Cover button moved to TOP-RIGHT so it NEVER overlaps Name!) */
     .profile-cover { height: 175px; background: linear-gradient(135deg, #1b4332, #243b55); position: relative; overflow: hidden; }
-    .profile-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .profile-cover img { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; }
     .cover-edit-btn {
       position: absolute; top: 12px; right: 12px; background: rgba(24,25,26,0.82); color: #fff;
       padding: 7px 12px; border-radius: var(--radius-pill); font-size: 12.5px; font-weight: 600;
@@ -403,11 +406,15 @@
       posts: {},
       postReactions: {},
       postComments: {},
+      commentReactions: {},
       stories: {},
       listings: {},
       chats: {},
       messages: {},
       unreadCounts: {},
+      unreadMessages: {},
+      pendingFriendOps: {},
+      pendingCmtReact: {},
       notifications: {},
       allFriends: {},
       friendRequests: {},
@@ -416,8 +423,9 @@
 
     const rootEl = document.getElementById('app');
     let mediaRecorder = null, recChunks = [], recTimer = null, recStream = null, activeAudioEl = null;
-    let activeChatUnsub = null;
-    let activeChatRoomId = null;
+    let recAudioCtx = null, recProcessor = null, recPcmChunks = [], recSampleRate = 48000;
+    let activeAudioUrl = null, activeAudioCtx = null, activeAudioSource = null, activeAudioTimer = null;
+    let activeChatUnsub = null, activeChatRoomId = null, activeCmtReactUnsub = null;
 
     function esc(s) { return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
     function fmtMmk(n) { return `${(Number(n) || 0).toLocaleString('en-US')} ကျပ်`; }
@@ -478,11 +486,16 @@
         }, autoHideMs);
       }
     }
-    function friendlyError(err) {
+    function friendlyError(err, ctx = '') {
+      const code = String(err?.code || '');
       const msg = String(err?.message || err || '');
-      if (/PERMISSION_DENIED|Permission denied/i.test(msg)) return 'Firebase Database Rules အသစ်ကို Publish လုပ်ပေးပါ။';
-      if (/email-already-in-use/i.test(msg)) return 'ဒီဖုန်းနံပါတ်နဲ့ အကောင့်ရှိပြီးသားဖြစ်ပါတယ်။ Login ဝင်ပါ။';
-      if (/invalid-credential|wrong-password|user-not-found/i.test(msg)) return 'ဖုန်းနံပါတ် သို့မဟုတ် စကားဝှက် မှားယွင်းနေပါသည်။';
+      if (/auth\/email-already-in-use/i.test(code + msg)) return 'ဒီဖုန်းနံပါတ်နဲ့ အကောင့်ရှိပြီးသားဖြစ်ပါတယ်။ Login ဝင်ပါ။';
+      if (/auth\/invalid-credential|auth\/wrong-password|auth\/user-not-found/i.test(code + msg)) return 'ဖုန်းနံပါတ် သို့မဟုတ် စကားဝှက် မှားယွင်းနေပါသည်။';
+      if (/auth\/network-request-failed|network|offline|unavailable|failed to fetch|timeout/i.test(code + msg)) return 'အင်တာနက် ချိတ်ဆက်မှု ပြတ်တောက်နေပါသည်။ ခဏနေမှ ပြန်စမ်းပါ။';
+      if (/^auth\//i.test(code)) return 'အကောင့် အတည်ပြုမှု (Auth) မအောင်မြင်ပါ။ ပြန်လည် Login ဝင်ပါ။';
+      if (/PERMISSION_DENIED|Permission denied/i.test(code + msg)) {
+        return ctx ? `ခွင့်ပြုချက် မရှိပါ (${ctx}) — Database Rules စစ်ဆေးပါ။` : 'ခွင့်ပြုချက် မရှိပါ (Permission Denied)။';
+      }
       return msg || 'အမှားတစ်ခု ဖြစ်ပွားခဲ့ပါသည်။';
     }
     function phoneToAuthEmail(phoneRaw) {
@@ -504,12 +517,19 @@
       await set(nRef, { id: nRef.key, type, actorUid: state.authUser?.uid || '', message, read: false, createdAt: Date.now() }).catch(() => {});
     }
 
-    async function incrementOtherUnread(roomId) {
+    // Per-message idempotent unread tracking (no cross-user .read needed, race-free!)
+    async function markUnreadForRecipients(roomId, msgId) {
       const room = state.chats[roomId];
-      if (!room?.members || !state.authUser) return;
+      if (!room?.members || !state.authUser || !msgId) return;
+      const updates = {};
       for (const uid of Object.keys(room.members)) {
-        if (uid === state.authUser.uid) continue;
-        runTransaction(ref(db, `unreadCounts/${uid}/${roomId}`), (c) => (Number(c) || 0) + 1).catch(() => {});
+        if (uid === state.authUser.uid || room.members[uid] !== true) continue;
+        updates[`unreadMessages/${uid}/${roomId}/${msgId}`] = true;
+      }
+      if (Object.keys(updates).length) {
+        await update(ref(db), updates).catch((err) => {
+          console.warn('unread_write_failed', err?.code || 'unknown');
+        });
       }
     }
 
@@ -557,18 +577,128 @@
       }
     }
 
-    // Real Voice Recording & Playback
+    // Encode raw Float32 mono samples directly to 16-bit PCM WAV (works on EVERY tablet & phone)
+    function encodeFloat32ToWav(samples, srcRate = 48000, targetRate = 16000) {
+      const srcLen = samples.length;
+      const ratio = Math.max(1, srcRate / targetRate);
+      const outLen = Math.max(1, Math.floor(srcLen / ratio));
+      const buf = new ArrayBuffer(44 + outLen * 2);
+      const view = new DataView(buf);
+      const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + outLen * 2, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, targetRate, true);
+      view.setUint32(28, targetRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, 'data');
+      view.setUint32(40, outLen * 2, true);
+      for (let i = 0; i < outLen; i++) {
+        const s = Math.max(-1, Math.min(1, samples[Math.min(srcLen - 1, Math.floor(i * ratio))]));
+        view.setInt16(44 + i * 2, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+      }
+      return new Blob([buf], { type: 'audio/wav' });
+    }
+
+    // Real spec-compliant mono 16-bit PCM WAV encoder for universal cross-device playback
+    function encodeMonoWav(audioBuffer, targetRate = 16000) {
+      const srcRate = audioBuffer.sampleRate || 48000;
+      const numCh = audioBuffer.numberOfChannels || 1;
+      const srcLen = audioBuffer.length;
+      const mono = new Float32Array(srcLen);
+      for (let c = 0; c < numCh; c++) {
+        const ch = audioBuffer.getChannelData(c);
+        for (let i = 0; i < srcLen; i++) mono[i] += ch[i] / numCh;
+      }
+      const ratio = srcRate / targetRate;
+      const outLen = Math.max(1, Math.floor(srcLen / ratio));
+      const buf = new ArrayBuffer(44 + outLen * 2);
+      const view = new DataView(buf);
+      const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + outLen * 2, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true); // PCM
+      view.setUint16(22, 1, true); // mono
+      view.setUint32(24, targetRate, true);
+      view.setUint32(28, targetRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, 'data');
+      view.setUint32(40, outLen * 2, true);
+      for (let i = 0; i < outLen; i++) {
+        const s = Math.max(-1, Math.min(1, mono[Math.min(srcLen - 1, Math.floor(i * ratio))]));
+        view.setInt16(44 + i * 2, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+      }
+      return new Blob([buf], { type: 'audio/wav' });
+    }
+
+    function dataUrlToBlob(dataUrl, fallbackMime = '') {
+      const m = /^data:([^;,]+)?(?:;[^,]*)?;base64,(.*)$/s.exec(String(dataUrl || ''));
+      if (!m) return null;
+      const mime = (m[1] || fallbackMime || 'application/octet-stream').trim();
+      const bin = atob(m[2]);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return { blob: new Blob([bytes], { type: mime }), bytes, mime };
+    }
+
+    function cleanupRecResources() {
+      clearInterval(recTimer);
+      try { if (recProcessor) { recProcessor.disconnect(); recProcessor.onaudioprocess = null; } } catch (_) {}
+      try { if (recAudioCtx) recAudioCtx.close().catch(() => {}); } catch (_) {}
+      recProcessor = null; recAudioCtx = null;
+      try { if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop(); } catch (_) {}
+      try { recStream?.getTracks().forEach((t) => t.stop()); } catch (_) {}
+      recStream = null;
+    }
+
+    // Universal Voice Recording: captures live PCM via AudioContext (so tablet -> phone ALWAYS produces standard WAV) + MediaRecorder backup
     async function startVoiceRec(roomId) {
-      if (!navigator.mediaDevices?.getUserMedia) { showToast('ဒီ Browser မှာ မိုက်ခရိုဖုန်း အသံဖမ်းလို့ မရပါ။'); return; }
+      if (!navigator.mediaDevices?.getUserMedia) {
+        showToast('ဒီ Browser မှာ မိုက်ခရိုဖုန်း အသံဖမ်းလို့ မရပါ။'); return;
+      }
       try {
         recStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        const mime = MediaRecorder.isTypeSupported('audio/webm;codecs=opus') ? 'audio/webm;codecs=opus' :
-                     MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' :
-                     MediaRecorder.isTypeSupported('audio/mp4') ? 'audio/mp4' : '';
-        mediaRecorder = mime ? new MediaRecorder(recStream, { mimeType: mime }) : new MediaRecorder(recStream);
-        recChunks = [];
-        mediaRecorder.ondataavailable = (ev) => { if (ev.data?.size > 0) recChunks.push(ev.data); };
-        mediaRecorder.start();
+        recPcmChunks = [];
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) {
+          try {
+            recAudioCtx = new AudioCtx();
+            if (recAudioCtx.state === 'suspended') await recAudioCtx.resume();
+            recSampleRate = recAudioCtx.sampleRate || 48000;
+            const srcNode = recAudioCtx.createMediaStreamSource(recStream);
+            recProcessor = recAudioCtx.createScriptProcessor(4096, 1, 1);
+            const silentGain = recAudioCtx.createGain();
+            silentGain.gain.value = 0;
+            recProcessor.onaudioprocess = (ev) => {
+              if (!state.recActive) return;
+              const ch = ev.inputBuffer.getChannelData(0);
+              recPcmChunks.push(new Float32Array(ch));
+            };
+            srcNode.connect(recProcessor);
+            recProcessor.connect(silentGain);
+            silentGain.connect(recAudioCtx.destination);
+          } catch (_) { recAudioCtx = null; recProcessor = null; }
+        }
+        mediaRecorder = null;
+        if (typeof MediaRecorder !== 'undefined') {
+          try {
+            const candidates = ['audio/mp4;codecs=mp4a.40.2', 'audio/mp4', 'audio/webm;codecs=opus', 'audio/webm'];
+            const mime = candidates.find((t) => MediaRecorder.isTypeSupported(t)) || '';
+            mediaRecorder = mime ? new MediaRecorder(recStream, { mimeType: mime }) : new MediaRecorder(recStream);
+            recChunks = [];
+            mediaRecorder.ondataavailable = (ev) => { if (ev.data?.size > 0) recChunks.push(ev.data); };
+            mediaRecorder.start();
+          } catch (_) { mediaRecorder = null; }
+        }
         state.recActive = true; state.recSeconds = 0; state.recStartMs = Date.now(); state.recRoomId = roomId;
         clearInterval(recTimer);
         recTimer = setInterval(() => {
@@ -581,55 +711,157 @@
     }
 
     function cancelVoiceRec() {
-      clearInterval(recTimer);
-      try { if (mediaRecorder?.state !== 'inactive') mediaRecorder.stop(); } catch (_) {}
-      try { recStream?.getTracks().forEach((t) => t.stop()); } catch (_) {}
       state.recActive = false; state.recSeconds = 0; state.recRoomId = null;
+      recPcmChunks = []; recChunks = [];
+      cleanupRecResources();
       render();
     }
 
     async function stopAndSendVoiceRec() {
-      if (!mediaRecorder || !state.recActive) return;
-      clearInterval(recTimer);
+      if (!state.recActive) return;
       const dur = Math.max(1, Math.round((Date.now() - (state.recStartMs || Date.now())) / 1000) || state.recSeconds || 1);
       const roomId = state.recRoomId;
+      const pcmSnapshot = recPcmChunks.slice();
+      const pcmRate = recSampleRate || 48000;
       state.recActive = false; state.recSeconds = 0; state.recRoomId = null;
+      recPcmChunks = [];
       render();
 
-      const blob = await new Promise((resolve) => {
-        mediaRecorder.onstop = () => resolve(new Blob(recChunks, { type: mediaRecorder.mimeType || 'audio/webm' }));
-        mediaRecorder.stop();
-      });
-      try { recStream?.getTracks().forEach((t) => t.stop()); } catch (_) {}
-      const audioData = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = () => rej(new Error('အသံဖိုင် ဖတ်မရပါ။')); fr.readAsDataURL(blob); });
+      let rawBlob = null;
+      let rawMime = '';
+      if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+        rawMime = mediaRecorder.mimeType || 'audio/webm';
+        rawBlob = await new Promise((resolve) => {
+          mediaRecorder.onstop = () => resolve(new Blob(recChunks, { type: rawMime }));
+          mediaRecorder.stop();
+        });
+      }
+      cleanupRecResources();
+
+      // Primary path: encode captured live PCM directly to universal 16-bit mono WAV (plays on ALL phones, tablets, iOS, Android WebViews!)
+      let finalBlob = null;
+      let finalMime = 'audio/wav';
+      const targetRate = dur > 25 ? 12000 : 16000;
+      if (pcmSnapshot.length > 0) {
+        const totalLen = pcmSnapshot.reduce((s, c) => s + c.length, 0);
+        if (totalLen > 0) {
+          const merged = new Float32Array(totalLen);
+          let off = 0;
+          for (const c of pcmSnapshot) { merged.set(c, off); off += c.length; }
+          finalBlob = encodeFloat32ToWav(merged, pcmRate, targetRate);
+        }
+      }
+      // Fallback: transcode MediaRecorder blob to WAV if PCM buffer was empty
+      if (!finalBlob && rawBlob) {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            const ctx = new AudioCtx();
+            const ab = await rawBlob.arrayBuffer();
+            const decoded = await ctx.decodeAudioData(ab.slice(0));
+            finalBlob = encodeMonoWav(decoded, targetRate);
+            ctx.close().catch(() => {});
+          }
+        } catch (_) {}
+        if (!finalBlob) { finalBlob = rawBlob; finalMime = rawMime || 'audio/webm'; }
+      }
+      if (!finalBlob) { showToast('အသံဖမ်းယူမှု မအောင်မြင်ပါ။'); return; }
+
+      const audioData = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = () => rej(new Error('အသံဖိုင် ဖတ်မရပါ။')); fr.readAsDataURL(finalBlob); });
       const mRef = push(ref(db, `messages/${roomId}`));
-      await set(mRef, { id: mRef.key, senderUid: state.authUser.uid, type: 'voice', audioData, durationSec: dur, createdAt: Date.now(), seenBy: { [state.authUser.uid]: true } });
-      await incrementOtherUnread(roomId);
+      await set(mRef, { id: mRef.key, senderUid: state.authUser.uid, type: 'voice', audioData, audioMime: finalMime, durationSec: dur, createdAt: Date.now(), seenBy: { [state.authUser.uid]: true } });
+      await markUnreadForRecipients(roomId, mRef.key);
       showToast(`အသံမက်ဆေ့ချ် (${fmtSec(dur)}) ပို့ပြီးပါပြီ`);
     }
 
     function stopActiveAudio() {
+      clearInterval(activeAudioTimer); activeAudioTimer = null;
       if (activeAudioEl) { try { activeAudioEl.pause(); activeAudioEl.src = ''; } catch (_) {} activeAudioEl = null; }
+      if (activeAudioSource) { try { activeAudioSource.stop(); } catch (_) {} activeAudioSource = null; }
+      if (activeAudioCtx) { try { activeAudioCtx.close(); } catch (_) {} activeAudioCtx = null; }
+      if (activeAudioUrl) { try { URL.revokeObjectURL(activeAudioUrl); } catch (_) {} activeAudioUrl = null; }
       state.playingMsgId = null; state.playingProgress = 0; state.playingCurrentSec = 0;
     }
 
-    function togglePlayVoice(roomId, msgId) {
+    async function togglePlayVoice(roomId, msgId) {
       if (state.playingMsgId === msgId) { stopActiveAudio(); updateChatMessagesDom(roomId); return; }
       stopActiveAudio();
       const msg = state.messages[roomId]?.[msgId];
       if (!msg?.audioData) { showToast('အသံဖိုင် မရှိပါ။'); return; }
-      const audio = new Audio(msg.audioData);
-      activeAudioEl = audio;
+
+      // Create & unlock WebAudio context synchronously inside the user tap so mobile browsers never block fallback!
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      let preUnlockedCtx = null;
+      if (AudioCtx) {
+        try {
+          preUnlockedCtx = new AudioCtx();
+          if (preUnlockedCtx.state === 'suspended') preUnlockedCtx.resume().catch(() => {});
+        } catch (_) { preUnlockedCtx = null; }
+      }
+
+      const parsed = dataUrlToBlob(msg.audioData, msg.audioMime || '');
+      const srcUrl = parsed ? (activeAudioUrl = URL.createObjectURL(parsed.blob)) : msg.audioData;
+      const fallbackDur = Math.max(1, Number(msg.durationSec) || 1);
       state.playingMsgId = msgId; state.playingProgress = 0; state.playingCurrentSec = 0;
+
+      // Engine 1: Native HTMLAudioElement (started synchronously on tap before DOM update!)
+      const audio = new Audio();
+      audio.setAttribute('playsinline', '');
+      audio.preload = 'auto';
+      audio.src = srcUrl;
+      activeAudioEl = audio;
       audio.ontimeupdate = () => {
-        const dur = (audio.duration && isFinite(audio.duration) && audio.duration > 0) ? audio.duration : Math.max(1, Number(msg.durationSec) || 1);
+        const dur = (audio.duration && isFinite(audio.duration) && audio.duration > 0) ? audio.duration : fallbackDur;
         state.playingProgress = Math.min(1, audio.currentTime / dur);
         state.playingCurrentSec = Math.min(Math.round(dur), Math.floor(audio.currentTime));
         updateChatMessagesDom(roomId);
       };
       audio.onended = () => { stopActiveAudio(); updateChatMessagesDom(roomId); };
-      audio.play().catch(() => { stopActiveAudio(); showToast('အသံဖွင့်မရပါ။'); });
+
+      const playPromise = audio.play();
       updateChatMessagesDom(roomId);
+
+      try {
+        await playPromise;
+        if (preUnlockedCtx) preUnlockedCtx.close().catch(() => {});
+        return;
+      } catch (playErr) {
+        console.warn('native_audio_play_failed', parsed?.mime || msg.audioMime || 'unknown', playErr?.name || 'err');
+      }
+
+      // Engine 2: Pre-unlocked WebAudio decodeAudioData fallback
+      if (parsed && preUnlockedCtx) {
+        try {
+          if (preUnlockedCtx.state === 'suspended') await preUnlockedCtx.resume();
+          activeAudioCtx = preUnlockedCtx;
+          const decoded = await preUnlockedCtx.decodeAudioData(parsed.bytes.buffer.slice(0));
+          const src = preUnlockedCtx.createBufferSource();
+          src.buffer = decoded;
+          src.connect(preUnlockedCtx.destination);
+          activeAudioSource = src;
+          const totalDur = decoded.duration || fallbackDur;
+          const startedAt = preUnlockedCtx.currentTime;
+          src.onended = () => { if (state.playingMsgId === msgId) { stopActiveAudio(); updateChatMessagesDom(roomId); } };
+          activeAudioTimer = setInterval(() => {
+            if (!activeAudioCtx || state.playingMsgId !== msgId) return;
+            const elapsed = Math.max(0, activeAudioCtx.currentTime - startedAt);
+            state.playingProgress = Math.min(1, elapsed / totalDur);
+            state.playingCurrentSec = Math.min(Math.round(totalDur), Math.floor(elapsed));
+            updateChatMessagesDom(roomId);
+          }, 150);
+          src.start(0);
+          return;
+        } catch (waErr) {
+          console.warn('webaudio_fallback_failed', parsed.mime, waErr?.name || 'err');
+        }
+      } else if (preUnlockedCtx) {
+        preUnlockedCtx.close().catch(() => {});
+      }
+
+      stopActiveAudio();
+      updateChatMessagesDom(roomId);
+      const isLegacyWebm = /webm|ogg/i.test(parsed?.mime || msg.audioMime || '');
+      showToast(isLegacyWebm ? 'ဒီအသံဖိုင်အဟောင်း (WebM) ကို ယခုဖုန်းမှ မဖွင့်နိုင်ပါ — v6.1 ဖြင့် ပို့သော အသံဖိုင်အသစ်များ ဖွင့်နိုင်ပါသည်။' : 'အသံဖွင့်မရပါ။');
     }
 
     // Send Chat Message WITHOUT losing keyboard focus
@@ -645,8 +877,8 @@
         const payload = { id: mRef.key, senderUid: state.authUser.uid, type: 'text', text, createdAt: Date.now(), seenBy: { [state.authUser.uid]: true } };
         if (state.chatReplyMsg) { payload.replyTo = state.chatReplyMsg; state.chatReplyMsg = null; updateChatReplyBarDom(); }
         await set(mRef, payload);
-        await incrementOtherUnread(roomId);
-      } catch (err) { showToast(friendlyError(err)); }
+        await markUnreadForRecipients(roomId, mRef.key);
+      } catch (err) { showToast(friendlyError(err, 'စာပို့ရန်')); }
     }
 
     function subscribeToChatRoom(roomId) {
@@ -719,7 +951,7 @@
         authedUnsubs.push(
           connUnsub,
           onValue(ref(db, 'chats'), (s) => { state.chats = s.val() || {}; safeRender(); }, () => {}),
-          onValue(ref(db, `unreadCounts/${user.uid}`), (s) => { state.unreadCounts = s.val() || {}; safeRender(); }, () => {}),
+          onValue(ref(db, `unreadMessages/${user.uid}`), (s) => { state.unreadMessages = s.val() || {}; safeRender(); }, () => {}),
           onValue(ref(db, `notifications/${user.uid}`), (s) => { state.notifications = s.val() || {}; safeRender(); }, () => {}),
           onValue(ref(db, `friendRequests/${user.uid}`), (s) => { state.friendRequests = s.val() || {}; safeRender(); }, () => {}),
           onValue(ref(db, `sentFriendRequests/${user.uid}`), (s) => { state.sentFriendRequests = s.val() || {}; safeRender(); }, () => {})
@@ -729,7 +961,10 @@
     });
 
     function meProfile() { return state.authUser ? (state.users[state.authUser.uid] || { uid: state.authUser.uid, displayName: 'အသုံးပြုသူ', friId: 'PPW-...' }) : null; }
-    function totalUnreadMsgs() { return Object.values(state.unreadCounts || {}).reduce((a, b) => a + (Number(b) || 0), 0); }
+    function roomUnreadCount(roomId) { return Object.keys(state.unreadMessages?.[roomId] || {}).length; }
+    function totalUnreadMsgs() {
+      return Object.values(state.unreadMessages || {}).reduce((sum, roomMap) => sum + (roomMap && typeof roomMap === 'object' ? Object.keys(roomMap).length : 0), 0);
+    }
     function unreadNotifCount() { return Object.values(state.notifications || {}).filter((n) => n && !n.read).length; }
     function topScreen() { return state.screenStack[state.screenStack.length - 1] || null; }
 
@@ -747,15 +982,25 @@
       return 'exit_app';
     };
 
+    // Clear ONLY the exact message IDs actually loaded/seen in this room (never clears other rooms or races with newly arriving messages!)
     function markRoomMessagesSeen(roomId) {
       if (!state.authUser) return;
+      const myUid = state.authUser.uid;
       const msgs = state.messages[roomId] || {};
+      const unreadMap = state.unreadMessages?.[roomId] || {};
+      const clearUpdates = {};
       Object.values(msgs).forEach((m) => {
-        if (m && m.senderUid !== state.authUser.uid && !m.seenBy?.[state.authUser.uid]) {
-          set(ref(db, `messages/${roomId}/${m.id}/seenBy/${state.authUser.uid}`), true).catch(() => {});
+        if (!m || !m.id) return;
+        if (m.senderUid !== myUid && !m.seenBy?.[myUid]) {
+          set(ref(db, `messages/${roomId}/${m.id}/seenBy/${myUid}`), true).catch(() => {});
+        }
+        if (unreadMap[m.id]) {
+          clearUpdates[`unreadMessages/${myUid}/${roomId}/${m.id}`] = null;
         }
       });
-      set(ref(db, `unreadCounts/${state.authUser.uid}/${roomId}`), 0).catch(() => {});
+      if (Object.keys(clearUpdates).length) {
+        update(ref(db), clearUpdates).catch(() => {});
+      }
     }
 
     function renderPhotoGrid(post) {
@@ -1005,7 +1250,7 @@
       return `
         ${reqIds.length ? `<div style="padding:8px 14px;font-size:13px;font-weight:700;color:var(--brand-green);">ဖိတ်ခေါ်မှုများ (${reqIds.length})</div>` + reqIds.map((fid) => {
           const u = state.users[fid] || { uid: fid, displayName: 'အသုံးပြုသူ' };
-          return `<div class="list-row"><button style="display:flex;align-items:center;gap:10px;text-align:left;flex:1;" data-action="open-profile" data-uid="${esc(fid)}">${avatarHtml(u)}<div><div style="font-weight:700;">${esc(u.displayName)}</div><div style="font-size:12px;color:var(--text-muted);">${esc(u.friId)}</div></div></button><button class="btn btn-green btn-sm" data-action="accept-friend" data-uid="${esc(fid)}">လက်ခံမည်</button></div>`;
+          return `<div class="list-row"><button style="display:flex;align-items:center;gap:10px;text-align:left;flex:1;" data-action="open-profile" data-uid="${esc(fid)}">${avatarHtml(u)}<div><div style="font-weight:700;">${esc(u.displayName)}</div><div style="font-size:12px;color:var(--text-muted);">${esc(u.friId)}</div></div></button><div style="display:flex;gap:6px;"><button class="btn btn-green btn-sm" data-action="accept-friend" data-uid="${esc(fid)}">လက်ခံမည်</button><button class="btn btn-gray btn-sm" data-action="decline-friend" data-uid="${esc(fid)}">ငြင်းမည်</button></div></div>`;
         }).join('') : ''}
         ${list.map((u) => {
           const isFri = state.authUser && state.allFriends[state.authUser.uid]?.[u.uid] === true;
@@ -1036,7 +1281,7 @@
         const otherUid = Object.keys(r.members || {}).find((u) => u !== state.authUser.uid);
         const other = otherUid ? state.users[otherUid] : null;
         const pres = otherUid ? getPresence(otherUid) : { online: false, label: '' };
-        const unread = fmtBadge(state.unreadCounts[r.id] || 0);
+        const unread = fmtBadge(roomUnreadCount(r.id));
         return `<button class="list-row" style="width:100%;text-align:left;" data-action="open-chat" data-room-id="${esc(r.id)}"><div style="display:flex;align-items:center;gap:10px;"><div class="avatar-wrap">${avatarHtml(other)}${pres.online ? '<span class="online-dot"></span>' : ''}</div><div><div style="font-weight:700;">${esc(other?.displayName || r.title || 'Chat')}</div><div style="font-size:12px;color:${pres.online ? 'var(--brand-green)' : 'var(--text-muted)'};">${esc(pres.label)}</div></div></div>${unread ? `<span class="badge-red" style="position:static;">${esc(unread)}</span>` : `<i data-lucide="chevron-right"></i>`}</button>`;
       }).join('')}`;
     }
@@ -1066,12 +1311,45 @@
       return `<div class="story-viewer"><div class="story-viewer-head" style="padding-top:12px;"><strong>ပုံ ${idx + 1} / ${photos.length}</strong><button data-action="close-lightbox" style="color:#fff;"><i data-lucide="x"></i></button></div><div class="story-viewer-body" style="background:#000;"><img src="${esc(photos[idx])}" /></div><div class="story-viewer-foot" style="flex-direction:row;justify-content:space-between;"><button class="btn btn-gray btn-sm" data-action="lightbox-prev"><i data-lucide="chevron-left"></i> ရှေ့ပုံ</button><button class="btn btn-green btn-sm" data-action="lightbox-next">နောက်ပုံ <i data-lucide="chevron-right"></i></button></div></div>`;
     }
 
+    function getMergedCommentReactions(postId, c) {
+      return Object.assign({}, c?.reactions || {}, state.commentReactions?.[postId]?.[c?.id] || {});
+    }
+
     function renderCommentRow(c, isReply = false) {
       const author = state.users[c.authorUid] || { displayName: 'အသုံးပြုသူ' };
-      const rMap = c.reactions || {};
+      const rMap = getMergedCommentReactions(state.commentPostId, c);
       const myR = state.authUser ? rMap[state.authUser.uid] : null;
       const rCount = Object.keys(rMap).length;
       return `<div class="fb-cmt-row ${isReply ? 'reply' : ''}"><button data-action="open-profile" data-uid="${esc(c.authorUid)}">${avatarHtml(author, 'avatar')}</button><div class="fb-cmt-content"><div class="fb-cmt-bubble"><div class="fb-cmt-author">${esc(author.displayName)} ${bluemarkHtml(author)}</div><div class="fb-cmt-text">${formatMentions(c.text)}</div></div><div class="fb-cmt-actions"><span>${esc(fmtTime(c.createdAt))}</span><button class="${myR === 'like' ? 'active-react' : ''}" data-action="react-cmt" data-cid="${esc(c.id)}" data-react="like"><i data-lucide="thumbs-up"></i> Like</button><button class="${myR === 'love' ? 'active-react' : ''}" data-action="react-cmt" data-cid="${esc(c.id)}" data-react="love"><i data-lucide="heart"></i> Love</button><button class="${myR === 'haha' ? 'active-react' : ''}" data-action="react-cmt" data-cid="${esc(c.id)}" data-react="haha"><i data-lucide="laugh"></i> Haha</button><button data-action="reply-cmt" data-cid="${esc(c.parentId || c.id)}" data-name="${esc(author.displayName)}" data-uid="${esc(c.authorUid)}">Reply</button>${rCount ? `<span class="fb-cmt-react-pill">${rCount}</span>` : ''}</div></div></div>`;
+    }
+
+    function renderCommentsListInnerHtml(postId) {
+      const all = Object.values(state.postComments[postId] || {}).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+      const parents = all.filter((c) => !c.parentId);
+      const byParent = {};
+      all.filter((c) => c.parentId).forEach((r) => { (byParent[r.parentId] = byParent[r.parentId] || []).push(r); });
+      return parents.length ? parents.map((p) => renderCommentRow(p, false) + (byParent[p.id] || []).map((r) => renderCommentRow(r, true)).join('')).join('') : '<div style="color:var(--text-muted);padding:12px 0;">မှတ်ချက် မရှိသေးပါ။</div>';
+    }
+
+    function updateCommentsListDom() {
+      const box = document.getElementById('ppw-cmt-list');
+      if (!box || !state.commentPostId) return false;
+      const prevScroll = box.scrollTop;
+      box.innerHTML = renderCommentsListInnerHtml(state.commentPostId);
+      box.scrollTop = prevScroll;
+      const cnt = document.getElementById('ppw-cmt-count');
+      if (cnt) cnt.textContent = String(Object.keys(state.postComments[state.commentPostId] || {}).length);
+      if (window.lucide) window.lucide.createIcons();
+      return true;
+    }
+
+    function subscribeCommentReactions(postId) {
+      if (activeCmtReactUnsub) { try { activeCmtReactUnsub(); } catch (_) {} activeCmtReactUnsub = null; }
+      if (!postId || !state.authUser) return;
+      activeCmtReactUnsub = onValue(ref(db, `commentReactions/${postId}`), (s) => {
+        state.commentReactions[postId] = s.val() || {};
+        if (!updateCommentsListDom() && state.openSheet === 'comments') render();
+      }, () => {});
     }
 
     function renderSearchResultsHtml() {
@@ -1120,17 +1398,12 @@
         return `<div class="sheet-backdrop" data-action="close-sheet"><div class="sheet-panel" data-stop-prop="1"><div class="sheet-handle"></div><div style="display:flex;flex-direction:column;gap:8px;"><button class="btn btn-gray btn-block" data-action="save-post" data-post-id="${esc(state.postMenuId)}"><i data-lucide="bookmark"></i> ${state.savedPosts[state.postMenuId] ? 'သိမ်းထားသည်ကို ဖျက်မည်' : 'ပို့စ်သိမ်းမည်'}</button><button class="btn btn-gray btn-block" data-action="copy-link"><i data-lucide="link"></i> လင့်ခ်ကူးမည်</button>${canDelete ? `<button class="btn btn-danger btn-block" data-action="delete-post" data-post-id="${esc(state.postMenuId)}"><i data-lucide="trash-2"></i> ပို့စ်ဖျက်မည်</button>` : ''}</div></div></div>`;
       }
 
-      if (sh === 'crop_sheet' && state.cropJob) {
-        const j = state.cropJob;
-        return `<div class="sheet-backdrop" data-action="close-sheet"><div class="sheet-panel" data-stop-prop="1"><div class="sheet-handle"></div><strong style="display:block;margin-bottom:4px;">${j.kind === 'avatar' ? 'Profile ပုံ ချိန်ညှိရန်' : 'Cover ပုံ ချိန်ညှိရန်'}</strong><div style="font-size:12.5px;color:var(--text-muted);margin-bottom:10px;">ပုံပေါ်မှာ လက်နဲ့ အပေါ်/အောက်/ဘယ်/ညာ ဆွဲရွှေ့နိုင်ပါသည်</div><div class="drag-stage" id="ppw-drag-stage"><img id="ppw-drag-img" src="${esc(j.dataUrl)}" style="transform:translate(${j.offsetX}px, ${j.offsetY}px);" /><div class="${j.kind === 'avatar' ? 'crop-mask-avatar' : 'crop-mask-cover'}"></div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><button class="btn btn-gray" data-action="close-sheet">မလုပ်တော့ပါ</button><button class="btn btn-green" data-action="save-crop"><i data-lucide="check" style="width:16px;height:16px;"></i> သိမ်းမည်</button></div></div></div>`;
-      }
-
       if (sh === 'edit_profile') {
         const me = meProfile();
-        const lastChg = Number(me?.lastNameBioChangeAt || 0);
-        const daysLeft = lastChg ? Math.ceil((THIRTY_DAYS_MS - (Date.now() - lastChg)) / 86400000) : 0;
-        const locked = daysLeft > 0;
-        return `<div class="sheet-backdrop" data-action="close-sheet"><div class="sheet-panel" data-stop-prop="1"><div class="sheet-handle"></div><strong style="display:block;margin-bottom:8px;">Profile ပြင်ဆင်ရန်</strong><div style="background:var(--brand-green-soft);color:var(--brand-green);padding:8px 10px;border-radius:10px;font-size:12px;margin-bottom:10px;">${locked ? `နာမည်နှင့် Bio ပြောင်းရန် ${daysLeft} ရက် ထပ်စောင့်ရပါမည်။` : 'နာမည်နှင့် Bio ကို ရက် ၃၀ လျှင် တစ်ကြိမ်သာ ပြောင်းနိုင်ပါသည်။'}</div><form data-form="edit-profile"><div class="field-group"><label class="field-label">အမည်</label><input class="field-input" name="displayName" required ${locked ? 'readonly style="opacity:0.6;"' : ''} value="${esc(me?.displayName || '')}" /></div><div class="field-group"><label class="field-label">ကိုယ်ရေးအကျဉ်း (Bio)</label><textarea class="field-textarea" name="bio" ${locked ? 'readonly style="opacity:0.6;"' : ''}>${esc(me?.bio || '')}</textarea></div><div class="field-group"><label class="field-label">တည်နေရာ</label><input class="field-input" name="location" value="${esc(me?.location || '')}" placeholder="ဥပမာ - ရန်ကုန်" /></div><div class="field-group"><label class="field-label">Telegram Username / Link</label><input class="field-input" name="telegram" value="${esc(me?.telegram?.username ? '@' + me.telegram.username : '')}" placeholder="@username" /></div><label style="display:flex;align-items:center;gap:8px;margin-bottom:14px;font-size:13.5px;"><input type="checkbox" name="showTelegram" ${me?.telegram?.showOnProfile ? 'checked' : ''} /><span>Profile မှာ Telegram လင့်ခ် ပြမည်</span></label><button class="btn btn-green btn-block" type="submit">သိမ်းမည်</button></form></div></div>`;
+        const lastNameChg = Number(me?.lastNameChangeAt || me?.lastNameBioChangeAt || 0);
+        const daysLeft = lastNameChg ? Math.ceil((THIRTY_DAYS_MS - (Date.now() - lastNameChg)) / 86400000) : 0;
+        const nameLocked = daysLeft > 0;
+        return `<div class="sheet-backdrop" data-action="close-sheet"><div class="sheet-panel" data-stop-prop="1"><div class="sheet-handle"></div><strong style="display:block;margin-bottom:8px;">Profile ပြင်ဆင်ရန်</strong><div style="background:var(--brand-green-soft);color:var(--brand-green);padding:8px 10px;border-radius:10px;font-size:12px;margin-bottom:10px;">${nameLocked ? `အမည်ပြောင်းရန် ${daysLeft} ရက် ကျန်ပါသေးသည်။ Bio ကို အချိန်မရွေး ပြင်ဆင်နိုင်ပါသည်။` : 'အမည်ကို ရက် ၃၀ လျှင် တစ်ကြိမ်သာ ပြောင်းနိုင်ပါသည်။ Bio ကို အချိန်မရွေး ပြင်ဆင်နိုင်ပါသည်။'}</div><form data-form="edit-profile"><div class="field-group"><label class="field-label">အမည်</label><input class="field-input" name="displayName" required ${nameLocked ? 'readonly style="opacity:0.6;"' : ''} value="${esc(me?.displayName || '')}" /></div><div class="field-group"><label class="field-label">ကိုယ်ရေးအကျဉ်း (Bio)</label><textarea class="field-textarea" name="bio" maxlength="300">${esc(me?.bio || '')}</textarea></div><div class="field-group"><label class="field-label">တည်နေရာ</label><input class="field-input" name="location" value="${esc(me?.location || '')}" placeholder="ဥပမာ - ရန်ကုန်" /></div><div class="field-group"><label class="field-label">Telegram Username / Link</label><input class="field-input" name="telegram" value="${esc(me?.telegram?.username ? '@' + me.telegram.username : '')}" placeholder="@username" /></div><label style="display:flex;align-items:center;gap:8px;margin-bottom:14px;font-size:13.5px;"><input type="checkbox" name="showTelegram" ${me?.telegram?.showOnProfile ? 'checked' : ''} /><span>Profile မှာ Telegram လင့်ခ် ပြမည်</span></label><button class="btn btn-green btn-block" type="submit">သိမ်းမည်</button></form></div></div>`;
       }
 
       if (sh === 'auth_sheet') {
@@ -1143,17 +1416,14 @@
       }
 
       if (sh === 'comments' && state.commentPostId) {
-        const all = Object.values(state.postComments[state.commentPostId] || {}).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
-        const parents = all.filter((c) => !c.parentId);
-        const byParent = {};
-        all.filter((c) => c.parentId).forEach((r) => { (byParent[r.parentId] = byParent[r.parentId] || []).push(r); });
+        const allLen = Object.keys(state.postComments[state.commentPostId] || {}).length;
         const mentionUsers = Object.values(state.users || {}).filter((u) => u && (!state.authUser || u.uid !== state.authUser.uid)).slice(0, 8);
-        return `<div class="sheet-backdrop" data-action="close-sheet"><div class="sheet-panel" data-stop-prop="1"><div class="sheet-handle"></div><strong style="display:block;margin-bottom:10px;">မှတ်ချက်များ (${all.length})</strong><div class="cmt-scroll-list">${parents.length ? parents.map((p) => renderCommentRow(p, false) + (byParent[p.id] || []).map((r) => renderCommentRow(r, true)).join('')).join('') : '<div style="color:var(--text-muted);padding:12px 0;">မှတ်ချက် မရှိသေးပါ။</div>'}</div>${state.replyToComment ? `<div style="font-size:12px;color:var(--brand-green);margin-bottom:6px;display:flex;justify-content:space-between;"><span>Replying to @${esc(state.replyToComment.authorName)}</span><button data-action="cancel-reply"><i data-lucide="x" style="width:14px;height:14px;"></i></button></div>` : ''}${mentionUsers.length ? `<div class="mention-bar">${mentionUsers.map((u) => `<button type="button" class="mention-chip" data-action="insert-mention" data-name="${esc(u.displayName)}">@${esc(u.displayName)}</button>`).join('')}</div>` : ''}<form data-form="add-comment" style="display:flex;gap:8px;margin-top:4px;"><input class="field-input" name="text" value="${esc(state.commentDraft)}" data-input="comment-draft" required placeholder="မှတ်ချက်ရေးပါ (@mention နိုင်သည်)..." /><button class="btn btn-green btn-sm" type="submit"><i data-lucide="send" style="width:15px;height:15px;"></i></button></form></div></div>`;
+        return `<div class="sheet-backdrop" data-action="close-sheet"><div class="sheet-panel" data-stop-prop="1"><div class="sheet-handle"></div><strong style="display:block;margin-bottom:10px;">မှတ်ချက်များ (<span id="ppw-cmt-count">${allLen}</span>)</strong><div id="ppw-cmt-list" class="cmt-scroll-list">${renderCommentsListInnerHtml(state.commentPostId)}</div>${state.replyToComment ? `<div style="font-size:12px;color:var(--brand-green);margin-bottom:6px;display:flex;justify-content:space-between;"><span>Replying to @${esc(state.replyToComment.authorName)}</span><button data-action="cancel-reply"><i data-lucide="x" style="width:14px;height:14px;"></i></button></div>` : ''}${mentionUsers.length ? `<div class="mention-bar">${mentionUsers.map((u) => `<button type="button" class="mention-chip" data-action="insert-mention" data-name="${esc(u.displayName)}">@${esc(u.displayName)}</button>`).join('')}</div>` : ''}<form data-form="add-comment" style="display:flex;gap:8px;margin-top:4px;"><input class="field-input" name="text" value="${esc(state.commentDraft)}" data-input="comment-draft" required placeholder="မှတ်ချက်ရေးပါ (@mention နိုင်သည်)..." /><button class="btn btn-green btn-sm" type="submit"><i data-lucide="send" style="width:15px;height:15px;"></i></button></form></div></div>`;
       }
 
       if (sh === 'menu_drawer') {
         const me = meProfile();
-        return `<div class="sheet-backdrop" data-action="close-sheet"><div class="sheet-panel" data-stop-prop="1"><div class="sheet-handle"></div>${me ? `<div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">${avatarHtml(me, 'avatar ring-green')}<div><div style="font-weight:700;">${esc(me.displayName)}</div><div style="font-size:12px;color:var(--text-muted);">Fri ID: ${esc(me.friId)}</div></div></div>` : ''}<div style="display:flex;flex-direction:column;gap:8px;"><button class="btn btn-gray btn-block" data-action="toggle-theme"><i data-lucide="${state.lightMode ? 'moon' : 'sun'}"></i> ${state.lightMode ? 'Dark Mode ပြောင်းမည်' : 'Light Mode ပြောင်းမည်'}</button>${me ? `<button class="btn btn-gray btn-block" data-action="open-edit-profile"><i data-lucide="edit-3"></i> Edit Profile & Telegram</button><button class="btn btn-soft-green btn-block" data-action="open-bluemark-apply"><i data-lucide="shield-check"></i> Bluemark လျှောက်ထားရန်</button><button class="btn btn-danger btn-block" data-action="logout"><i data-lucide="log-out"></i> ထွက်မည် (Sign Out)</button>` : `<button class="btn btn-green btn-block" data-action="open-auth"><i data-lucide="log-in"></i> Login / အကောင့်အသစ်ဖွင့်မည်</button>`}</div></div></div>`;
+        return `<div class="sheet-backdrop" data-action="close-sheet"><div class="sheet-panel" data-stop-prop="1"><div class="sheet-handle"></div>${me ? `<div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">${avatarHtml(me, 'avatar ring-green')}<div><div style="font-weight:700;">${esc(me.displayName)}</div><div style="font-size:12px;color:var(--text-muted);">Fri ID: ${esc(me.friId)}</div></div></div>` : ''}<div style="display:flex;flex-direction:column;gap:8px;"><button class="btn btn-gray btn-block" data-action="toggle-theme"><i data-lucide="${state.lightMode ? 'moon' : 'sun'}"></i> ${state.lightMode ? 'Dark Mode ပြောင်းမည်' : 'Light Mode ပြောင်းမည်'}</button>${me ? `<button class="btn btn-gray btn-block" data-action="open-edit-profile"><i data-lucide="edit-3"></i> Edit Profile & Telegram</button><button class="btn btn-soft-green btn-block" data-action="open-bluemark-apply"><i data-lucide="shield-check"></i> Bluemark လျှောက်ထားရန်</button><button class="btn btn-danger btn-block" data-action="logout"><i data-lucide="log-out"></i> ထွက်မည် (Sign Out)</button>` : `<button class="btn btn-green btn-block" data-action="open-auth"><i data-lucide="log-in"></i> Login / အကောင့်အသစ်ဖွင့်မည်</button>`}<div style="text-align:center;font-size:11.5px;color:var(--text-muted);margin-top:6px;">ဖြေးဖြေး ဝယ် · v6.1</div></div></div></div>`;
       }
 
       if (sh === 'create_menu') return `<div class="sheet-backdrop" data-action="close-sheet"><div class="sheet-panel" data-stop-prop="1"><div class="sheet-handle"></div><div style="display:flex;flex-direction:column;gap:8px;"><button class="btn btn-gray btn-block" data-action="open-post-composer"><i data-lucide="image-plus"></i> ပို့စ်တင်မည် (ဓာတ်ပုံ ၆ ပုံအထိ)</button><button class="btn btn-gray btn-block" data-action="open-story-composer"><i data-lucide="sparkles"></i> My Day Story</button><button class="btn btn-green btn-block" data-action="open-listing-composer"><i data-lucide="store"></i> ပစ္စည်းရောင်းမည်</button></div></div></div>`;
@@ -1326,7 +1596,7 @@
       const action = el.getAttribute('data-action');
 
       try {
-        if (action === 'close-sheet') { state.openSheet = null; state.postMenuId = null; state.selectedListingId = null; state.replyToComment = null; render(); }
+        if (action === 'close-sheet') { if (activeCmtReactUnsub) { try { activeCmtReactUnsub(); } catch (_) {} activeCmtReactUnsub = null; } state.openSheet = null; state.postMenuId = null; state.selectedListingId = null; state.replyToComment = null; render(); }
         else if (action === 'go-back') { window.PPW_HANDLE_BACK(); }
         else if (action === 'open-menu') { state.openSheet = 'menu_drawer'; render(); }
         else if (action === 'open-search') { state.openSheet = 'search_sheet'; render(); }
@@ -1356,15 +1626,7 @@
         else if (action === 'open-create') { if (!requireAuth()) return; state.openSheet = 'create_menu'; render(); }
         else if (action === 'open-post-composer') { if (!requireAuth('ပို့စ်တင်ရန်')) return; state.openSheet = 'post_composer'; render(); }
         else if (action === 'open-story-composer') { if (!requireAuth('My Day တင်ရန်')) return; state.openSheet = 'story_composer'; render(); }
-        else if (action === 'open-listing-composer') { if (!requireAuth('ရောင်းရန်')) return; state.openSheet = 'listing_composer'; render(); }
-        else if (action === 'save-crop' && state.cropJob && state.authUser) {
-          showToast('ပုံသိမ်းနေပါသည်...');
-          const dataUrl = exportDraggedPhoto(state.cropJob);
-          const field = state.cropJob.kind === 'avatar' ? 'avatarUrl' : 'coverUrl';
-          await update(ref(db, `users/${state.authUser.uid}`), { [field]: dataUrl, updatedAt: Date.now() });
-          state.openSheet = null; render();
-          showToast(field === 'avatarUrl' ? 'Profile ပုံ ပြောင်းပြီးပါပြီ' : 'Cover ပုံ ပြောင်းပြီးပါပြီ');
-        } else if (action === 'like-tap') {
+        else if (action === 'open-listing-composer') { if (!requireAuth('ရောင်းရန်')) return; state.openSheet = 'listing_composer'; render(); } else if (action === 'like-tap') {
           if (!requireAuth('Like ပေးရန်')) return;
           const pid = el.getAttribute('data-post-id');
           if (state.reactionPickerPostId === pid) { state.reactionPickerPostId = null; render(); return; }
@@ -1382,13 +1644,26 @@
         } else if (action === 'open-comments') {
           state.commentPostId = el.getAttribute('data-post-id'); state.replyToComment = null; state.commentDraft = '';
           state.openSheet = 'comments'; render();
+          subscribeCommentReactions(state.commentPostId);
         } else if (action === 'react-cmt') {
           if (!requireAuth('တုံ့ပြန်ရန်')) return;
+          const postId = state.commentPostId;
           const cid = el.getAttribute('data-cid');
           const react = el.getAttribute('data-react');
-          const rRef = ref(db, `postComments/${state.commentPostId}/${cid}/reactions/${state.authUser.uid}`);
-          const cur = state.postComments[state.commentPostId]?.[cid]?.reactions?.[state.authUser.uid];
-          if (cur === react) await remove(rRef); else await set(rRef, react);
+          if (!postId || !cid || state.pendingCmtReact[cid]) return;
+          state.pendingCmtReact[cid] = true;
+          try {
+            const c = state.postComments[postId]?.[cid];
+            const merged = getMergedCommentReactions(postId, c);
+            const cur = merged[state.authUser.uid] || null;
+            const rRef = ref(db, `commentReactions/${postId}/${cid}/${state.authUser.uid}`);
+            if (cur === react) await remove(rRef); else await set(rRef, react);
+            updateCommentsListDom();
+          } catch (err) {
+            showToast(friendlyError(err, 'မှတ်ချက် တုံ့ပြန်ရန်'));
+          } finally {
+            delete state.pendingCmtReact[cid];
+          }
         } else if (action === 'reply-cmt') {
           state.replyToComment = { id: el.getAttribute('data-cid'), authorName: el.getAttribute('data-name'), authorUid: el.getAttribute('data-uid') };
           state.commentDraft = `@${state.replyToComment.authorName} `; render();
@@ -1399,19 +1674,63 @@
           state.openSheet = null; state.postMenuId = null; render(); showToast('ပို့စ်ဖျက်ပြီးပါပြီ');
         } else if (action === 'add-friend') {
           if (!requireAuth('သူငယ်ချင်းပေါင်းရန်')) return;
+          const myUid = state.authUser.uid;
           const toUid = el.getAttribute('data-uid');
-          await set(ref(db, `friendRequests/${toUid}/${state.authUser.uid}`), Date.now());
-          await set(ref(db, `sentFriendRequests/${state.authUser.uid}/${toUid}`), Date.now()).catch(() => {});
-          await pushNotification(toUid, 'friend_request', `${meProfile()?.displayName || 'အသုံးပြုသူ'} က သူငယ်ချင်းအဖြစ် ဖိတ်ခေါ်ထားပါသည်။`);
-          showToast('သူငယ်ချင်း ဖိတ်ခေါ်ပြီး Notification ပို့ပြီးပါပြီ');
+          if (!toUid || toUid === myUid) { showToast('မိမိကိုယ်ကို သူငယ်ချင်းပေါင်းလို့ မရပါ။'); return; }
+          if (state.allFriends[myUid]?.[toUid] === true) { showToast('သူငယ်ချင်း ဖြစ်ပြီးသားဖြစ်ပါသည်။'); return; }
+          if (state.sentFriendRequests[toUid] || state.pendingFriendOps[toUid]) { showToast('ဖိတ်ခေါ်မှု ပို့ပြီးသားဖြစ်ပါသည်။'); return; }
+          state.pendingFriendOps[toUid] = true;
+          try {
+            const now = Date.now();
+            await update(ref(db), {
+              [`friendRequests/${toUid}/${myUid}`]: now,
+              [`sentFriendRequests/${myUid}/${toUid}`]: now
+            });
+            await pushNotification(toUid, 'friend_request', `${meProfile()?.displayName || 'အသုံးပြုသူ'} က သူငယ်ချင်းအဖြစ် ဖိတ်ခေါ်ထားပါသည်။`);
+            showToast('သူငယ်ချင်း ဖိတ်ခေါ်ပြီး Notification ပို့ပြီးပါပြီ');
+          } catch (err) {
+            showToast(friendlyError(err, 'သူငယ်ချင်းပေါင်းရန်'));
+          } finally {
+            delete state.pendingFriendOps[toUid];
+          }
         } else if (action === 'accept-friend') {
+          if (!requireAuth('လက်ခံရန်')) return;
+          const myUid = state.authUser.uid;
           const fromUid = el.getAttribute('data-uid');
-          await remove(ref(db, `friendRequests/${state.authUser.uid}/${fromUid}`));
-          await remove(ref(db, `sentFriendRequests/${fromUid}/${state.authUser.uid}`)).catch(() => {});
-          await set(ref(db, `friends/${state.authUser.uid}/${fromUid}`), true);
-          await set(ref(db, `friends/${fromUid}/${state.authUser.uid}`), true);
-          await pushNotification(fromUid, 'friend_accept', `${meProfile()?.displayName || 'အသုံးပြုသူ'} က သင့်သူငယ်ချင်းဖိတ်ခေါ်မှုကို လက်ခံလိုက်ပါပြီ။`);
-          showToast('သူငယ်ချင်း လက်ခံပြီးပါပြီ');
+          if (!fromUid || fromUid === myUid || state.pendingFriendOps[fromUid]) return;
+          state.pendingFriendOps[fromUid] = true;
+          try {
+            // Atomic multi-path accept: rules verify friendRequests/myUid/fromUid exists pre-update!
+            await update(ref(db), {
+              [`friendRequests/${myUid}/${fromUid}`]: null,
+              [`sentFriendRequests/${fromUid}/${myUid}`]: null,
+              [`friends/${myUid}/${fromUid}`]: true,
+              [`friends/${fromUid}/${myUid}`]: true
+            });
+            await pushNotification(fromUid, 'friend_accept', `${meProfile()?.displayName || 'အသုံးပြုသူ'} က သင့်သူငယ်ချင်းဖိတ်ခေါ်မှုကို လက်ခံလိုက်ပါပြီ။`);
+            showToast('သူငယ်ချင်း လက်ခံပြီးပါပြီ');
+          } catch (err) {
+            showToast(friendlyError(err, 'သူငယ်ချင်းလက်ခံရန်'));
+          } finally {
+            delete state.pendingFriendOps[fromUid];
+          }
+        } else if (action === 'decline-friend') {
+          if (!requireAuth('ငြင်းရန်')) return;
+          const myUid = state.authUser.uid;
+          const fromUid = el.getAttribute('data-uid');
+          if (!fromUid || state.pendingFriendOps[fromUid]) return;
+          state.pendingFriendOps[fromUid] = true;
+          try {
+            await update(ref(db), {
+              [`friendRequests/${myUid}/${fromUid}`]: null,
+              [`sentFriendRequests/${fromUid}/${myUid}`]: null
+            });
+            showToast('ဖိတ်ခေါ်မှုကို ငြင်းပယ်ပြီးပါပြီ');
+          } catch (err) {
+            showToast(friendlyError(err, 'ဖိတ်ခေါ်မှုငြင်းရန်'));
+          } finally {
+            delete state.pendingFriendOps[fromUid];
+          }
         } else if (action === 'send-chat-now') { await sendChatTextNow(el.getAttribute('data-room-id')); }
         else if (action === 'cancel-chat-reply') { state.chatReplyMsg = null; updateChatReplyBarDom(); }
         else if (action === 'react-msg') {
@@ -1472,7 +1791,7 @@
           const roomId = el.getAttribute('data-room-id');
           const mRef = push(ref(db, `messages/${roomId}`));
           await set(mRef, { id: mRef.key, senderUid: state.authUser.uid, type: 'sticker', text: el.getAttribute('data-text'), createdAt: Date.now(), seenBy: { [state.authUser.uid]: true } });
-          await incrementOtherUnread(roomId);
+          await markUnreadForRecipients(roomId, mRef.key);
           state.showStickers = false; render();
         } else if (action === 'save-post') {
           const pid = el.getAttribute('data-post-id');
@@ -1532,14 +1851,20 @@
           const cur = meProfile() || {};
           const newName = String(fd.get('displayName') || '').trim().slice(0, 60);
           const newBio = String(fd.get('bio') || '').slice(0, 300);
-          const changedNameOrBio = newName !== (cur.displayName || '') || newBio !== (cur.bio || '');
-          const lastChg = Number(cur.lastNameBioChangeAt || 0);
-          if (changedNameOrBio && lastChg && (Date.now() - lastChg) < THIRTY_DAYS_MS) {
-            const left = Math.ceil((THIRTY_DAYS_MS - (Date.now() - lastChg)) / 86400000);
-            throw new Error(`နာမည်နှင့် Bio ကို ရက် ၃၀ ပြည့်မှ တစ်ကြိမ်သာ ပြောင်းနိုင်ပါသည်။ (ကျန်ရှိရက်: ${left} ရက်)`);
+          const changedName = newName !== (cur.displayName || '');
+          const lastNameChg = Number(cur.lastNameChangeAt || cur.lastNameBioChangeAt || 0);
+          if (changedName && lastNameChg && (Date.now() - lastNameChg) < THIRTY_DAYS_MS) {
+            const left = Math.ceil((THIRTY_DAYS_MS - (Date.now() - lastNameChg)) / 86400000);
+            throw new Error(`အမည်ကို ရက် ၃၀ ပြည့်မှ တစ်ကြိမ်သာ ပြောင်းနိုင်ပါသည်။ (ကျန်ရှိရက်: ${left} ရက်)`);
           }
-          const patch = { location: String(fd.get('location') || '').slice(0, 60), telegram: { username: cleanTg(fd.get('telegram')), showOnProfile: fd.get('showTelegram') === 'on' }, updatedAt: Date.now() };
-          if (changedNameOrBio) { patch.displayName = newName; patch.bio = newBio; patch.lastNameBioChangeAt = Date.now(); }
+          // Bio is ALWAYS editable and NEVER updates lastNameChangeAt / lastNameBioChangeAt!
+          const patch = {
+            bio: newBio,
+            location: String(fd.get('location') || '').slice(0, 60),
+            telegram: { username: cleanTg(fd.get('telegram')), showOnProfile: fd.get('showTelegram') === 'on' },
+            updatedAt: Date.now()
+          };
+          if (changedName) { patch.displayName = newName; patch.lastNameChangeAt = Date.now(); }
           state.openSheet = null; render();
           showStatusBanner('loading', 'Profile သိမ်းနေသည်...');
           await update(ref(db, `users/${state.authUser.uid}`), patch);
