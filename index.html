@@ -122,8 +122,8 @@
     .btn-sm { height: 34px; padding: 0 12px; font-size: 13px; }
     .btn-block { width: 100%; }
 
-    .bluemark { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 50%; background: var(--bluemark); color: #fff; flex-shrink: 0; }
-    .bluemark svg.lucide { width: 11px; height: 11px; stroke-width: 3; }
+    .bluemark { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; flex-shrink: 0; vertical-align: middle; filter: drop-shadow(0 1px 2.5px rgba(24, 119, 242, 0.45)); }
+    .bluemark svg { width: 18px; height: 18px; display: block; }
 
     .avatar-wrap { position: relative; display: inline-flex; flex-shrink: 0; }
     .online-dot { position: absolute; bottom: 1px; right: 1px; width: 11px; height: 11px; border-radius: 50%; background: var(--brand-green); border: 2px solid var(--bg-card); }
@@ -207,19 +207,45 @@
     .mention-bar { display: flex; gap: 6px; overflow-x: auto; padding: 6px 0; scrollbar-width: none; }
     .mention-chip { padding: 4px 10px; border-radius: 999px; background: var(--bg-hover); color: var(--brand-green); font-size: 12.5px; font-weight: 600; white-space: nowrap; }
 
-    /* Profile (Cover button moved to TOP-RIGHT so it NEVER overlaps Name!) */
-    .profile-cover { height: 175px; background: linear-gradient(135deg, #1b4332, #243b55); position: relative; overflow: hidden; }
-    .profile-cover img { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; }
+    /* Profile Full-Bleed Glass-Fade Hero (Premium non-FB layout) */
+    .profile-hero {
+      position: relative; min-height: 272px; overflow: hidden;
+      background: linear-gradient(135deg, #123524, #1e293b);
+      display: flex; flex-direction: column; justify-content: flex-end;
+    }
+    .profile-hero-img {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      object-fit: cover; object-position: center; display: block; z-index: 1;
+    }
+    .profile-hero-scrim {
+      position: absolute; inset: 0; z-index: 2; pointer-events: none;
+      background: linear-gradient(180deg, rgba(16,18,20,0.06) 0%, rgba(16,18,20,0.22) 38%, rgba(24,25,26,0.78) 74%, var(--bg-card) 100%);
+    }
     .cover-edit-btn {
-      position: absolute; bottom: 10px; right: 12px; width: 36px; height: 36px; border-radius: 50%;
-      background: rgba(24,25,26,0.84); color: #fff; border: 1.5px solid rgba(255,255,255,0.2);
+      position: absolute; top: 12px; right: 12px; width: 38px; height: 38px; border-radius: 50%;
+      background: rgba(24,25,26,0.62); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      color: #fff; border: 1px solid rgba(255,255,255,0.24);
       display: inline-flex; align-items: center; justify-content: center; z-index: 5;
     }
     .cover-edit-btn svg.lucide { width: 17px; height: 17px; }
-    .profile-head-body { padding: 0 16px 14px; background: var(--bg-card); margin-bottom: 8px; }
-    .profile-avatar-row { display: flex; align-items: flex-end; gap: 14px; margin-top: -48px; position: relative; z-index: 2; }
+    .profile-hero-content {
+      position: relative; z-index: 3; padding: 84px 16px 14px;
+    }
+    .profile-head-body { padding: 4px 16px 14px; background: var(--bg-card); margin-bottom: 8px; }
+    .profile-avatar-row { display: flex; align-items: flex-end; gap: 14px; position: relative; z-index: 3; }
     .profile-avatar-box { position: relative; flex-shrink: 0; }
-    .profile-avatar-lg { width: 96px; height: 96px; border: 3px solid var(--bg-card); box-shadow: 0 0 0 3px var(--brand-green); }
+    .profile-avatar-lg { width: 94px; height: 94px; border: 2.5px solid rgba(255,255,255,0.85); box-shadow: 0 6px 20px rgba(0,0,0,0.5), 0 0 0 2.5px var(--brand-green); }
+    .profile-fri-glass {
+      display: inline-flex; align-items: center; gap: 5px; margin-top: 4px;
+      padding: 3px 9px; border-radius: 999px; font-size: 12px;
+      background: rgba(255,255,255,0.12); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+      border: 1px solid rgba(255,255,255,0.16); color: #E4E6EB;
+    }
+    .chat-typing-bar {
+      padding: 4px 16px 6px; font-size: 12.5px; color: var(--brand-green);
+      background: var(--bg-main); display: none; align-items: center; gap: 6px; font-weight: 500;
+    }
+    .chat-typing-bar.show { display: flex; }
     .profile-avatar-lg svg.lucide { width: 42px; height: 42px; }
     .avatar-edit-btn { position: absolute; bottom: 2px; right: 0; width: 32px; height: 32px; border-radius: 50%; background: var(--bg-hover); color: var(--text-main); border: 2px solid var(--bg-card); display: inline-flex; align-items: center; justify-content: center; z-index: 5; }
     .avatar-edit-btn svg.lucide { width: 15px; height: 15px; }
@@ -239,7 +265,7 @@
     .msg-row { display: flex; align-items: flex-end; gap: 8px; max-width: 86%; transition: transform 0.14s ease-out; will-change: transform; }
     .msg-row.out { align-self: flex-end; flex-direction: row-reverse; }
     .msg-wrap { position: relative; max-width: 100%; }
-    .bubble { padding: 9px 13px; border-radius: 18px; font-size: 14.5px; word-break: break-word; position: relative; }
+    .bubble { padding: 10px 15px; border-radius: 20px; font-size: 15.5px; line-height: 1.45; word-break: break-word; position: relative; }
     .bubble.in { background: var(--bg-hover); color: var(--text-main); border-bottom-left-radius: 6px; }
     .bubble.out { background: var(--brand-green-solid); color: #fff; border-bottom-right-radius: 6px; }
     .reply-quote { font-size: 12px; padding: 5px 8px; border-radius: 8px; margin-bottom: 6px; border-left: 3px solid var(--brand-green); background: rgba(0,0,0,0.22); }
@@ -374,26 +400,30 @@
       100% { transform: translateX(320%); }
     }
     .active-friends-strip {
-      display: flex; gap: 12px; overflow-x: auto; padding: 10px 14px 12px;
+      display: flex; gap: 14px; overflow-x: auto; padding: 14px 16px 14px;
       background: var(--bg-card); border-bottom: 1px solid var(--divider);
-      scrollbar-width: none;
+      scrollbar-width: none; -webkit-overflow-scrolling: touch; scroll-behavior: smooth;
     }
     .active-friends-strip::-webkit-scrollbar { display: none; }
     .active-friend-item {
-      display: flex; flex-direction: column; align-items: center; gap: 4px;
-      width: 58px; flex-shrink: 0; text-align: center;
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      width: 68px; flex-shrink: 0; text-align: center;
     }
+    .active-friend-item .avatar { width: 56px; height: 56px; font-size: 20px; }
+    .active-friend-item .online-dot { width: 14px; height: 14px; border-width: 2.5px; }
     .active-friend-name {
-      font-size: 11.5px; color: var(--text-main); max-width: 58px;
+      font-size: 12.5px; font-weight: 500; color: var(--text-main); max-width: 68px;
       overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     }
     .chat-list-row-wrap {
       display: flex; align-items: center; border-bottom: 1px solid var(--divider);
       background: var(--bg-card);
     }
-    .chat-list-row-wrap .list-row { border-bottom: none; flex: 1; min-width: 0; }
+    .chat-list-row-wrap .list-row { border-bottom: none; flex: 1; min-width: 0; padding: 13px 14px; }
+    .chat-list-row-wrap .avatar { width: 54px; height: 54px; font-size: 20px; }
+    .chat-list-row-wrap .online-dot { width: 14px; height: 14px; border-width: 2.5px; }
     .chat-row-more {
-      width: 38px; height: 38px; border-radius: 50%; flex-shrink: 0; margin-right: 8px;
+      width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0; margin-right: 10px;
       display: inline-flex; align-items: center; justify-content: center; color: var(--text-muted);
     }
     .chat-row-more:active { background: var(--bg-hover); }
@@ -502,6 +532,8 @@
       selectedListingId: null,
       authMode: 'login',
       marketCategory: 'All',
+      marketQuery: '',
+      marketSort: 'newest',
       peopleQuery: '',
       chatSearchOpen: false,
       chatSearchQuery: '',
@@ -579,23 +611,28 @@
         if (!AudioCtx) return;
         const ctx = new AudioCtx();
         if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+        const comp = ctx.createDynamicsCompressor();
+        comp.threshold.setValueAtTime(-12, ctx.currentTime);
+        comp.ratio.setValueAtTime(6, ctx.currentTime);
+        comp.connect(ctx.destination);
         const now = ctx.currentTime;
-        const ring = (freq, start, dur, vol) => {
+        const ring = (freq, start, dur, vol, type = 'triangle') => {
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
-          osc.type = 'sine';
+          osc.type = type;
           osc.frequency.setValueAtTime(freq, start);
           gain.gain.setValueAtTime(0.0001, start);
-          gain.gain.exponentialRampToValueAtTime(vol, start + 0.015);
+          gain.gain.exponentialRampToValueAtTime(vol, start + 0.012);
           gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
           osc.connect(gain);
-          gain.connect(ctx.destination);
+          gain.connect(comp);
           osc.start(start);
-          osc.stop(start + dur + 0.02);
+          osc.stop(start + dur + 0.03);
         };
-        ring(880, now, 0.38, 0.16);
-        ring(1318.5, now + 0.09, 0.48, 0.14);
-        setTimeout(() => ctx.close().catch(() => {}), 800);
+        ring(987.77, now, 0.42, 0.55, 'triangle');
+        ring(1318.51, now + 0.09, 0.52, 0.50, 'triangle');
+        ring(1975.53, now + 0.09, 0.36, 0.22, 'sine');
+        setTimeout(() => ctx.close().catch(() => {}), 900);
       } catch (_) {}
     }
 
@@ -631,7 +668,10 @@
       if (p.online === true) return { online: true, label: 'ယခု အွန်လိုင်း' };
       return { online: false, label: p.lastSeen ? `လွန်ခဲ့သော ${fmtTime(p.lastSeen)}` : 'အော့ဖ်လိုင်း' };
     }
-    function bluemarkHtml(u) { return u?.bluemark?.status === 'approved' ? `<span class="bluemark"><i data-lucide="check"></i></span>` : ''; }
+    function bluemarkHtml(u) {
+      if (u?.bluemark?.status !== 'approved') return '';
+      return `<span class="bluemark" title="Verified"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 1.5l2.38 1.98 3.09-.24 1.18 2.86 2.86 1.18-.24 3.09L23.25 12l-1.98 2.38.24 3.09-2.86 1.18-1.18 2.86-3.09-.24L12 22.5l-2.38-1.98-3.09.24-1.18-2.86-2.86-1.18.24-3.09L.75 12l1.98-2.38-.24-3.09 2.86-1.18 1.18-2.86 3.09.24L12 1.5z" fill="#1877F2"/><path d="M12 2.4l2.12 1.76 2.75-.21 1.05 2.55 2.55 1.05-.21 2.75L22.02 12l-1.76 2.12.21 2.75-2.55 1.05-1.05 2.55-2.75-.21L12 21.6l-2.12-1.76-2.75.21-1.05-2.55-2.55-1.05.21-2.75L1.98 12l1.76-2.12-.21-2.75 2.55-1.05 1.05-2.55 2.75.21L12 2.4z" fill="rgba(255,255,255,0.12)"/><path d="M8.6 12.3l2.25 2.25 4.85-5.1" stroke="#FFFFFF" stroke-width="2.35" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`;
+    }
     function avatarHtml(u, cls = 'avatar', showOnline = false) {
       const inner = `<div class="${cls}">${u?.avatarUrl ? `<img src="${esc(u.avatarUrl)}" alt="avatar" />` : `<i data-lucide="user"></i>`}</div>`;
       if (showOnline && u?.uid && getPresence(u.uid).online) {
@@ -1152,7 +1192,7 @@
       const text = String((inp ? inp.value : state.chatDrafts[roomId]) || '').trim();
       if (!text) return;
       if (inp) inp.value = '';
-      state.chatDrafts[roomId] = '';
+      state.chatDrafts[roomId] = ''; clearMyTyping();
       try {
         const mRef = push(ref(db, `messages/${roomId}`));
         const payload = { id: mRef.key, senderUid: state.authUser.uid, type: 'text', text, createdAt: Date.now(), seenBy: { [state.authUser.uid]: true } };
@@ -1209,7 +1249,7 @@
     function safeRender() {
       const activeEl = document.activeElement;
       if (activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA' || activeEl.tagName === 'SELECT')) {
-        if (activeEl.id === 'ppw-chat-input' && activeChatRoomId) updateChatMessagesDom(activeChatRoomId);
+        if (activeEl.id === 'ppw-chat-input' && activeChatRoomId) { updateChatMessagesDom(activeChatRoomId); updateChatTypingDom(activeChatRoomId); }
         return;
       }
       if (state.openSheet && ['post_composer', 'story_composer', 'listing_composer', 'edit_profile', 'bluemark_apply', 'auth_sheet'].includes(state.openSheet)) {
@@ -1601,27 +1641,30 @@
       const showTg = tgUser && (isOwner || prof.telegram?.showOnProfile);
 
       return `
-        <div class="profile-cover">
-          ${prof.coverUrl ? `<img src="${esc(prof.coverUrl)}" alt="Cover" />` : ''}
+        <div class="profile-hero">
+          ${prof.coverUrl ? `<img class="profile-hero-img" src="${esc(prof.coverUrl)}" alt="Cover" />` : ''}
+          <div class="profile-hero-scrim"></div>
           ${isOwner ? `<button class="cover-edit-btn" data-action="pick-cover" aria-label="Cover ပြောင်းမည်"><i data-lucide="camera"></i></button>` : ''}
-        </div>
-        <div class="profile-head-body">
-          <div class="profile-avatar-row">
-            <div class="profile-avatar-box">
-              ${(() => {
-                const st = activeStoryForUser(uid);
-                return st
-                  ? `<button data-action="view-story" data-story-id="${esc(st.id)}" title="My Day ကြည့်ရန်">${avatarHtml(prof, 'avatar profile-avatar-lg')}</button>`
-                  : avatarHtml(prof, 'avatar profile-avatar-lg');
-              })()}
-              ${isOwner ? `<button class="avatar-edit-btn" data-action="pick-avatar"><i data-lucide="camera"></i></button>` : ''}
-            </div>
-            <div style="padding-bottom:4px;">
-              <div style="font-size:20px;font-weight:700;display:flex;align-items:center;gap:6px;">${esc(prof.displayName)} ${bluemarkHtml(prof)}</div>
-              <div style="font-size:12.5px;color:${pres.online ? 'var(--brand-green)' : 'var(--text-muted)'};">${esc(pres.label)}</div>
-              <button data-action="copy-fri-id" data-fri-id="${esc(prof.friId)}" style="font-size:12.5px;color:var(--text-muted);display:inline-flex;align-items:center;gap:5px;padding:2px 0;">Fri ID: <strong style="color:var(--text-main);">${esc(prof.friId)}</strong> <i data-lucide="copy" style="width:12px;height:12px;color:var(--brand-green);"></i></button>
+          <div class="profile-hero-content">
+            <div class="profile-avatar-row">
+              <div class="profile-avatar-box">
+                ${(() => {
+                  const st = activeStoryForUser(uid);
+                  return st
+                    ? `<button data-action="view-story" data-story-id="${esc(st.id)}" title="My Day ကြည့်ရန်">${avatarHtml(prof, 'avatar profile-avatar-lg')}</button>`
+                    : avatarHtml(prof, 'avatar profile-avatar-lg');
+                })()}
+                ${isOwner ? `<button class="avatar-edit-btn" data-action="pick-avatar"><i data-lucide="camera"></i></button>` : ''}
+              </div>
+              <div style="padding-bottom:2px;min-width:0;flex:1;">
+                <div style="font-size:21px;font-weight:700;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,0.65);display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><span>${esc(prof.displayName)}</span> ${bluemarkHtml(prof)}</div>
+                <div style="font-size:12.5px;font-weight:500;color:${pres.online ? '#4ade80' : '#D1D5DB'};text-shadow:0 1px 4px rgba(0,0,0,0.7);">${esc(pres.label)}</div>
+                <button class="profile-fri-glass" data-action="copy-fri-id" data-fri-id="${esc(prof.friId)}">Fri ID: <strong style="color:#fff;">${esc(prof.friId)}</strong> <i data-lucide="copy" style="width:12px;height:12px;color:#4ade80;"></i></button>
+              </div>
             </div>
           </div>
+        </div>
+        <div class="profile-head-body">
           ${prof.bio ? `<p style="margin:10px 0 0;font-size:14.5px;">${esc(prof.bio)}</p>` : ''}
           ${showTg ? `<div style="margin-top:8px;"><a href="https://t.me/${esc(tgUser)}" target="_blank" rel="noopener noreferrer" style="color:var(--brand-green);font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:5px;"><i data-lucide="send" style="width:14px;height:14px;"></i> @${esc(tgUser)}</a></div>` : ''}
           <div class="profile-actions-row">
@@ -1700,6 +1743,43 @@
       if (window.lucide) window.lucide.createIcons();
     }
 
+    let typingEmitTimer = null;
+    let typingClearTimer = null;
+    function setMyTyping(roomId) {
+      if (!state.authUser || !roomId) return;
+      const uid = state.authUser.uid;
+      if (!typingEmitTimer) {
+        update(ref(db, `presence/${uid}`), { typingRoom: roomId, typingAt: Date.now() }).catch(() => {});
+        typingEmitTimer = setTimeout(() => { typingEmitTimer = null; }, 1600);
+      }
+      clearTimeout(typingClearTimer);
+      typingClearTimer = setTimeout(() => clearMyTyping(), 3500);
+    }
+    function clearMyTyping() {
+      clearTimeout(typingClearTimer); typingClearTimer = null;
+      if (!state.authUser) return;
+      update(ref(db, `presence/${state.authUser.uid}`), { typingRoom: '', typingAt: 0 }).catch(() => {});
+    }
+    function getTypingText(roomId) {
+      if (!roomId) return '';
+      const room = state.chats[roomId];
+      if (!room || !room.members) return '';
+      const now = Date.now();
+      const myUid = state.authUser?.uid;
+      const typers = Object.keys(room.members).filter((u) => {
+        if (!u || u === myUid) return false;
+        const p = state.presence[u];
+        return p && p.typingRoom === roomId && p.typingAt && (now - p.typingAt) < 5000;
+      }).map((u) => state.users[u]?.displayName || 'တစ်ဖက်လူ');
+      return typers.length ? `${typers.join('၊ ')} စာရိုက်နေသည်…` : '';
+    }
+    function updateChatTypingDom(roomId) {
+      const el = document.getElementById('ppw-chat-typing');
+      if (!el) return;
+      const txt = getTypingText(roomId);
+      el.textContent = txt;
+      el.classList.toggle('show', Boolean(txt));
+    }
     function updateChatMessagesDom(roomId) {
       const box = document.getElementById('ppw-chat-messages');
       if (!box) return false;
@@ -1735,6 +1815,7 @@
           </div>
           ${isMedGroup ? `<div style="background:var(--brand-green-soft);border-bottom:1px solid var(--divider);padding:8px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;"><div style="min-width:0;"><strong style="color:var(--brand-green);">🛡️ ကြားခံ: ${esc(medUser?.displayName || room.mediatorName || 'Mediator')}</strong><div style="font-size:11px;color:#fde047;">ဝန်ဆောင်ခ 10% (ဝယ်သူ 5% + ရောင်းသူ 5%)</div>${medTg ? `<div style="color:var(--text-main);">Telegram: @${esc(medTg)}</div>` : '<div style="color:var(--text-muted);">Telegram မထည့်ထားပါ</div>'}</div>${medTg ? `<a href="https://t.me/${esc(medTg)}" target="_blank" rel="noopener noreferrer" class="btn btn-green btn-sm" style="flex-shrink:0;text-decoration:none;"><i data-lucide="send" style="width:13px;height:13px;"></i> Telegram စာပို့</a>` : ''}</div>` : ''}
           <div class="chat-messages" id="ppw-chat-messages">${renderChatMessagesHtml(roomId)}</div>
+          <div id="ppw-chat-typing" class="chat-typing-bar ${getTypingText(roomId) ? 'show' : ''}">${esc(getTypingText(roomId))}</div>
           <div id="ppw-chat-reply-bar" class="chat-reply-bar" style="display:${state.chatReplyMsg ? 'flex' : 'none'};"></div>
           ${state.showStickers ? `<div class="sticker-tray"><button class="btn btn-green btn-sm" data-action="pick-chat-photo" style="border-radius:999px;"><i data-lucide="image" style="width:14px;height:14px;"></i> ဓာတ်ပုံပို့မည်</button>${STICKERS.map((t) => `<button class="sticker-chip" data-action="send-sticker" data-room-id="${esc(roomId)}" data-text="${esc(t)}">${esc(t)}</button>`).join('')}</div>` : ''}
           ${state.recActive
@@ -1777,9 +1858,42 @@
         <div id="ppw-people-results">${renderPeopleListHtml()}</div>`;
     }
 
+    function renderMarketplaceGridHtml() {
+      const q = (state.marketQuery || '').trim().toLowerCase();
+      let items = Object.values(state.listings || {}).filter((l) => {
+        if (!l) return false;
+        if (state.marketCategory !== 'All' && l.category !== state.marketCategory) return false;
+        if (q) {
+          const hay = `${l.title || ''} ${l.category || ''} ${l.location || ''} ${l.description || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+      if (state.marketSort === 'price_asc') items.sort((a, b) => (Number(a.priceMmk) || 0) - (Number(b.priceMmk) || 0));
+      else if (state.marketSort === 'price_desc') items.sort((a, b) => (Number(b.priceMmk) || 0) - (Number(a.priceMmk) || 0));
+      else items.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      if (!state.loaded.listings && !items.length) return `<div style="padding:28px;text-align:center;color:var(--text-muted);">ပစ္စည်းစာရင်းများ ဖွင့်နေပါသည်…</div>`;
+      if (state.errors.listings && !items.length) return `<div style="padding:28px;text-align:center;color:#f87171;">${esc(state.errors.listings)}</div>`;
+      if (!items.length) return `<div style="padding:28px;text-align:center;color:var(--text-muted);">${q ? 'ရှာဖွေမှုနှင့် ကိုက်ညီသော ပစ္စည်း မတွေ့ပါ။' : 'ပစ္စည်းစာရင်း မရှိသေးပါ။'}</div>`;
+      return `<div class="market-grid">${items.map((l) => `<button class="listing-card" data-action="open-listing" data-id="${esc(l.id)}"><div class="listing-thumb">${l.photoUrl ? `<img loading="lazy" decoding="async" src="${esc(l.photoUrl)}" />` : `<span>${esc(l.category)}</span>`}<span class="listing-status-tag">${l.status === 'sold' ? 'ရောင်းပြီး' : 'ရောင်းရန်'}</span></div><div class="listing-body"><div class="listing-price">${esc(fmtMmk(l.priceMmk))}</div><div class="listing-title">${esc(l.title)}</div><div class="listing-loc"><i data-lucide="map-pin"></i> ${esc(l.location || 'မြန်မာ')}</div></div></button>`).join('')}</div>`;
+    }
+
     function renderMarketplace() {
-      const items = Object.values(state.listings || {}).filter((l) => l && (state.marketCategory === 'All' || l.category === state.marketCategory)).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-      return `<div style="padding:10px 14px 4px;display:flex;justify-content:space-between;align-items:center;background:var(--bg-card);"><strong style="font-size:17px;">Marketplace</strong><button class="btn btn-green btn-sm" data-action="open-listing-composer"><i data-lucide="plus" style="width:15px;height:15px;"></i> ရောင်းမည်</button></div><div class="cat-strip">${CATEGORIES.map((c) => `<button class="cat-pill ${state.marketCategory === c ? 'active' : ''}" data-action="select-cat" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}</div>${!state.loaded.listings && !items.length ? `<div style="padding:28px;text-align:center;color:var(--text-muted);">ပစ္စည်းစာရင်းများ ဖွင့်နေပါသည်…</div>` : state.errors.listings && !items.length ? `<div style="padding:28px;text-align:center;color:#f87171;">${esc(state.errors.listings)}</div>` : `<div class="market-grid">${items.map((l) => `<button class="listing-card" data-action="open-listing" data-id="${esc(l.id)}"><div class="listing-thumb">${l.photoUrl ? `<img loading="lazy" decoding="async" src="${esc(l.photoUrl)}" />` : `<span>${esc(l.category)}</span>`}<span class="listing-status-tag">${l.status === 'sold' ? 'ရောင်းပြီး' : 'ရောင်းရန်'}</span></div><div class="listing-body"><div class="listing-price">${esc(fmtMmk(l.priceMmk))}</div><div class="listing-title">${esc(l.title)}</div><div class="listing-loc"><i data-lucide="map-pin"></i> ${esc(l.location || 'မြန်မာ')}</div></div></button>`).join('')}</div>`}`;
+      return `
+        <div style="padding:10px 14px 6px;display:flex;justify-content:space-between;align-items:center;background:var(--bg-card);">
+          <strong style="font-size:18px;">Marketplace</strong>
+          <button class="btn btn-green btn-sm" data-action="open-listing-composer"><i data-lucide="plus" style="width:15px;height:15px;"></i> ရောင်းမည်</button>
+        </div>
+        <div style="padding:6px 14px 8px;background:var(--bg-card);display:flex;gap:8px;align-items:center;">
+          <input id="ppw-market-search" class="field-input" style="border-radius:999px;flex:1;padding:8px 14px;" placeholder="Page / Account ရှာရန်..." value="${esc(state.marketQuery)}" />
+          <select id="ppw-market-sort" class="field-select" style="width:auto;border-radius:999px;padding:8px 10px;font-size:12.5px;">
+            <option value="newest" ${state.marketSort === 'newest' ? 'selected' : ''}>နောက်ဆုံး</option>
+            <option value="price_asc" ${state.marketSort === 'price_asc' ? 'selected' : ''}>ဈေးနည်း→များ</option>
+            <option value="price_desc" ${state.marketSort === 'price_desc' ? 'selected' : ''}>ဈေးများ→နည်း</option>
+          </select>
+        </div>
+        <div class="cat-strip">${CATEGORIES.map((c) => `<button class="cat-pill ${state.marketCategory === c ? 'active' : ''}" data-action="select-cat" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+        <div id="ppw-market-grid">${renderMarketplaceGridHtml()}</div>`;
     }
 
     function renderChatListItemsHtml() {
@@ -1823,7 +1937,7 @@
         const subText = r.lastMessageText
           ? r.lastMessageText
           : (isGroup ? `ကြားခံ: ${medUser?.displayName || r.mediatorName || 'Mediator'}` : (unread ? 'မက်ဆေ့ချ်အသစ် ရှိသည်' : 'စာပို့ရန် နှိပ်ပါ'));
-        return `<div class="chat-list-row-wrap"><button class="list-row" style="text-align:left;" data-action="open-chat" data-room-id="${esc(r.id)}"><div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;"><div class="avatar-wrap">${avatarHtml(displayUser)}${pres.online ? '<span class="online-dot"></span>' : ''}</div><div style="min-width:0;"><div style="font-weight:700;display:flex;align-items:center;gap:5px;flex-wrap:wrap;">${titleHtml}</div><div style="font-size:12px;color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:210px;">${esc(subText)}</div></div></div>${unread ? `<span class="badge-red" style="position:static;">${esc(unread)}</span>` : ''}</button><button class="chat-row-more" data-action="open-chat-room-menu" data-room-id="${esc(r.id)}" aria-label="Chat options"><i data-lucide="more-horizontal" style="width:18px;height:18px;"></i></button></div>`;
+        return `<div class="chat-list-row-wrap"><button class="list-row" style="text-align:left;" data-action="open-chat" data-room-id="${esc(r.id)}"><div style="display:flex;align-items:center;gap:13px;min-width:0;flex:1;"><div class="avatar-wrap">${avatarHtml(displayUser)}${pres.online ? '<span class="online-dot"></span>' : ''}</div><div style="min-width:0;flex:1;"><div style="font-weight:700;font-size:16px;display:flex;align-items:center;gap:5px;flex-wrap:wrap;">${titleHtml}</div><div style="font-size:13.5px;color:var(--text-muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:200px;">${esc(subText)}</div></div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0;margin-left:6px;"><span style="font-size:11.5px;color:var(--text-muted);white-space:nowrap;">${esc(fmtTime(r.lastMessageAt || r.createdAt))}</span>${unread ? `<span class="badge-red" style="position:static;">${esc(unread)}</span>` : ''}</div></button><button class="chat-row-more" data-action="open-chat-room-menu" data-room-id="${esc(r.id)}" aria-label="Chat options"><i data-lucide="more-horizontal" style="width:18px;height:18px;"></i></button></div>`;
       }).join('');
     }
 
@@ -1877,7 +1991,7 @@
         <div class="settings-group">
           <button class="settings-item" style="color:#fca5a5;" data-action="logout"><span class="settings-item-left"><span class="settings-icon-box" style="color:#fca5a5;"><i data-lucide="log-out"></i></span><span>ထွက်မည် (Sign Out)</span></span><i data-lucide="chevron-right"></i></button>
         </div>` : `<div class="settings-group" style="padding:12px;"><button class="btn btn-green btn-block" data-action="open-auth"><i data-lucide="log-in"></i> Login / အကောင့်အသစ်ဖွင့်မည်</button></div>`}
-        <div style="text-align:center;font-size:12px;color:var(--text-muted);margin-top:16px;">ဖြေးဖြေး ဝယ် · v7.8</div>
+        <div style="text-align:center;font-size:12px;color:var(--text-muted);margin-top:16px;">ဖြေးဖြေး ဝယ် · v8.0</div>
       </div>`;
     }
 
@@ -2175,7 +2289,7 @@
 
       if (sh === 'menu_drawer') {
         const me = meProfile();
-        return `<div class="sheet-backdrop" data-action="close-sheet"><div class="sheet-panel" data-stop-prop="1"><div class="sheet-handle"></div>${me ? `<div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">${avatarHtml(me, 'avatar ring-green')}<div><div style="font-weight:700;">${esc(me.displayName)}</div><div style="font-size:12px;color:var(--text-muted);">Fri ID: ${esc(me.friId)}</div></div></div>` : ''}<div style="display:flex;flex-direction:column;gap:8px;"><button class="btn btn-soft-green btn-block" data-action="open-rules-sheet"><i data-lucide="book-open-check"></i> စည်းမျဉ်းစည်းကမ်းနှင့် လမ်းညွှန်</button><button class="btn btn-gray btn-block" data-action="toggle-theme"><i data-lucide="${state.lightMode ? 'moon' : 'sun'}"></i> ${state.lightMode ? 'Dark Mode ပြောင်းမည်' : 'Light Mode ပြောင်းမည်'}</button>${me ? `<button class="btn btn-gray btn-block" data-action="open-edit-profile"><i data-lucide="edit-3"></i> Edit Profile & Telegram</button>${isBluemarkAdmin() ? `<button class="btn btn-green btn-block" data-action="open-bluemark-admin"><i data-lucide="shield"></i> Bluemark စီစစ်ရန် (Admin)</button>` : ''}<button class="btn btn-soft-green btn-block" data-action="open-bluemark-apply"><i data-lucide="shield-check"></i> Bluemark လျှောက်ထားရန်</button><button class="btn btn-danger btn-block" data-action="logout"><i data-lucide="log-out"></i> ထွက်မည် (Sign Out)</button>` : `<button class="btn btn-green btn-block" data-action="open-auth"><i data-lucide="log-in"></i> Login / အကောင့်အသစ်ဖွင့်မည်</button>`}<div style="text-align:center;font-size:11.5px;color:var(--text-muted);margin-top:6px;">ဖြေးဖြေး ဝယ် · v7.8</div></div></div></div>`;
+        return `<div class="sheet-backdrop" data-action="close-sheet"><div class="sheet-panel" data-stop-prop="1"><div class="sheet-handle"></div>${me ? `<div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">${avatarHtml(me, 'avatar ring-green')}<div><div style="font-weight:700;">${esc(me.displayName)}</div><div style="font-size:12px;color:var(--text-muted);">Fri ID: ${esc(me.friId)}</div></div></div>` : ''}<div style="display:flex;flex-direction:column;gap:8px;"><button class="btn btn-soft-green btn-block" data-action="open-rules-sheet"><i data-lucide="book-open-check"></i> စည်းမျဉ်းစည်းကမ်းနှင့် လမ်းညွှန်</button><button class="btn btn-gray btn-block" data-action="toggle-theme"><i data-lucide="${state.lightMode ? 'moon' : 'sun'}"></i> ${state.lightMode ? 'Dark Mode ပြောင်းမည်' : 'Light Mode ပြောင်းမည်'}</button>${me ? `<button class="btn btn-gray btn-block" data-action="open-edit-profile"><i data-lucide="edit-3"></i> Edit Profile & Telegram</button>${isBluemarkAdmin() ? `<button class="btn btn-green btn-block" data-action="open-bluemark-admin"><i data-lucide="shield"></i> Bluemark စီစစ်ရန် (Admin)</button>` : ''}<button class="btn btn-soft-green btn-block" data-action="open-bluemark-apply"><i data-lucide="shield-check"></i> Bluemark လျှောက်ထားရန်</button><button class="btn btn-danger btn-block" data-action="logout"><i data-lucide="log-out"></i> ထွက်မည် (Sign Out)</button>` : `<button class="btn btn-green btn-block" data-action="open-auth"><i data-lucide="log-in"></i> Login / အကောင့်အသစ်ဖွင့်မည်</button>`}<div style="text-align:center;font-size:11.5px;color:var(--text-muted);margin-top:6px;">ဖြေးဖြေး ဝယ် · v8.0</div></div></div></div>`;
       }
 
       if (sh === 'create_menu') return `<div class="sheet-backdrop" data-action="close-sheet"><div class="sheet-panel" data-stop-prop="1"><div class="sheet-handle"></div><div style="display:flex;flex-direction:column;gap:8px;"><button class="btn btn-gray btn-block" data-action="open-post-composer"><i data-lucide="image-plus"></i> ပို့စ်တင်မည် (ဓာတ်ပုံ ၆ ပုံအထိ)</button><button class="btn btn-gray btn-block" data-action="open-story-composer"><i data-lucide="sparkles"></i> My Day Story</button><button class="btn btn-green btn-block" data-action="open-listing-composer"><i data-lucide="store"></i> ပစ္စည်းရောင်းမည်</button></div></div></div>`;
@@ -2360,9 +2474,26 @@
     rootEl.addEventListener('pointerup', () => clearTimeout(lpTimer));
     rootEl.addEventListener('pointercancel', () => clearTimeout(lpTimer));
 
+    rootEl.addEventListener('change', (e) => {
+      if (e.target.id === 'ppw-market-sort') {
+        state.marketSort = e.target.value;
+        const box = document.getElementById('ppw-market-grid');
+        if (box) { box.innerHTML = renderMarketplaceGridHtml(); if (window.lucide) window.lucide.createIcons(); }
+      }
+    });
     rootEl.addEventListener('input', (e) => {
       if (e.target.id === 'ppw-chat-input') {
-        state.chatDrafts[e.target.getAttribute('data-room-id')] = e.target.value;
+        const rid = e.target.getAttribute('data-room-id');
+        state.chatDrafts[rid] = e.target.value;
+        if (e.target.value.trim()) setMyTyping(rid); else clearMyTyping();
+      } else if (e.target.id === 'ppw-market-search') {
+        state.marketQuery = e.target.value;
+        const box = document.getElementById('ppw-market-grid');
+        if (box) { box.innerHTML = renderMarketplaceGridHtml(); if (window.lucide) window.lucide.createIcons(); }
+      } else if (e.target.id === 'ppw-market-sort') {
+        state.marketSort = e.target.value;
+        const box = document.getElementById('ppw-market-grid');
+        if (box) { box.innerHTML = renderMarketplaceGridHtml(); if (window.lucide) window.lucide.createIcons(); }
       } else if (e.target.id === 'ppw-chat-search') {
         state.chatSearchQuery = e.target.value;
         const box = document.getElementById('ppw-chat-list-body');
