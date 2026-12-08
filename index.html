@@ -2,7 +2,7 @@
 <html lang="my">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
@@ -58,7 +58,7 @@
       font-family: var(--font-main);
       font-size: 15px; line-height: 1.48;
       -webkit-font-smoothing: antialiased;
-      overscroll-behavior-y: none;
+      overscroll-behavior-y: contain;
     }
     body.scroll-locked { overflow: hidden; height: 100dvh; }
 
@@ -72,7 +72,7 @@
       padding-top: env(safe-area-inset-top, 0px);
     }
 
-    .ppw-header { position: sticky; top: 0; z-index: 30; background: var(--bg-card); border-bottom: 1px solid var(--divider); }
+    .ppw-header { position: sticky; top: 0; z-index: 35; background: var(--bg-card); border-bottom: 1px solid var(--divider); padding-top: env(safe-area-inset-top, 0px); }
     .ppw-header-top { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; gap: 8px; }
     .ppw-brand-left { display: flex; align-items: center; gap: 10px; }
     .menu-btn, .icon-btn {
@@ -428,11 +428,30 @@
     }
     .chat-row-more:active { background: var(--bg-hover); }
     .ppw-offline-bar {
-      position: fixed; top: 0; left: 0; right: 0; z-index: 9500;
-      background: #991b1b; color: #fff; font-size: 12.5px; font-weight: 600;
-      text-align: center; padding: 6px 12px; display: none;
+      position: fixed; top: calc(56px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%);
+      width: 100%; max-width: 430px; z-index: 60;
+      background: rgba(153, 27, 27, 0.96); color: #fff; font-size: 12.5px; font-weight: 600;
+      padding: 8px 12px; display: none; align-items: center; justify-content: space-between; gap: 8px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.45);
     }
-    .ppw-offline-bar.show { display: block; }
+    .ppw-offline-bar.show { display: flex; }
+    .ppw-offline-retry {
+      background: rgba(255,255,255,0.2); color: #fff; border: 1px solid rgba(255,255,255,0.35);
+      border-radius: 999px; padding: 3px 10px; font-size: 12px; font-weight: 700; flex-shrink: 0;
+    }
+    .ppw-ptr {
+      position: fixed; top: calc(62px + env(safe-area-inset-top, 0px)); left: 50%;
+      transform: translate(-50%, -64px); z-index: 25;
+      width: 42px; height: 42px; border-radius: 50%;
+      background: var(--bg-card); border: 1.5px solid var(--brand-green);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.5);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--brand-green); opacity: 0; pointer-events: none;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+    .ppw-ptr.pulling { transition: none; }
+    .ppw-ptr.spinning svg { animation: ppwPtrSpin 0.75s linear infinite; }
+    @keyframes ppwPtrSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
     .ppw-skel-card {
       background: var(--bg-card); margin-bottom: 8px; padding: 14px;
     }
@@ -458,7 +477,8 @@
     <div class="ppw-splash-sub">မြန်မာ လူမှုကွန်ရက်နှင့် အရောင်းအဝယ်</div>
     <div class="ppw-splash-bar"><div class="ppw-splash-bar-fill"></div></div>
   </div>
-  <div id="ppw-offline-bar" class="ppw-offline-bar">အင်တာနက်လိုင်း ပြတ်တောက်နေပါသည် — ပြန်လည်ချိတ်ဆက်နေသည်…</div>
+  <div id="ppw-offline-bar" class="ppw-offline-bar"><span>⚠️ အင်တာနက်လိုင်း ကျနေပါသည် — ပြန်လည်ချိတ်ဆက်နေသည်…</span><button id="ppw-offline-retry" class="ppw-offline-retry" type="button">ပြန်ချိတ်မည်</button></div>
+  <div id="ppw-ptr" class="ppw-ptr" aria-hidden="true"><svg id="ppw-ptr-svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></div>
   <script>
     window.__PPW_SPLASH_START = Date.now();
     window.__PPW_HIDE_SPLASH = function() {
@@ -1365,13 +1385,103 @@
     }
     attachPublicListeners(false);
     bootstrapPublicRest();
-    function syncOfflineBar() {
+    let fbConnected = true;
+    let offlineGraceTimer = null;
+    function syncOfflineBar(immediate = false) {
       const bar = document.getElementById('ppw-offline-bar');
-      if (bar) bar.classList.toggle('show', !navigator.onLine);
+      if (!bar) return;
+      const isDown = !navigator.onLine || !fbConnected;
+      if (!isDown) {
+        clearTimeout(offlineGraceTimer); offlineGraceTimer = null;
+        bar.classList.remove('show');
+        return;
+      }
+      if (immediate || !navigator.onLine) {
+        bar.classList.add('show');
+      } else if (!offlineGraceTimer) {
+        offlineGraceTimer = setTimeout(() => {
+          offlineGraceTimer = null;
+          if (!navigator.onLine || !fbConnected) bar.classList.add('show');
+        }, 2800);
+      }
     }
-    syncOfflineBar();
-    window.addEventListener('offline', syncOfflineBar);
-    window.addEventListener('online', () => { syncOfflineBar(); showToast('အင်တာနက်လိုင်း ပြန်လည်ချိတ်ဆက်ပြီးပါပြီ'); });
+    onValue(ref(db, '.info/connected'), (snap) => {
+      const wasDown = !fbConnected;
+      fbConnected = snap.val() === true;
+      syncOfflineBar(false);
+      if (fbConnected && wasDown) {
+        attachPublicListeners(Boolean(state.authUser));
+        showToast('ဆာဗာနှင့် ပြန်လည်ချိတ်ဆက်ပြီးပါပြီ');
+      }
+    });
+    syncOfflineBar(false);
+    window.addEventListener('offline', () => syncOfflineBar(true));
+    window.addEventListener('online', () => {
+      syncOfflineBar(false);
+      attachPublicListeners(Boolean(state.authUser));
+      bootstrapPublicRest();
+      showToast('အင်တာနက်လိုင်း ပြန်လည်ချိတ်ဆက်ပြီးပါပြီ');
+    });
+    const retryBtn = document.getElementById('ppw-offline-retry');
+    if (retryBtn) {
+      retryBtn.addEventListener('click', () => {
+        showToast('ပြန်လည်ချိတ်ဆက်နေသည်…');
+        attachPublicListeners(Boolean(state.authUser));
+        bootstrapPublicRest();
+      });
+    }
+
+    // Smooth Pull-to-Refresh (curved green arrow below Header, Home Feed top only)
+    let ptrStartY = 0, ptrPulling = false, ptrRefreshing = false, ptrDist = 0;
+    const ptrEl = document.getElementById('ppw-ptr');
+    const ptrSvg = document.getElementById('ppw-ptr-svg');
+    function canStartPtr() {
+      return state.activeTab === 'home' && !state.screenStack.length && !state.openSheet && !state.activeStoryId && !state.lightboxPostId && !state.chatImageViewerUrl && window.scrollY <= 2 && !ptrRefreshing;
+    }
+    window.addEventListener('touchstart', (e) => {
+      if (!canStartPtr() || e.touches.length !== 1) return;
+      ptrStartY = e.touches[0].clientY;
+      ptrPulling = true;
+      ptrDist = 0;
+    }, { passive: true });
+    window.addEventListener('touchmove', (e) => {
+      if (!ptrPulling || !ptrEl) return;
+      const dy = e.touches[0].clientY - ptrStartY;
+      if (dy <= 6 || window.scrollY > 2) {
+        if (ptrDist > 0) { ptrEl.style.opacity = '0'; ptrEl.style.transform = 'translate(-50%, -64px)'; ptrDist = 0; }
+        return;
+      }
+      ptrDist = Math.min(96, dy * 0.55);
+      ptrEl.classList.add('pulling');
+      ptrEl.style.opacity = String(Math.min(1, ptrDist / 48));
+      ptrEl.style.transform = `translate(-50%, ${Math.round(-48 + ptrDist)}px)`;
+      if (ptrSvg) ptrSvg.style.transform = `rotate(${Math.round(ptrDist * 3.8)}deg)`;
+    }, { passive: true });
+    window.addEventListener('touchend', () => {
+      if (!ptrPulling || !ptrEl) return;
+      ptrPulling = false;
+      ptrEl.classList.remove('pulling');
+      if (ptrDist >= 56) {
+        ptrRefreshing = true;
+        ptrEl.classList.add('spinning');
+        ptrEl.style.opacity = '1';
+        ptrEl.style.transform = 'translate(-50%, 14px)';
+        attachPublicListeners(Boolean(state.authUser));
+        bootstrapPublicRest();
+        setTimeout(() => {
+          ptrEl.classList.remove('spinning');
+          ptrEl.style.opacity = '0';
+          ptrEl.style.transform = 'translate(-50%, -64px)';
+          ptrRefreshing = false;
+          ptrDist = 0;
+          showToast('ပိုစ့်အသစ်များ စစ်ဆေးပြီးပါပြီ');
+        }, 780);
+      } else {
+        ptrEl.style.opacity = '0';
+        ptrEl.style.transform = 'translate(-50%, -64px)';
+        ptrDist = 0;
+      }
+    }, { passive: true });
 
     let authedUnsubs = [];
     onAuthStateChanged(auth, async (user) => {
@@ -1482,8 +1592,16 @@
         render(); return 'handled';
       }
       if (state.activeTab !== 'home') { state.activeTab = 'home'; render(); return 'handled'; }
+      const now = Date.now();
+      if (fromPopstate && (!window.__PPW_LAST_EXIT_TAP || (now - window.__PPW_LAST_EXIT_TAP) > 2200)) {
+        window.__PPW_LAST_EXIT_TAP = now;
+        pushNavHistory();
+        showToast('ထွက်ရန် နောက်တစ်ကြိမ် ထပ်နှိပ်ပါ');
+        return 'handled';
+      }
       return 'exit_app';
     };
+    try { window.history.replaceState({ ppwRoot: true }, ''); pushNavHistory(); } catch (_) {}
 
     window.addEventListener('popstate', () => {
       window.PPW_HANDLE_BACK(true);
@@ -1991,7 +2109,7 @@
         <div class="settings-group">
           <button class="settings-item" style="color:#fca5a5;" data-action="logout"><span class="settings-item-left"><span class="settings-icon-box" style="color:#fca5a5;"><i data-lucide="log-out"></i></span><span>ထွက်မည် (Sign Out)</span></span><i data-lucide="chevron-right"></i></button>
         </div>` : `<div class="settings-group" style="padding:12px;"><button class="btn btn-green btn-block" data-action="open-auth"><i data-lucide="log-in"></i> Login / အကောင့်အသစ်ဖွင့်မည်</button></div>`}
-        <div style="text-align:center;font-size:12px;color:var(--text-muted);margin-top:16px;">ဖြေးဖြေး ဝယ် · v8.0</div>
+        <div style="text-align:center;font-size:12px;color:var(--text-muted);margin-top:16px;">ဖြေးဖြေး ဝယ် · v8.1</div>
       </div>`;
     }
 
@@ -2289,7 +2407,7 @@
 
       if (sh === 'menu_drawer') {
         const me = meProfile();
-        return `<div class="sheet-backdrop" data-action="close-sheet"><div class="sheet-panel" data-stop-prop="1"><div class="sheet-handle"></div>${me ? `<div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">${avatarHtml(me, 'avatar ring-green')}<div><div style="font-weight:700;">${esc(me.displayName)}</div><div style="font-size:12px;color:var(--text-muted);">Fri ID: ${esc(me.friId)}</div></div></div>` : ''}<div style="display:flex;flex-direction:column;gap:8px;"><button class="btn btn-soft-green btn-block" data-action="open-rules-sheet"><i data-lucide="book-open-check"></i> စည်းမျဉ်းစည်းကမ်းနှင့် လမ်းညွှန်</button><button class="btn btn-gray btn-block" data-action="toggle-theme"><i data-lucide="${state.lightMode ? 'moon' : 'sun'}"></i> ${state.lightMode ? 'Dark Mode ပြောင်းမည်' : 'Light Mode ပြောင်းမည်'}</button>${me ? `<button class="btn btn-gray btn-block" data-action="open-edit-profile"><i data-lucide="edit-3"></i> Edit Profile & Telegram</button>${isBluemarkAdmin() ? `<button class="btn btn-green btn-block" data-action="open-bluemark-admin"><i data-lucide="shield"></i> Bluemark စီစစ်ရန် (Admin)</button>` : ''}<button class="btn btn-soft-green btn-block" data-action="open-bluemark-apply"><i data-lucide="shield-check"></i> Bluemark လျှောက်ထားရန်</button><button class="btn btn-danger btn-block" data-action="logout"><i data-lucide="log-out"></i> ထွက်မည် (Sign Out)</button>` : `<button class="btn btn-green btn-block" data-action="open-auth"><i data-lucide="log-in"></i> Login / အကောင့်အသစ်ဖွင့်မည်</button>`}<div style="text-align:center;font-size:11.5px;color:var(--text-muted);margin-top:6px;">ဖြေးဖြေး ဝယ် · v8.0</div></div></div></div>`;
+        return `<div class="sheet-backdrop" data-action="close-sheet"><div class="sheet-panel" data-stop-prop="1"><div class="sheet-handle"></div>${me ? `<div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">${avatarHtml(me, 'avatar ring-green')}<div><div style="font-weight:700;">${esc(me.displayName)}</div><div style="font-size:12px;color:var(--text-muted);">Fri ID: ${esc(me.friId)}</div></div></div>` : ''}<div style="display:flex;flex-direction:column;gap:8px;"><button class="btn btn-soft-green btn-block" data-action="open-rules-sheet"><i data-lucide="book-open-check"></i> စည်းမျဉ်းစည်းကမ်းနှင့် လမ်းညွှန်</button><button class="btn btn-gray btn-block" data-action="toggle-theme"><i data-lucide="${state.lightMode ? 'moon' : 'sun'}"></i> ${state.lightMode ? 'Dark Mode ပြောင်းမည်' : 'Light Mode ပြောင်းမည်'}</button>${me ? `<button class="btn btn-gray btn-block" data-action="open-edit-profile"><i data-lucide="edit-3"></i> Edit Profile & Telegram</button>${isBluemarkAdmin() ? `<button class="btn btn-green btn-block" data-action="open-bluemark-admin"><i data-lucide="shield"></i> Bluemark စီစစ်ရန် (Admin)</button>` : ''}<button class="btn btn-soft-green btn-block" data-action="open-bluemark-apply"><i data-lucide="shield-check"></i> Bluemark လျှောက်ထားရန်</button><button class="btn btn-danger btn-block" data-action="logout"><i data-lucide="log-out"></i> ထွက်မည် (Sign Out)</button>` : `<button class="btn btn-green btn-block" data-action="open-auth"><i data-lucide="log-in"></i> Login / အကောင့်အသစ်ဖွင့်မည်</button>`}<div style="text-align:center;font-size:11.5px;color:var(--text-muted);margin-top:6px;">ဖြေးဖြေး ဝယ် · v8.1</div></div></div></div>`;
       }
 
       if (sh === 'create_menu') return `<div class="sheet-backdrop" data-action="close-sheet"><div class="sheet-panel" data-stop-prop="1"><div class="sheet-handle"></div><div style="display:flex;flex-direction:column;gap:8px;"><button class="btn btn-gray btn-block" data-action="open-post-composer"><i data-lucide="image-plus"></i> ပို့စ်တင်မည် (ဓာတ်ပုံ ၆ ပုံအထိ)</button><button class="btn btn-gray btn-block" data-action="open-story-composer"><i data-lucide="sparkles"></i> My Day Story</button><button class="btn btn-green btn-block" data-action="open-listing-composer"><i data-lucide="store"></i> ပစ္စည်းရောင်းမည်</button></div></div></div>`;
@@ -2659,7 +2777,20 @@
         }
         else if (action === 'remove-draft-photo') { state.draftPostPhotos.splice(Number(el.getAttribute('data-idx')), 1); render(); }
         else if (action === 'open-edit-profile') { if (!requireAuth()) return; state.openSheet = 'edit_profile'; render(); }
-        else if (action === 'open-notifications') { if (!requireAuth()) return; pushNavHistory(); state.screenStack.push({ view: 'notifications' }); render(); }
+        else if (action === 'open-notifications') {
+          if (!requireAuth()) return;
+          pushNavHistory();
+          state.screenStack.push({ view: 'notifications' });
+          const ups = {};
+          Object.entries(state.notifications || {}).forEach(([nid, n]) => {
+            if (n && !n.read) {
+              n.read = true;
+              ups[`notifications/${state.authUser.uid}/${nid}/read`] = true;
+            }
+          });
+          if (Object.keys(ups).length) update(ref(db), ups).catch(() => {});
+          render();
+        }
         else if (action === 'open-notif') {
           const nid = el.getAttribute('data-nid');
           const n = state.notifications[nid];
