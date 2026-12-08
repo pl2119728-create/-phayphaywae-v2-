@@ -1,0 +1,19 @@
+{
+  "name": "ဖြေးဖြေး ဝယ် — Phay Phay Wae",
+  "short_name": "ဖြေးဖြေး ဝယ်",
+  "description": "မြန်မာ လူမှုကွန်ရက်နှင့် ဒစ်ဂျစ်တယ်အကောင့် အရောင်းအဝယ် (ကြားခံစနစ်ပါဝင်)",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#18191A",
+  "theme_color": "#242526",
+  "icons": [
+    {
+      "src": "logo.jpg",
+      "sizes": "800x800",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}
