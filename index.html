@@ -2,7 +2,7 @@
 <html lang="my">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
@@ -85,10 +85,10 @@
     .ppw-shell {
       width: 100%; max-width: 430px; min-height: 100dvh; margin: 0 auto;
       background: var(--bg-main); position: relative; display: flex; flex-direction: column;
-      padding-top: env(safe-area-inset-top, 0px);
+      padding-top: 0;
     }
 
-    .ppw-header { position: sticky; top: 0; z-index: 35; background: var(--bg-card); border-bottom: 1px solid var(--divider); }
+    .ppw-header { position: sticky; top: 0; z-index: 35; background: var(--bg-card); border-bottom: 1px solid var(--divider); transform: translateZ(0); will-change: transform; }
     .ppw-header-top { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; gap: 8px; }
     .ppw-brand-left { display: flex; align-items: center; gap: 10px; }
     .menu-btn, .icon-btn {
@@ -172,7 +172,7 @@
     .story-plus { width: 36px; height: 36px; border-radius: 50%; background: var(--brand-green-solid); color: #fff; border: 3px solid var(--bg-hover); display: inline-flex; align-items: center; justify-content: center; margin-bottom: 4px; }
 
     /* Post Card (#242526 + 8px #18191A gap) */
-    .post-card { background-color: var(--bg-card); margin-bottom: 8px; padding: 12px 0 4px; }
+    .post-card { background-color: var(--bg-card); margin-bottom: 8px; padding: 12px 0 4px; contain: layout style; }
     .post-head { display: flex; align-items: center; justify-content: space-between; padding: 0 14px 8px; gap: 10px; }
     .post-author-info { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .post-name { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 5px; }
@@ -488,6 +488,48 @@
       0% { background-position: 200% 0; }
       100% { background-position: -200% 0; }
     }
+  
+    /* === v10.0: Escrow Card, Trust Profile, Market v2, Onboarding, Admin Mod === */
+    .escrow-card { margin: 8px 10px 4px; background: var(--bg-card); border: 1.5px solid rgba(34, 197, 94, 0.55); border-radius: 14px; padding: 10px 12px; flex-shrink: 0; }
+    .escrow-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .escrow-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 10px 0 8px; position: relative; }
+    .escrow-step { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; font-size: 10.5px; color: var(--text-muted); }
+    .escrow-dot { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--divider); background: var(--bg-main); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: var(--text-muted); }
+    .escrow-step.done .escrow-dot { background: var(--brand-green-solid); border-color: var(--brand-green); color: #fff; }
+    .escrow-step.active .escrow-dot { border-color: var(--brand-green); color: var(--brand-green); box-shadow: 0 0 0 3px rgba(34,197,94,0.2); }
+    .escrow-step.done, .escrow-step.active { color: var(--text-main); font-weight: 600; }
+
+    .trust-pill-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .trust-pill { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--brand-green-soft); color: var(--brand-green); border: 1px solid rgba(34,197,94,0.28); }
+    .trust-stats-box { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; background: var(--bg-hover); border-radius: 12px; padding: 10px 8px; text-align: center; }
+    .trust-stat-val { font-size: 16px; font-weight: 700; color: var(--text-main); }
+    .trust-stat-lbl { font-size: 11px; color: var(--text-muted); }
+    .review-card { background: var(--bg-hover); border-radius: 12px; padding: 10px 12px; margin-top: 8px; }
+    .star-btn { font-size: 26px; padding: 4px 6px; color: var(--text-muted); transition: transform 0.1s; }
+    .star-btn.lit { color: #facc15; }
+
+    .plat-badge { position: absolute; top: 7px; right: 7px; padding: 2px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 700; color: #fff; background: rgba(0,0,0,0.72); backdrop-filter: blur(4px); }
+    .plat-tiktok { background: #111827; border: 1px solid #22c55e; color: #4ade80; }
+    .plat-youtube { background: #dc2626; }
+    .plat-facebook { background: #1877F2; }
+    .plat-telegram { background: #0284c7; }
+    .market-filter-row { display: flex; gap: 6px; padding: 0 14px 8px; background: var(--bg-card); overflow-x: auto; scrollbar-width: none; }
+    .market-filter-row::-webkit-scrollbar { display: none; }
+    .filter-chip { flex-shrink: 0; padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--bg-hover); color: var(--text-muted); border: 1px solid transparent; }
+    .filter-chip.active { background: var(--brand-green-soft); color: var(--brand-green); border-color: rgba(34,197,94,0.45); }
+
+    .onboard-overlay { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 120; background: rgba(0,0,0,0.82); display: flex; align-items: center; justify-content: center; padding: 18px; }
+    .onboard-card { width: 100%; max-width: 390px; background: var(--bg-card); border-radius: 22px; padding: 24px 20px 20px; border: 1px solid var(--divider); box-shadow: var(--shadow-md); text-align: center; }
+    .onboard-icon-ring { width: 78px; height: 78px; margin: 0 auto 14px; border-radius: 50%; background: radial-gradient(circle, rgba(34,197,94,0.28), rgba(34,197,94,0.06)); border: 1.5px solid rgba(34,197,94,0.45); display: flex; align-items: center; justify-content: center; color: var(--brand-green); }
+    .onboard-dots { display: flex; justify-content: center; gap: 6px; margin: 16px 0 14px; }
+    .onboard-dot { width: 8px; height: 8px; border-radius: 999px; background: var(--divider); transition: all 0.2s; }
+    .onboard-dot.active { width: 22px; background: var(--brand-green); }
+
+    .admin-kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .admin-kpi { background: var(--bg-hover); border-radius: 12px; padding: 10px 8px; text-align: center; }
+    .scam-alert-tag { display: inline-flex; align-items: center; gap: 4px; background: var(--red); color: #fff; font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+    .banned-banner { background: #7f1d1d; color: #fecaca; padding: 10px 14px; font-size: 13px; text-align: center; font-weight: 600; }
+
   </style>
 </head>
 <body>
@@ -581,6 +623,17 @@
       marketCategory: 'All',
       marketQuery: '',
       marketSort: 'newest',
+      marketPriceRange: 'all',
+      marketVerifiedOnly: false,
+      reviews: {},
+      reports: {},
+      bannedUsers: {},
+      escrowCollapsed: {},
+      reviewTargetUid: null,
+      reviewRating: 5,
+      reportTarget: null,
+      onboardOpen: localStorage.getItem('ppw_onboard_done_v1') !== '1',
+      onboardStep: 0,
       peopleQuery: '',
       chatSearchOpen: false,
       chatSearchQuery: '',
@@ -617,7 +670,7 @@
       toastTimer: null,
       users: {},
       presence: {},
-      feedLimit: 25,
+      feedLimit: 100,
       loaded: { posts: false, listings: false, chats: false },
       loadedChatRooms: {},
       errors: { posts: '', listings: '', chats: '' },
@@ -722,7 +775,7 @@
       return `<span class="bluemark" title="Verified"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 1.5l2.38 1.98 3.09-.24 1.18 2.86 2.86 1.18-.24 3.09L23.25 12l-1.98 2.38.24 3.09-2.86 1.18-1.18 2.86-3.09-.24L12 22.5l-2.38-1.98-3.09.24-1.18-2.86-2.86-1.18.24-3.09L.75 12l1.98-2.38-.24-3.09 2.86-1.18 1.18-2.86 3.09.24L12 1.5z" fill="#1877F2"/><path d="M12 2.4l2.12 1.76 2.75-.21 1.05 2.55 2.55 1.05-.21 2.75L22.02 12l-1.76 2.12.21 2.75-2.55 1.05-1.05 2.55-2.75-.21L12 21.6l-2.12-1.76-2.75.21-1.05-2.55-2.55-1.05.21-2.75L1.98 12l1.76-2.12-.21-2.75 2.55-1.05 1.05-2.55 2.75.21L12 2.4z" fill="rgba(255,255,255,0.12)"/><path d="M8.6 12.3l2.25 2.25 4.85-5.1" stroke="#FFFFFF" stroke-width="2.35" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`;
     }
     function avatarHtml(u, cls = 'avatar', showOnline = false) {
-      const inner = `<div class="${cls}">${u?.avatarUrl ? `<img src="${esc(u.avatarUrl)}" alt="avatar" />` : `<i data-lucide="user"></i>`}</div>`;
+      const inner = `<div class="${cls}">${u?.avatarUrl ? `<img loading="lazy" decoding="async" src="${esc(u.avatarUrl)}" alt="avatar" />` : `<i data-lucide="user"></i>`}</div>`;
       if (showOnline && u?.uid && getPresence(u.uid).online) {
         return `<div class="avatar-wrap">${inner}<span class="online-dot"></span></div>`;
       }
@@ -1453,6 +1506,16 @@
     }
 
     // Smart re-render guard: don't clobber active typing in ANY input/textarea or open form sheet!
+    let isUserScrolling = false;
+    let scrollIdleTimer = null;
+    function markUserScrolling() {
+      isUserScrolling = true;
+      clearTimeout(scrollIdleTimer);
+      scrollIdleTimer = setTimeout(() => { isUserScrolling = false; }, 280);
+    }
+    window.addEventListener('scroll', markUserScrolling, { passive: true });
+    window.addEventListener('touchmove', markUserScrolling, { passive: true });
+
     function safeRender() {
       const activeEl = document.activeElement;
       if (activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA' || activeEl.tagName === 'SELECT')) {
@@ -1462,15 +1525,19 @@
       if (state.openSheet && ['post_composer', 'story_composer', 'listing_composer', 'edit_profile', 'bluemark_apply', 'auth_sheet'].includes(state.openSheet)) {
         return;
       }
+      if (isUserScrolling) {
+        scheduleRender(220);
+        return;
+      }
       render();
     }
     let renderTimer = null;
-    function scheduleRender() {
+    function scheduleRender(delayMs = 90) {
       if (renderTimer) return;
       renderTimer = setTimeout(() => {
         renderTimer = null;
         safeRender();
-      }, 70);
+      }, delayMs);
     }
 
     const FEED_CACHE_KEY = 'ppw_feed_cache_v1';
@@ -1539,12 +1606,12 @@
     function attachPublicListeners(isSignedIn) {
       publicUnsubs.forEach((fn) => { try { fn(); } catch (_) {} });
       publicUnsubs = [];
-      const postQ = isSignedIn ? query(ref(db, 'posts'), limitToLast(state.feedLimit || 25)) : query(ref(db, 'posts'), limitToLast(20));
+      const postQ = isSignedIn ? query(ref(db, 'posts'), limitToLast(state.feedLimit || 100)) : query(ref(db, 'posts'), limitToLast(20));
       const storyQ = query(ref(db, 'stories'), limitToLast(30));
       const listingQ = query(ref(db, 'listings'), limitToLast(40));
       publicUnsubs.push(
         onValue(ref(db, 'users'), (s) => { state.users = s.val() || {}; saveFeedCache(); scheduleRender(); }, () => {}),
-        onValue(ref(db, 'presence'), (s) => { state.presence = s.val() || {}; scheduleRender(); }, () => {}),
+        onValue(ref(db, 'presence'), (s) => { state.presence = s.val() || {}; const tv = topScreen()?.view; if (tv === 'chat' || tv === 'profile' || state.activeTab === 'messages' || state.activeTab === 'people') scheduleRender(160); }, () => {}),
         onValue(postQ, (s) => { state.posts = s.val() || {}; state.loaded.posts = true; state.errors.posts = ''; saveFeedCache(); if (window.__PPW_HIDE_SPLASH) window.__PPW_HIDE_SPLASH(); scheduleRender(); }, (err) => { state.loaded.posts = true; state.errors.posts = friendlyError(err, 'Posts'); scheduleRender(); }),
         onValue(ref(db, 'postReactions'), (s) => { state.postReactions = s.val() || {}; scheduleRender(); }, () => {}),
         onValue(ref(db, 'postComments'), (s) => { state.postComments = s.val() || {}; scheduleRender(); }, () => {}),
@@ -1553,7 +1620,9 @@
       );
       if (isSignedIn) {
         publicUnsubs.push(
-          onValue(ref(db, 'friends'), (s) => { state.allFriends = s.val() || {}; scheduleRender(); }, () => {})
+          onValue(ref(db, 'friends'), (s) => { state.allFriends = s.val() || {}; scheduleRender(); }, () => {}),
+        onValue(ref(db, 'reviews'), (s) => { state.reviews = s.val() || {}; scheduleRender(); }, () => {}),
+        onValue(ref(db, 'bannedUsers'), (s) => { state.bannedUsers = s.val() || {}; scheduleRender(); }, () => {})
         );
       }
     }
@@ -1800,7 +1869,8 @@
           }, () => {}),
           onValue(ref(db, `friendRequests/${user.uid}`), (s) => { state.friendRequests = s.val() || {}; safeRender(); }, () => {}),
           onValue(ref(db, `sentFriendRequests/${user.uid}`), (s) => { state.sentFriendRequests = s.val() || {}; safeRender(); }, () => {}),
-          onValue(ref(db, 'bluemarkApplications'), (s) => { state.bluemarkApps = s.val() || {}; safeRender(); }, () => {})
+          onValue(ref(db, 'bluemarkApplications'), (s) => { state.bluemarkApps = s.val() || {}; safeRender(); }, () => {}),
+          onValue(ref(db, 'reports'), (s) => { state.reports = s.val() || {}; safeRender(); }, () => {})
         );
       }
       render();
@@ -1811,6 +1881,23 @@
       if (!state.authUser) return false;
       if (state.authUser.uid === ADMIN_UID) return true;
       return state.users[state.authUser.uid]?.friId === FOUNDER_FRI_ID;
+    }
+    function isUserBanned(uid) {
+      return Boolean(uid && state.bannedUsers?.[uid]?.banned === true);
+    }
+    function getSellerTrust(uid) {
+      const list = Object.values(state.reviews?.[uid] || {}).filter(Boolean).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      const count = list.length;
+      const avg = count ? (list.reduce((s, r) => s + (Number(r.rating) || 5), 0) / count) : 0;
+      return { count, avg: avg ? avg.toFixed(1) : '—', list };
+    }
+    function platBadgeClass(cat) {
+      const c = String(cat || '').toLowerCase();
+      if (c.includes('tiktok')) return 'plat-tiktok';
+      if (c.includes('youtube')) return 'plat-youtube';
+      if (c.includes('facebook')) return 'plat-facebook';
+      if (c.includes('telegram')) return 'plat-telegram';
+      return '';
     }
     function getSavedPostsMap() {
       if (state.authUser && state.users[state.authUser.uid]?.savedPosts) {
@@ -1928,7 +2015,7 @@
       const shown = isThree ? photos.slice(0, 2) : photos.slice(0, 4);
       const extra = isThree ? 1 : (photos.length > 4 ? photos.length - 4 : 0);
       const gridCnt = isThree ? 2 : Math.min(photos.length, 6);
-      return `<div class="photo-grid cnt-${gridCnt}">${shown.map((url, idx) => `<button class="photo-cell" data-action="open-lightbox" data-post-id="${esc(post.id)}" data-idx="${idx}"><img src="${esc(typeof url === 'string' ? url : url.url)}" />${((isThree && idx === 1) || (!isThree && idx === 3)) && extra > 0 ? `<div class="photo-more-overlay">+${extra}</div>` : ''}</button>`).join('')}</div>`;
+      return `<div class="photo-grid cnt-${gridCnt}">${shown.map((url, idx) => `<button class="photo-cell" data-action="open-lightbox" data-post-id="${esc(post.id)}" data-idx="${idx}"><img loading="lazy" decoding="async" src="${esc(typeof url === 'string' ? url : url.url)}" />${((isThree && idx === 1) || (!isThree && idx === 3)) && extra > 0 ? `<div class="photo-more-overlay">+${extra}</div>` : ''}</button>`).join('')}</div>`;
     }
 
     // Shared Post Card used identically on BOTH Home AND Profile (Zero missing Like/Comment!)
@@ -2045,7 +2132,7 @@
         ${!state.loaded.posts && !shownPosts.length ? [1,2,3].map(() => `<div class="ppw-skel-card"><div class="ppw-skel-row"><div class="ppw-skel-circle ppw-skel-shimmer"></div><div style="flex:1;"><div class="ppw-skel-line ppw-skel-shimmer" style="width:45%;"></div><div class="ppw-skel-line ppw-skel-shimmer" style="width:28%;height:10px;margin-bottom:0;"></div></div></div><div class="ppw-skel-line ppw-skel-shimmer" style="width:92%;"></div><div class="ppw-skel-line ppw-skel-shimmer" style="width:68%;"></div><div class="ppw-skel-box ppw-skel-shimmer"></div></div>`).join('') : ''}
         ${state.errors.posts && !shownPosts.length ? `<div style="margin:10px 14px;padding:18px;background:var(--bg-card);border-radius:12px;text-align:center;color:#f87171;font-size:13.5px;">${esc(state.errors.posts)}<div style="margin-top:10px;"><button class="btn btn-gray btn-sm" data-action="retry-feed">ပြန်စမ်းမည်</button></div></div>` : ''}
         ${shownPosts.map(renderPostCard).join('')}
-        ${state.authUser && Object.keys(state.posts || {}).length >= (state.feedLimit || 25) ? `<div style="padding:12px 14px;text-align:center;"><button class="btn btn-gray btn-block" data-action="load-more-posts">နောက်ထပ် ပိုစ့်များ ကြည့်မည်</button></div>` : ''}`;
+        ${state.authUser && Object.keys(state.posts || {}).length >= (state.feedLimit || 100) ? `<div style="padding:12px 14px;text-align:center;"><button class="btn btn-gray btn-block" data-action="load-more-posts">နောက်ထပ် ပိုစ့်များ ကြည့်မည်</button></div>` : ''}`;
     }
 
     function renderProfile(targetUid) {
@@ -2091,22 +2178,57 @@
         <div class="profile-head-body">
           ${prof.bio ? `<p style="margin:10px 0 0;font-size:14.5px;">${esc(prof.bio)}</p>` : ''}
           ${showTg ? `<div style="margin-top:8px;"><a href="https://t.me/${esc(tgUser)}" target="_blank" rel="noopener noreferrer" style="color:var(--brand-green);font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:5px;"><i data-lucide="send" style="width:14px;height:14px;"></i> @${esc(tgUser)}</a></div>` : ''}
+          ${(() => {
+            const tr = getSellerTrust(uid);
+            const verified = prof?.bluemark?.status === 'approved';
+            const banned = isUserBanned(uid);
+            return `
+              ${banned ? `<div style="margin-top:8px;padding:7px 10px;border-radius:10px;background:#7f1d1d;color:#fecaca;font-size:12.5px;font-weight:600;">🚫 ဤအကောင့်ကို Admin မှ ပိတ်သိမ်းထားပါသည်</div>` : ''}
+              <div class="trust-pill-row">
+                <span class="trust-pill">🛡️ ${tr.count} Deals Done</span>
+                <span class="trust-pill">★ ${tr.avg} Rating (${tr.count})</span>
+                ${verified ? `<span class="trust-pill" style="background:rgba(24,119,242,0.16);color:#60a5fa;border-color:rgba(24,119,242,0.35);">✓ Escrow Verified</span>` : ''}
+              </div>
+              <div class="trust-stats-box">
+                <div><div class="trust-stat-val">${tr.count}</div><div class="trust-stat-lbl">အောင်မြင်ပြီး</div></div>
+                <div><div class="trust-stat-val" style="color:#facc15;">★ ${tr.avg}</div><div class="trust-stat-lbl">Rating</div></div>
+                <div><div class="trust-stat-val">${targetFriendIds.length}</div><div class="trust-stat-lbl">သူငယ်ချင်း</div></div>
+              </div>`;
+          })()}
           <div class="profile-actions-row">
             ${isOwner
               ? `<button class="btn btn-green btn-sm" data-action="open-story-composer"><i data-lucide="plus" style="width:15px;height:15px;"></i> My Day</button>
                  <button class="btn btn-gray btn-sm" data-action="open-edit-profile"><i data-lucide="edit-3" style="width:15px;height:15px;"></i> Edit</button>
                  <button class="btn btn-soft-green btn-sm" data-action="open-bluemark-apply"><i data-lucide="shield-check" style="width:15px;height:15px;"></i> Bluemark</button>`
-              : `<button class="btn ${isAlreadyFriend || isPending ? 'btn-gray' : 'btn-green'} btn-sm" style="grid-column:span 2;" data-action="${isAlreadyFriend ? 'start-dm' : 'add-friend'}" data-uid="${esc(uid)}"><i data-lucide="${isAlreadyFriend ? 'check' : 'user-plus'}" style="width:15px;height:15px;"></i> ${isAlreadyFriend ? 'သူငယ်ချင်း' : isPending ? 'ဖိတ်ခေါ်ပြီး' : 'Add Friend'}</button>
-                 <button class="btn btn-gray btn-sm" data-action="start-dm" data-uid="${esc(uid)}"><i data-lucide="message-circle" style="width:15px;height:15px;"></i> စာပို့</button>`}
+              : `<button class="btn ${isAlreadyFriend || isPending ? 'btn-gray' : 'btn-green'} btn-sm" data-action="${isAlreadyFriend ? 'start-dm' : 'add-friend'}" data-uid="${esc(uid)}"><i data-lucide="${isAlreadyFriend ? 'check' : 'user-plus'}" style="width:15px;height:15px;"></i> ${isAlreadyFriend ? 'သူငယ်ချင်း' : isPending ? 'ဖိတ်ခေါ်ပြီး' : 'Add'}</button>
+                 <button class="btn btn-gray btn-sm" data-action="start-dm" data-uid="${esc(uid)}"><i data-lucide="message-circle" style="width:15px;height:15px;"></i> စာပို့</button>
+                 <button class="btn btn-soft-green btn-sm" data-action="open-review-sheet" data-uid="${esc(uid)}">★ Review</button>`}
           </div>
+          ${!isOwner ? `<button class="btn btn-gray btn-sm" style="margin-top:8px;width:100%;color:#fca5a5;font-size:12px;" data-action="open-report" data-type="user" data-id="${esc(uid)}" data-uid="${esc(uid)}" data-title="${esc(prof.displayName)}"><i data-lucide="flag" style="width:13px;height:13px;"></i> ဤအကောင့်ကို တိုင်ကြားမည် (Report)</button>` : ''}
         </div>
+        ${(() => {
+          const tr = getSellerTrust(uid);
+          return `<section class="fb-friends-section">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong style="font-size:15.5px;">ဝယ်သူများ၏ မှတ်ချက်များ (${tr.count})</strong>
+              ${!isOwner ? `<button style="font-size:12.5px;color:var(--brand-green);font-weight:600;" data-action="open-review-sheet" data-uid="${esc(uid)}">+ Review ရေးမည်</button>` : ''}
+            </div>
+            ${tr.list.length
+              ? tr.list.slice(0, 5).map((rv) => {
+                  const ru = state.users[rv.reviewerUid] || { displayName: 'အသုံးပြုသူ' };
+                  const stars = '★'.repeat(Math.max(1, Math.min(5, Number(rv.rating) || 5)));
+                  return `<div class="review-card"><div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;"><strong>${esc(ru.displayName)} · <span style="color:#facc15;">${stars}</span></strong><span style="color:var(--text-muted);font-size:11px;">${esc(relTime(rv.createdAt))}</span></div>${rv.comment ? `<div style="font-size:13px;margin-top:4px;color:var(--text-main);">${esc(rv.comment)}</div>` : ''}</div>`;
+                }).join('')
+              : `<div style="padding:10px 0 2px;font-size:12.5px;color:var(--text-muted);">ဝယ်သူ Review မရှိသေးပါ။</div>`}
+          </section>`;
+        })()}
         <section class="fb-friends-section">
           <div style="display:flex;justify-content:space-between;align-items:center;">
             <strong style="font-size:16px;">သူငယ်ချင်းများ <span style="color:var(--brand-green);">${targetFriendIds.length}</span></strong>
             <span style="font-size:12px;color:var(--text-muted);">${esc(prof.displayName)} ၏ သူငယ်ချင်းများ</span>
           </div>
           ${sixFriends.length
-            ? `<div class="fb-friends-grid">${sixFriends.map((f) => `<button class="fb-friend-tile" data-action="open-profile" data-uid="${esc(f.uid)}"><div class="fb-friend-photo">${f.avatarUrl ? `<img src="${esc(f.avatarUrl)}" />` : `<i data-lucide="user"></i>`}</div><div class="fb-friend-name" style="display:flex;align-items:center;gap:4px;"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(f.displayName)}</span>${bluemarkHtml(f)}</div></button>`).join('')}</div>`
+            ? `<div class="fb-friends-grid">${sixFriends.map((f) => `<button class="fb-friend-tile" data-action="open-profile" data-uid="${esc(f.uid)}"><div class="fb-friend-photo">${f.avatarUrl ? `<img loading="lazy" decoding="async" src="${esc(f.avatarUrl)}" />` : `<i data-lucide="user"></i>`}</div><div class="fb-friend-name" style="display:flex;align-items:center;gap:4px;"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(f.displayName)}</span>${bluemarkHtml(f)}</div></button>`).join('')}</div>`
             : `<div style="padding:12px 0 4px;font-size:13px;color:var(--text-muted);">သူငယ်ချင်း မရှိသေးပါ။</div>`}
         </section>
         <div>${userPosts.map(renderPostCard).join('')}</div>`;
@@ -2240,7 +2362,35 @@
             </div>
             ${!isMedGroup ? `<button class="btn btn-soft-green btn-sm" data-action="open-mediator-picker" data-room-id="${esc(roomId)}" style="flex-shrink:0;padding:6px 10px;font-size:12px;"><i data-lucide="shield-check" style="width:14px;height:14px;"></i> ကြားခံ</button>` : ''}
           </div>
-          ${isMedGroup ? `<div style="background:var(--brand-green-soft);border-bottom:1px solid var(--divider);padding:8px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;"><div style="min-width:0;"><strong style="color:var(--brand-green);">🛡️ ကြားခံ: ${esc(medUser?.displayName || room.mediatorName || 'Mediator')}</strong><div style="font-size:11px;color:#fde047;">ဝန်ဆောင်ခ 10% (ဝယ်သူ 5% + ရောင်းသူ 5%)</div>${medTg ? `<div style="color:var(--text-main);">Telegram: @${esc(medTg)}</div>` : '<div style="color:var(--text-muted);">Telegram မထည့်ထားပါ</div>'}</div>${medTg ? `<a href="https://t.me/${esc(medTg)}" target="_blank" rel="noopener noreferrer" class="btn btn-green btn-sm" style="flex-shrink:0;text-decoration:none;"><i data-lucide="send" style="width:13px;height:13px;"></i> Telegram စာပို့</a>` : ''}</div>` : ''}
+          ${isMedGroup ? (() => {
+            const escData = room.escrow || { step: 0, amount: 0 };
+            const step = Math.max(0, Math.min(3, Number(escData.step) || 0));
+            const stepsLbl = ['ညှိနှိုင်း', 'ငွေလွှဲပြီး', 'အကောင့်စစ်', 'ပြီးဆုံး'];
+            const canControl = state.authUser && (state.authUser.uid === room.mediatorUid || isBluemarkAdmin());
+            const collapsed = Boolean(state.escrowCollapsed[roomId]);
+            return `<div class="escrow-card">
+              <div class="escrow-head">
+                <div style="min-width:0;">
+                  <div style="font-size:12.5px;font-weight:700;color:var(--brand-green);">🛡️ ကြားခံ Escrow · ${esc(stepsLbl[step])}</div>
+                  <div style="font-size:11px;color:var(--text-muted);">ကြားခံ: ${esc(medUser?.displayName || room.mediatorName || 'Mediator')} · 10% (5%/5%)</div>
+                </div>
+                <div style="text-align:right;flex-shrink:0;display:flex;align-items:center;gap:6px;">
+                  ${escData.amount ? `<strong style="color:var(--brand-green);font-size:13px;">${esc(fmtMmk(escData.amount))}</strong>` : ''}
+                  <button type="button" class="btn btn-gray btn-sm" style="padding:4px 8px;font-size:11px;" data-action="toggle-escrow-card" data-room-id="${esc(roomId)}">${collapsed ? 'ဖွင့်' : 'ခေါက်'}</button>
+                </div>
+              </div>
+              ${collapsed ? '' : `
+              <div class="escrow-steps">
+                ${stepsLbl.map((lbl, idx) => `<div class="escrow-step ${idx < step ? 'done' : idx === step ? 'active' : ''}"><div class="escrow-dot">${idx < step || (idx === 3 && step === 3) ? '✓' : (idx + 1)}</div><span>${lbl}</span></div>`).join('')}
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                ${canControl && step < 3 ? `<button type="button" class="btn btn-green btn-sm" style="flex:1;" data-action="advance-escrow-step" data-room-id="${esc(roomId)}">✓ ${esc(stepsLbl[step + 1])} သို့ တင်မည်</button>` : ''}
+                ${canControl ? `<button type="button" class="btn btn-gray btn-sm" data-action="set-escrow-amount" data-room-id="${esc(roomId)}">💰 ဈေးထည့်</button>` : ''}
+                ${step === 3 && otherUid ? `<button type="button" class="btn btn-green btn-sm" style="flex:1;" data-action="open-review-sheet" data-uid="${esc(otherUid)}">★ ရောင်းသူကို Rating ပေးမည်</button>` : ''}
+                ${medTg ? `<a href="https://t.me/${esc(medTg)}" target="_blank" rel="noopener noreferrer" class="btn btn-soft-green btn-sm" style="text-decoration:none;"><i data-lucide="send" style="width:12px;height:12px;"></i> TG</a>` : ''}
+              </div>`}
+            </div>`;
+          })() : ''}
           <div class="chat-messages" id="ppw-chat-messages">${renderChatMessagesHtml(roomId)}</div>
           <div id="ppw-chat-typing" class="chat-typing-bar ${getTypingText(roomId) ? 'show' : ''}">${esc(getTypingText(roomId))}</div>
           <div id="ppw-chat-reply-bar" class="chat-reply-bar" style="display:${state.chatReplyMsg ? 'flex' : 'none'};"></div>
@@ -2289,7 +2439,13 @@
       const q = (state.marketQuery || '').trim().toLowerCase();
       let items = Object.values(state.listings || {}).filter((l) => {
         if (!l) return false;
+        if (isUserBanned(l.sellerUid)) return false;
         if (state.marketCategory !== 'All' && l.category !== state.marketCategory) return false;
+        if (state.marketVerifiedOnly && state.users[l.sellerUid]?.bluemark?.status !== 'approved') return false;
+        const p = Number(l.priceMmk) || 0;
+        if (state.marketPriceRange === 'under100k' && p > 100000) return false;
+        if (state.marketPriceRange === '100k_500k' && (p < 100000 || p > 500000)) return false;
+        if (state.marketPriceRange === 'over500k' && p < 500000) return false;
         if (q) {
           const hay = `${l.title || ''} ${l.category || ''} ${l.location || ''} ${l.description || ''}`.toLowerCase();
           if (!hay.includes(q)) return false;
@@ -2301,8 +2457,12 @@
       else items.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
       if (!state.loaded.listings && !items.length) return `<div style="padding:28px;text-align:center;color:var(--text-muted);">ပစ္စည်းစာရင်းများ ဖွင့်နေပါသည်…</div>`;
       if (state.errors.listings && !items.length) return `<div style="padding:28px;text-align:center;color:#f87171;">${esc(state.errors.listings)}</div>`;
-      if (!items.length) return `<div style="padding:28px;text-align:center;color:var(--text-muted);">${q ? 'ရှာဖွေမှုနှင့် ကိုက်ညီသော ပစ္စည်း မတွေ့ပါ။' : 'ပစ္စည်းစာရင်း မရှိသေးပါ။'}</div>`;
-      return `<div class="market-grid">${items.map((l) => `<button class="listing-card" data-action="open-listing" data-id="${esc(l.id)}"><div class="listing-thumb">${l.photoUrl ? `<img loading="lazy" decoding="async" src="${esc(l.photoUrl)}" />` : `<span>${esc(l.category)}</span>`}<span class="listing-status-tag">${l.status === 'sold' ? 'ရောင်းပြီး' : 'ရောင်းရန်'}</span></div><div class="listing-body"><div class="listing-price">${esc(fmtMmk(l.priceMmk))}</div><div class="listing-title">${esc(l.title)}</div><div class="listing-loc"><i data-lucide="map-pin"></i> ${esc(l.location || 'မြန်မာ')}</div></div></button>`).join('')}</div>`;
+      if (!items.length) return `<div style="padding:28px;text-align:center;color:var(--text-muted);">${q || state.marketVerifiedOnly || state.marketPriceRange !== 'all' ? 'ရွေးထားသော Filter နှင့် ကိုက်ညီသော ပစ္စည်း မတွေ့ပါ။' : 'ပစ္စည်းစာရင်း မရှိသေးပါ။'}</div>`;
+      return `<div class="market-grid">${items.map((l) => {
+        const sObj = state.users[l.sellerUid];
+        const tr = getSellerTrust(l.sellerUid);
+        return `<button class="listing-card" data-action="open-listing" data-id="${esc(l.id)}"><div class="listing-thumb">${l.photoUrl ? `<img loading="lazy" decoding="async" src="${esc(l.photoUrl)}" />` : `<span>${esc(l.category)}</span>`}<span class="listing-status-tag">${l.status === 'sold' ? 'ရောင်းပြီး' : 'ရောင်းရန်'}</span><span class="plat-badge ${platBadgeClass(l.category)}">${esc(l.category || 'Account')}</span></div><div class="listing-body"><div class="listing-price">${esc(fmtMmk(l.priceMmk))}</div><div class="listing-title">${esc(l.title)}</div><div class="listing-loc" style="justify-content:space-between;"><span style="display:inline-flex;align-items:center;gap:3px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${bluemarkHtml(sObj)} ${esc(l.location || 'မြန်မာ')}</span>${tr.count ? `<span style="color:#facc15;font-weight:700;flex-shrink:0;">★${tr.avg}</span>` : ''}</div></div></button>`;
+      }).join('')}</div>`;
     }
 
     function renderMarketplace() {
@@ -2320,6 +2480,13 @@
           </select>
         </div>
         <div class="cat-strip">${CATEGORIES.map((c) => `<button class="cat-pill ${state.marketCategory === c ? 'active' : ''}" data-action="select-cat" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+        <div class="market-filter-row">
+          <button class="filter-chip ${state.marketVerifiedOnly ? 'active' : ''}" data-action="toggle-market-verified">✓ Bluemark သီးသန့်</button>
+          <button class="filter-chip ${state.marketPriceRange === 'all' ? 'active' : ''}" data-action="set-market-price" data-range="all">ဈေးအားလုံး</button>
+          <button class="filter-chip ${state.marketPriceRange === 'under100k' ? 'active' : ''}" data-action="set-market-price" data-range="under100k">100K အောက်</button>
+          <button class="filter-chip ${state.marketPriceRange === '100k_500k' ? 'active' : ''}" data-action="set-market-price" data-range="100k_500k">100K–500K</button>
+          <button class="filter-chip ${state.marketPriceRange === 'over500k' ? 'active' : ''}" data-action="set-market-price" data-range="over500k">500K အထက်</button>
+        </div>
         <div id="ppw-market-grid">${renderMarketplaceGridHtml()}</div>`;
     }
 
@@ -2411,17 +2578,18 @@
         <div class="settings-group">
           <button class="settings-item" data-action="open-saved-posts"><span class="settings-item-left"><span class="settings-icon-box"><i data-lucide="bookmark"></i></span><span>သိမ်းဆည်းထားသော ပို့စ်များ (Saved)</span></span><span style="color:var(--brand-green);font-size:13px;">${savedCount}</span></button>
           <button class="settings-item" data-action="open-rules-sheet"><span class="settings-item-left"><span class="settings-icon-box"><i data-lucide="book-open-check"></i></span><span>စည်းမျဉ်းစည်းကမ်းနှင့် လမ်းညွှန်</span></span><i data-lucide="chevron-right"></i></button>
+          <button class="settings-item" data-action="open-onboarding"><span class="settings-item-left"><span class="settings-icon-box"><i data-lucide="shield-check"></i></span><span>ကြားခံစနစ် လမ်းညွှန် (Welcome Guide)</span></span><i data-lucide="chevron-right"></i></button>
           <button class="settings-item" data-action="toggle-theme"><span class="settings-item-left"><span class="settings-icon-box"><i data-lucide="${state.lightMode ? 'moon' : 'sun'}"></i></span><span>${state.lightMode ? 'Dark Mode ပြောင်းမည်' : 'Light Mode ပြောင်းမည်'}</span></span><i data-lucide="chevron-right"></i></button>
         </div>
         ${me ? `<div class="settings-group">
           <button class="settings-item" data-action="open-edit-profile"><span class="settings-item-left"><span class="settings-icon-box"><i data-lucide="edit-3"></i></span><span>Edit Profile & Telegram</span></span><i data-lucide="chevron-right"></i></button>
-          ${isBluemarkAdmin() ? `<button class="settings-item" data-action="open-bluemark-admin"><span class="settings-item-left"><span class="settings-icon-box"><i data-lucide="shield"></i></span><span>Bluemark စီစစ်ရန် (Admin)</span></span><i data-lucide="chevron-right"></i></button>` : ''}
+          ${isBluemarkAdmin() ? `<button class="settings-item" data-action="open-bluemark-admin"><span class="settings-item-left"><span class="settings-icon-box"><i data-lucide="shield"></i></span><span>Bluemark စီစစ်ရန် (Admin)</span></span><i data-lucide="chevron-right"></i></button><button class="settings-item" data-action="open-admin-mod"><span class="settings-item-left"><span class="settings-icon-box" style="color:#f87171;"><i data-lucide="alert-triangle"></i></span><span>Admin Moderation & Scam Reports</span></span><span style="color:#f87171;font-size:12.5px;font-weight:700;">${Object.values(state.reports || {}).filter((r) => r && r.status === 'pending').length}</span></button>` : ''}
           <button class="settings-item" data-action="open-bluemark-apply"><span class="settings-item-left"><span class="settings-icon-box"><i data-lucide="shield-check"></i></span><span>Bluemark လျှောက်ထားရန်</span></span><i data-lucide="chevron-right"></i></button>
         </div>
         <div class="settings-group">
           <button class="settings-item" style="color:#fca5a5;" data-action="logout"><span class="settings-item-left"><span class="settings-icon-box" style="color:#fca5a5;"><i data-lucide="log-out"></i></span><span>ထွက်မည် (Sign Out)</span></span><i data-lucide="chevron-right"></i></button>
         </div>` : `<div class="settings-group" style="padding:12px;"><button class="btn btn-green btn-block" data-action="open-auth"><i data-lucide="log-in"></i> Login / အကောင့်အသစ်ဖွင့်မည်</button></div>`}
-        <div style="text-align:center;font-size:12px;color:var(--text-muted);margin-top:16px;">ဖြေးဖြေး ဝယ် · v9.4</div>
+        <div style="text-align:center;font-size:12px;color:var(--text-muted);margin-top:16px;">ဖြေးဖြေး ဝယ် · v10.1</div>
       </div>`;
     }
 
@@ -2657,8 +2825,32 @@
         const l = state.listings[state.selectedListingId];
         if (!l) return '';
         const seller = state.users[l.sellerUid];
+        const tr = getSellerTrust(l.sellerUid);
         const isMine = state.authUser && l.sellerUid === state.authUser.uid;
-        return `<div class="sheet-backdrop" data-action="close-sheet"><div class="sheet-panel" data-stop-prop="1"><div class="sheet-handle"></div>${l.photoUrl ? `<img src="${esc(l.photoUrl)}" style="width:100%;max-height:220px;object-fit:cover;border-radius:12px;margin-bottom:10px;" />` : ''}<div style="font-size:18px;font-weight:700;">${esc(l.title)}</div><div style="color:var(--brand-green);font-size:17px;font-weight:700;margin:4px 0;">${esc(fmtMmk(l.priceMmk))}</div><div style="font-size:13px;color:var(--text-muted);margin-bottom:8px;">${esc(l.category)} · ${esc(l.location || 'မြန်မာ')} · ${l.status === 'sold' ? 'ရောင်းပြီး' : 'ရောင်းရန်'}</div><p style="font-size:14px;margin:0 0 12px;">${esc(l.description || '')}</p><div style="font-size:12px;color:var(--text-muted);margin-bottom:12px;">App သည် ငွေလက်ခံထိန်းသိမ်းခြင်း (Escrow) မပြုလုပ်ပါ။</div>${isMine ? `<button class="btn btn-green btn-block" data-action="toggle-sold" data-id="${esc(l.id)}">${l.status === 'sold' ? 'ပြန်ရောင်းမည် (Active)' : 'ရောင်းပြီးပါပြီ (Sold)'}</button>` : `<button class="btn btn-green btn-block" data-action="start-dm" data-uid="${esc(l.sellerUid)}"><i data-lucide="message-circle"></i> Message Seller (${esc(seller?.displayName || 'ရောင်းသူ')})</button>`}</div></div>`;
+        return `<div class="sheet-backdrop" data-action="close-sheet"><div class="sheet-panel" data-stop-prop="1"><div class="sheet-handle"></div>${l.photoUrl ? `<img src="${esc(l.photoUrl)}" style="width:100%;max-height:220px;object-fit:cover;border-radius:12px;margin-bottom:10px;" />` : ''}<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;"><span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--brand-green-soft);color:var(--brand-green);">${esc(l.category)}</span><span style="font-size:12px;color:var(--text-muted);">${esc(l.location || 'မြန်မာ')} · ${l.status === 'sold' ? 'ရောင်းပြီး' : 'ရောင်းရန်'}</span></div><div style="font-size:18px;font-weight:700;">${esc(l.title)}</div><div style="color:var(--brand-green);font-size:18px;font-weight:700;margin:4px 0 8px;">${esc(fmtMmk(l.priceMmk))}</div><button type="button" data-action="open-profile" data-uid="${esc(l.sellerUid)}" style="width:100%;display:flex;align-items:center;justify-content:space-between;background:var(--bg-hover);padding:9px 11px;border-radius:12px;margin-bottom:10px;text-align:left;"><div style="display:flex;align-items:center;gap:9px;min-width:0;">${avatarHtml(seller)}<div style="min-width:0;"><div style="font-weight:700;font-size:13.5px;display:flex;align-items:center;gap:4px;">${esc(seller?.displayName || 'ရောင်းသူ')} ${bluemarkHtml(seller)}</div><div style="font-size:11.5px;color:var(--text-muted);">🛡️ ${tr.count} Deals · ★ ${tr.avg}</div></div></div><i data-lucide="chevron-right" style="width:16px;height:16px;"></i></button><p style="font-size:14px;margin:0 0 12px;white-space:pre-wrap;">${esc(l.description || '')}</p>${isMine ? `<button class="btn btn-green btn-block" data-action="toggle-sold" data-id="${esc(l.id)}">${l.status === 'sold' ? 'ပြန်ရောင်းမည် (Active)' : 'ရောင်းပြီးပါပြီ (Sold)'}</button>` : `<div style="display:flex;flex-direction:column;gap:8px;"><button class="btn btn-green btn-block" data-action="buy-with-mediator" data-uid="${esc(l.sellerUid)}" data-id="${esc(l.id)}"><i data-lucide="shield-check"></i> ကြားခံဖြင့် ဝယ်မည် (Buy with Mediator)</button><div style="display:grid;grid-template-columns:1fr auto;gap:8px;"><button class="btn btn-gray btn-sm" data-action="start-dm" data-uid="${esc(l.sellerUid)}"><i data-lucide="message-circle" style="width:14px;height:14px;"></i> ရောင်းသူကို စာပို့မည်</button><button class="btn btn-gray btn-sm" style="color:#fca5a5;" data-action="open-report" data-type="listing" data-id="${esc(l.id)}" data-uid="${esc(l.sellerUid)}" data-title="${esc(l.title)}"><i data-lucide="flag" style="width:14px;height:14px;"></i> Report</button></div></div>`}</div></div>`;
+      }
+
+      if (sh === 'review_sheet' && state.reviewTargetUid) {
+        const target = state.users[state.reviewTargetUid] || { displayName: 'ရောင်းသူ' };
+        const curStars = Math.max(1, Math.min(5, Number(state.reviewRating) || 5));
+        return `<div class="sheet-backdrop" data-action="close-sheet"><div class="sheet-panel" data-stop-prop="1"><div class="sheet-handle"></div><strong style="display:block;font-size:17px;margin-bottom:6px;">★ ရောင်းသူကို Rating ပေးမည်</strong><div style="font-size:13px;color:var(--text-muted);margin-bottom:10px;">${esc(target.displayName)} နှင့် အရောင်းအဝယ် အတွေ့အကြုံကို မျှဝေပါ</div><div style="display:flex;justify-content:center;gap:4px;margin-bottom:12px;">${[1,2,3,4,5].map((n) => `<button type="button" class="star-btn ${n <= curStars ? 'lit' : ''}" data-action="set-review-star" data-star="${n}">★</button>`).join('')}</div><form data-form="review-form"><div class="field-group"><label class="field-label">မှတ်ချက် (Review)</label><textarea class="field-textarea" name="comment" maxlength="300" placeholder="ဥပမာ - ကြားခံနဲ့ မြန်မြန်ဆန်ဆန် အဆင်ပြေပါတယ်..."></textarea></div><button class="btn btn-green btn-block" type="submit">Review တင်မည်</button></form></div></div>`;
+      }
+
+      if (sh === 'report_sheet' && state.reportTarget) {
+        const rt = state.reportTarget;
+        return `<div class="sheet-backdrop" data-action="close-sheet"><div class="sheet-panel" data-stop-prop="1"><div class="sheet-handle"></div><strong style="display:block;font-size:17px;color:#f87171;margin-bottom:6px;">🚩 တိုင်ကြားမည် (Scam Report)</strong><div style="font-size:12.5px;color:var(--text-muted);margin-bottom:10px;">ပစ်မှတ်: ${esc(rt.title || rt.type)}</div><form data-form="report-form"><div class="field-group"><label class="field-label">အကြောင်းအရင်း</label><select class="field-select" name="reason"><option value="လိမ်လည်ရန် ကြိုးစားခြင်း (Scam)">လိမ်လည်ရန် ကြိုးစားခြင်း (Scam)</option><option value="အကောင့်အတု / ပုံအတု">အကောင့်အတု / ပုံအတု</option><option value="ကြားခံမသုံးဘဲ ငွေကြိုတောင်းခြင်း">ကြားခံမသုံးဘဲ ငွေကြိုတောင်းခြင်း</option><option value="မသင့်လျော်သော အကြောင်းအရာ">မသင့်လျော်သော အကြောင်းအရာ</option></select></div><div class="field-group"><label class="field-label">အသေးစိတ် ရှင်းပြချက် *</label><textarea class="field-textarea" name="details" required maxlength="500" placeholder="ဖြစ်ပွားပုံအသေးစိတ် ရေးသားပေးပါ..."></textarea></div><button class="btn btn-danger btn-block" type="submit">Admin ဆီ တိုင်ကြားမည်</button></form></div></div>`;
+      }
+
+      if (sh === 'admin_mod' && isBluemarkAdmin()) {
+        const allReports = Object.values(state.reports || {}).filter(Boolean).sort((a, b) => ((a.status === 'pending' ? 0 : 1) - (b.status === 'pending' ? 0 : 1)) || ((b.createdAt || 0) - (a.createdAt || 0)));
+        const pendingCnt = allReports.filter((r) => r.status === 'pending').length;
+        const verifiedCnt = Object.values(state.users || {}).filter((u) => u?.bluemark?.status === 'approved').length;
+        const bannedList = Object.entries(state.bannedUsers || {}).filter(([, v]) => v?.banned === true);
+        return `<div class="sheet-backdrop" data-action="close-sheet"><div class="sheet-panel" data-stop-prop="1"><div class="sheet-handle"></div><strong style="display:block;font-size:17px;margin-bottom:10px;">🛡️ Admin Moderation Dashboard</strong><div class="admin-kpi-grid"><div class="admin-kpi"><div style="font-size:18px;font-weight:700;color:#f87171;">${pendingCnt}</div><div style="font-size:11px;color:var(--text-muted);">Pending Reports</div></div><div class="admin-kpi"><div style="font-size:18px;font-weight:700;color:var(--brand-green);">${verifiedCnt}</div><div style="font-size:11px;color:var(--text-muted);">Verified Sellers</div></div><div class="admin-kpi"><div style="font-size:18px;font-weight:700;color:#fca5a5;">${bannedList.length}</div><div style="font-size:11px;color:var(--text-muted);">Banned</div></div></div><div style="max-height:55vh;overflow-y:auto;">${allReports.length ? allReports.map((r) => {
+          const repUser = state.users[r.reporterUid] || { displayName: 'User' };
+          const tgtUser = r.targetUid ? (state.users[r.targetUid] || { displayName: r.targetUid }) : null;
+          return `<div style="background:var(--bg-hover);border-radius:12px;padding:10px 12px;margin-bottom:8px;border-left:3px solid ${r.status === 'pending' ? 'var(--red)' : 'var(--divider)'};"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px;"><span class="scam-alert-tag">${esc(r.status === 'pending' ? 'SCAM ALERT' : r.status.toUpperCase())}</span><span style="font-size:11px;color:var(--text-muted);">${esc(relTime(r.createdAt))}</span></div><div style="font-weight:700;font-size:13.5px;margin-top:5px;">${esc(r.reason)}</div><div style="font-size:12px;color:var(--text-muted);margin-top:2px;">Target: ${esc(tgtUser?.displayName || r.targetTitle || r.targetId)} · By: ${esc(repUser.displayName)}</div><div style="font-size:12.5px;margin-top:5px;">${esc(r.details || '')}</div><div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;">${r.targetUid ? `<button class="btn btn-danger btn-sm" style="flex:1;" data-action="admin-ban-user" data-uid="${esc(r.targetUid)}" data-report-id="${esc(r.id)}">🚫 Ban User</button>` : ''}${r.targetType === 'post' && r.targetId ? `<button class="btn btn-gray btn-sm" data-action="admin-del-target" data-type="post" data-id="${esc(r.targetId)}" data-report-id="${esc(r.id)}">🗑️ Del Post</button>` : ''}${r.targetType === 'listing' && r.targetId ? `<button class="btn btn-gray btn-sm" data-action="admin-del-target" data-type="listing" data-id="${esc(r.targetId)}" data-report-id="${esc(r.id)}">🗑️ Del Listing</button>` : ''}<button class="btn btn-gray btn-sm" data-action="admin-dismiss-report" data-report-id="${esc(r.id)}">Dismiss</button></div></div>`;
+        }).join('') : '<div style="padding:18px 0;text-align:center;color:var(--text-muted);font-size:13px;">Scam Report မရှိသေးပါ။</div>'}${bannedList.length ? `<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--divider);"><strong style="font-size:13.5px;display:block;margin-bottom:6px;">🚫 Banned Accounts (${bannedList.length})</strong>${bannedList.map(([buid]) => `<div class="list-row" style="background:var(--bg-hover);border-radius:10px;margin-bottom:6px;"><span>${esc(state.users[buid]?.displayName || buid)}</span><button class="btn btn-soft-green btn-sm" data-action="admin-unban-user" data-uid="${esc(buid)}">Unban</button></div>`).join('')}</div>` : ''}</div></div></div>`;
       }
 
       if (sh === 'chat_room_menu' && state.chatMenuRoomId) {
@@ -2691,7 +2883,7 @@
       if (sh === 'post_menu' && state.postMenuId) {
         const post = state.posts[state.postMenuId];
         const canDelete = state.authUser && post && (post.authorUid === state.authUser.uid || isBluemarkAdmin());
-        return `<div class="sheet-backdrop" data-action="close-sheet"><div class="sheet-panel" data-stop-prop="1"><div class="sheet-handle"></div><div style="display:flex;flex-direction:column;gap:8px;"><button class="btn btn-gray btn-block" data-action="save-post" data-post-id="${esc(state.postMenuId)}"><i data-lucide="bookmark"></i> ${isPostSaved(state.postMenuId) ? 'သိမ်းထားသည်ကို ဖျက်မည်' : 'ပို့စ်သိမ်းမည်'}</button><button class="btn btn-gray btn-block" data-action="copy-link"><i data-lucide="link"></i> လင့်ခ်ကူးမည်</button>${canDelete ? `<button class="btn btn-danger btn-block" data-action="delete-post" data-post-id="${esc(state.postMenuId)}"><i data-lucide="trash-2"></i> ပို့စ်ဖျက်မည်</button>` : ''}</div></div></div>`;
+        return `<div class="sheet-backdrop" data-action="close-sheet"><div class="sheet-panel" data-stop-prop="1"><div class="sheet-handle"></div><div style="display:flex;flex-direction:column;gap:8px;"><button class="btn btn-gray btn-block" data-action="save-post" data-post-id="${esc(state.postMenuId)}"><i data-lucide="bookmark"></i> ${isPostSaved(state.postMenuId) ? 'သိမ်းထားသည်ကို ဖျက်မည်' : 'ပို့စ်သိမ်းမည်'}</button><button class="btn btn-gray btn-block" data-action="copy-link"><i data-lucide="link"></i> လင့်ခ်ကူးမည်</button>${post && (!state.authUser || post.authorUid !== state.authUser.uid) ? `<button class="btn btn-gray btn-block" style="color:#fca5a5;" data-action="open-report" data-type="post" data-id="${esc(state.postMenuId)}" data-uid="${esc(post.authorUid)}" data-title="${esc((post.text || 'Post').slice(0, 40))}"><i data-lucide="flag"></i> ဤပို့စ်ကို တိုင်ကြားမည် (Report)</button>` : ''}${canDelete ? `<button class="btn btn-danger btn-block" data-action="delete-post" data-post-id="${esc(state.postMenuId)}"><i data-lucide="trash-2"></i> ပို့စ်ဖျက်မည်</button>` : ''}</div></div></div>`;
       }
 
       if (sh === 'edit_profile') {
@@ -2874,13 +3066,35 @@
       }, { passive: true });
     }
 
+    function renderOnboarding() {
+      if (!state.onboardOpen) return '';
+      const slides = [
+        { icon: 'shield-check', title: 'လုံခြုံစိတ်ချရသော ဒစ်ဂျစ်တယ်ဈေးကွက်', desc: 'Facebook Page, TikTok နှင့် YouTube အကောင့်များကို လိမ်လည်မှုကင်းစွာ တိုက်ရိုက် ရှာဖွေဝယ်ယူနိုင်ပါသည်။' },
+        { icon: 'users', title: '10% ကြားခံစနစ် (Mediator Protection)', desc: 'ဝယ်သူ 5% နှင့် ရောင်းသူ 5% မျှဝေပေးချေပြီး Verified ကြားခံများမှ ငွေနှင့်အကောင့်ကို လုံခြုံစွာ စစ်ဆေးလွှဲပြောင်းပေးပါသည်။' },
+        { icon: 'award', title: 'အဆင့် ၄ ဆင့် Escrow & Seller Rating', desc: 'ညှိနှိုင်း → ငွေလွှဲ → အကောင့်စစ် → ပြီးဆုံး အဆင့်လိုက် စစ်ဆေးနိုင်ပြီး ယုံကြည်ရသော ရောင်းသူများကို Rating ကြည့်ရှုနိုင်ပါသည်။' }
+      ];
+      const idx = Math.max(0, Math.min(2, state.onboardStep || 0));
+      const sl = slides[idx];
+      return `<div class="onboard-overlay"><div class="onboard-card">
+        <div class="onboard-icon-ring"><i data-lucide="${sl.icon}" style="width:36px;height:36px;"></i></div>
+        <div style="font-size:19px;font-weight:700;margin-bottom:8px;">${sl.title}</div>
+        <div style="font-size:13.5px;color:var(--text-muted);line-height:1.55;">${sl.desc}</div>
+        <div class="onboard-dots">${slides.map((_, i) => `<span class="onboard-dot ${i === idx ? 'active' : ''}"></span>`).join('')}</div>
+        <div style="display:flex;gap:8px;">
+          ${idx < 2 ? `<button type="button" class="btn btn-gray" style="flex:1;" data-action="close-onboarding">ကျော်မည်</button><button type="button" class="btn btn-green" style="flex:2;" data-action="next-onboarding">ရှေ့ဆက်မည် →</button>` : `<button type="button" class="btn btn-green btn-block" data-action="close-onboarding">စတင်အသုံးပြုမည်</button>`}
+        </div>
+      </div></div>`;
+    }
+
     function render() {
       document.documentElement.setAttribute('data-theme', state.lightMode ? 'light' : 'dark');
-      const locked = Boolean(state.openSheet || state.activeStoryId || state.lightboxPostId);
+      const tcMeta = document.querySelector('meta[name="theme-color"]');
+      if (tcMeta) tcMeta.setAttribute('content', state.lightMode ? '#FFFFFF' : '#242526');
+      const locked = Boolean(state.openSheet || state.activeStoryId || state.lightboxPostId || state.onboardOpen);
       document.body.classList.toggle('scroll-locked', locked);
       const topView = topScreen()?.view;
       const inChat = topView === 'chat' || topView === 'settings' || topView === 'saved' || topView === 'post_detail';
-      rootEl.innerHTML = `<div class="ppw-shell">${inChat ? '' : renderHeader()}<main class="ppw-main" style="${inChat ? 'padding-bottom:0;' : ''}">${renderMain()}</main>${inChat ? '' : renderBottomNav()}${renderSheets()}${renderStoryViewer()}${renderLightbox()}${state.chatImageViewerUrl ? `<div class="story-viewer"><div class="story-viewer-head" style="padding-top:12px;"><strong>ဓာတ်ပုံ</strong><div style="display:flex;gap:10px;"><button data-action="dl-chat-image" style="color:#fff;"><i data-lucide="download"></i></button><button data-action="close-chat-image" style="color:#fff;"><i data-lucide="x"></i></button></div></div><div class="story-viewer-body" style="background:#000;"><img src="${esc(state.chatImageViewerUrl)}" /></div></div>` : ''}</div>`;
+      rootEl.innerHTML = `<div class="ppw-shell">${state.authUser && isUserBanned(state.authUser.uid) ? '<div class="banned-banner">🚫 သင့်အကောင့်ကို Admin မှ ပိတ်သိမ်းထားပါသည်။</div>' : ''}${inChat ? '' : renderHeader()}<main class="ppw-main" style="${inChat ? 'padding-bottom:0;' : ''}">${renderMain()}</main>${inChat ? '' : renderBottomNav()}${renderSheets()}${renderStoryViewer()}${renderLightbox()}${renderOnboarding()}${state.chatImageViewerUrl ? `<div class="story-viewer"><div class="story-viewer-head" style="padding-top:12px;"><strong>ဓာတ်ပုံ</strong><div style="display:flex;gap:10px;"><button data-action="dl-chat-image" style="color:#fff;"><i data-lucide="download"></i></button><button data-action="close-chat-image" style="color:#fff;"><i data-lucide="x"></i></button></div></div><div class="story-viewer-body" style="background:#000;"><img src="${esc(state.chatImageViewerUrl)}" /></div></div>` : ''}</div>`;
       if (window.lucide) window.lucide.createIcons();
       if (inChat) {
         updateChatReplyBarDom();
@@ -3108,7 +3322,7 @@
           state.openSheet = null; showToast('အခြေအနေ ပြောင်းပြီးပါပြီ');
         }
         else if (action === 'load-more-posts') {
-          state.feedLimit = (state.feedLimit || 25) + 25;
+          state.feedLimit = (state.feedLimit || 100) + 50;
           attachPublicListeners(Boolean(state.authUser));
         }
         else if (action === 'retry-feed') {
@@ -3404,6 +3618,91 @@
         else if (action === 'close-lightbox') { if (window.history.state && window.history.state.ppwNav) { try { window.history.back(); return; } catch (_) {} } state.lightboxPostId = null; render(); }
         else if (action === 'open-profile') { state.openSheet = null; state.activeStoryId = null; state.lightboxPostId = null; pushNavHistory(); state.screenStack.push({ view: 'profile', params: { uid: el.getAttribute('data-uid') } }); render(); }
         else if (action === 'select-cat') { state.marketCategory = el.getAttribute('data-cat'); render(); }
+        else if (action === 'toggle-market-verified') { state.marketVerifiedOnly = !state.marketVerifiedOnly; render(); }
+        else if (action === 'set-market-price') { state.marketPriceRange = el.getAttribute('data-range') || 'all'; render(); }
+        else if (action === 'open-onboarding') { state.onboardStep = 0; state.onboardOpen = true; render(); }
+        else if (action === 'next-onboarding') { state.onboardStep = Math.min(2, (state.onboardStep || 0) + 1); render(); }
+        else if (action === 'close-onboarding') { state.onboardOpen = false; try { localStorage.setItem('ppw_onboard_done_v1', '1'); } catch (_) {} render(); }
+        else if (action === 'toggle-escrow-card') { const rid = el.getAttribute('data-room-id'); state.escrowCollapsed[rid] = !state.escrowCollapsed[rid]; render(); }
+        else if (action === 'set-escrow-amount') {
+          const rid = el.getAttribute('data-room-id');
+          const curAmt = state.chats[rid]?.escrow?.amount || '';
+          const val = window.prompt('အရောင်းအဝယ် ဈေးနှုန်း (ကျပ်) ထည့်ပါ:', curAmt ? String(curAmt) : '');
+          if (val !== null) {
+            const num = Math.max(0, Number(String(val).replace(/[^0-9]/g, '')) || 0);
+            await update(ref(db, `chats/${rid}/escrow`), { amount: num, updatedAt: Date.now(), updatedBy: state.authUser.uid });
+            showToast('ဈေးနှုန်း သတ်မှတ်ပြီးပါပြီ');
+          }
+        }
+        else if (action === 'advance-escrow-step') {
+          const rid = el.getAttribute('data-room-id');
+          const rm = state.chats[rid];
+          if (!rm) return;
+          const curStep = Math.max(0, Math.min(3, Number(rm.escrow?.step) || 0));
+          const nextStep = Math.min(3, curStep + 1);
+          const stepNames = ['ညှိနှိုင်းနေသည်', 'ငွေလွှဲပြီးပါပြီ (Paid)', 'အကောင့်စစ်ဆေးနေသည် (Checking)', 'အရောင်းအဝယ် ပြီးဆုံးပါပြီ (Completed)'];
+          await update(ref(db, `chats/${rid}/escrow`), { step: nextStep, updatedAt: Date.now(), updatedBy: state.authUser.uid });
+          const mRef = push(ref(db, `messages/${rid}`));
+          await set(mRef, { id: mRef.key, senderUid: state.authUser.uid, type: 'text', text: `🛡️ [Escrow Update] အဆင့် (${nextStep + 1}/4): ${stepNames[nextStep]}`, createdAt: Date.now(), seenBy: { [state.authUser.uid]: true } });
+          showToast('Escrow အဆင့် တင်ပြီးပါပြီ');
+        }
+        else if (action === 'buy-with-mediator') {
+          if (!requireAuth('ကြားခံဖြင့် ဝယ်ယူရန်')) return;
+          const sellerUid = el.getAttribute('data-uid');
+          if (!sellerUid || sellerUid === state.authUser.uid) return;
+          const roomId = dmRoomId(state.authUser.uid, sellerUid);
+          if (!state.chats[roomId]) {
+            await set(ref(db, `chats/${roomId}`), { id: roomId, type: 'direct', title: state.users[sellerUid]?.displayName || 'Chat', members: { [state.authUser.uid]: true, [sellerUid]: true }, lastMessageAt: Date.now(), createdAt: Date.now() });
+          }
+          state.mediatorTargetRoomId = roomId;
+          pushNavHistory();
+          state.openSheet = 'mediator_picker';
+          render();
+        }
+        else if (action === 'open-review-sheet') {
+          if (!requireAuth('Rating ပေးရန်')) return;
+          const tuid = el.getAttribute('data-uid');
+          if (!tuid || tuid === state.authUser.uid) { showToast('မိမိကိုယ်ကို Rating မပေးနိုင်ပါ'); return; }
+          state.reviewTargetUid = tuid; state.reviewRating = 5;
+          pushNavHistory(); state.openSheet = 'review_sheet'; render();
+        }
+        else if (action === 'set-review-star') { state.reviewRating = Number(el.getAttribute('data-star')) || 5; render(); }
+        else if (action === 'open-report') {
+          if (!requireAuth('တိုင်ကြားရန်')) return;
+          state.reportTarget = { type: el.getAttribute('data-type') || 'post', id: el.getAttribute('data-id') || '', uid: el.getAttribute('data-uid') || '', title: el.getAttribute('data-title') || '' };
+          pushNavHistory(); state.openSheet = 'report_sheet'; render();
+        }
+        else if (action === 'open-admin-mod') {
+          if (!isBluemarkAdmin()) return;
+          pushNavHistory(); state.openSheet = 'admin_mod'; render();
+        }
+        else if (action === 'admin-ban-user' && isBluemarkAdmin()) {
+          const buid = el.getAttribute('data-uid');
+          const rid = el.getAttribute('data-report-id');
+          if (!buid || buid === ADMIN_UID) { showToast('Admin အကောင့်ကို Ban မလုပ်နိုင်ပါ'); return; }
+          await set(ref(db, `bannedUsers/${buid}`), { banned: true, bannedAt: Date.now(), bannedBy: state.authUser.uid });
+          if (rid) await update(ref(db, `reports/${rid}`), { status: 'banned', resolvedAt: Date.now() });
+          showToast('အကောင့်ကို Ban လုပ်ပြီးပါပြီ');
+        }
+        else if (action === 'admin-unban-user' && isBluemarkAdmin()) {
+          const buid = el.getAttribute('data-uid');
+          if (buid) await remove(ref(db, `bannedUsers/${buid}`));
+          showToast('Ban ပြန်ဖွင့်ပေးပြီးပါပြီ');
+        }
+        else if (action === 'admin-del-target' && isBluemarkAdmin()) {
+          const tp = el.getAttribute('data-type');
+          const tid = el.getAttribute('data-id');
+          const rid = el.getAttribute('data-report-id');
+          if (tp === 'post' && tid) await remove(ref(db, `posts/${tid}`));
+          if (tp === 'listing' && tid) await remove(ref(db, `listings/${tid}`));
+          if (rid) await update(ref(db, `reports/${rid}`), { status: 'deleted', resolvedAt: Date.now() });
+          showToast('ဖျက်သိမ်းပြီးပါပြီ');
+        }
+        else if (action === 'admin-dismiss-report' && isBluemarkAdmin()) {
+          const rid = el.getAttribute('data-report-id');
+          if (rid) await update(ref(db, `reports/${rid}`), { status: 'dismissed', resolvedAt: Date.now() });
+          showToast('Report ကို ပယ်ဖျက်ပြီးပါပြီ');
+        }
         else if (action === 'start-dm') {
           if (!requireAuth('စာပို့ရန်')) return;
           const targetUid = el.getAttribute('data-uid');
@@ -3493,6 +3792,21 @@
           await signInWithEmailAndPassword(auth, phoneToAuthEmail(lPhone), lPass);
           if (fd.get('remember')) setSavedLogin(lPhone, lPass); else clearSavedLogin();
           state.openSheet = null; render(); showStatusBanner('success', 'Login ဝင်ပြီးပါပြီ', 2000);
+        } else if (ft === 'review-form' && state.authUser && state.reviewTargetUid) {
+          const tuid = state.reviewTargetUid;
+          const rating = Math.max(1, Math.min(5, Number(state.reviewRating) || 5));
+          const comment = String(fd.get('comment') || '').trim().slice(0, 300);
+          const rvRef = push(ref(db, `reviews/${tuid}`));
+          await set(rvRef, { id: rvRef.key, sellerUid: tuid, reviewerUid: state.authUser.uid, rating, comment, createdAt: Date.now() });
+          await pushNotification(tuid, 'review', `★ ${meProfile()?.displayName || 'အသုံးပြုသူ'} က သင့်ကို ${rating}★ Rating ပေးခဲ့ပါသည်။`);
+          state.openSheet = null; state.reviewTargetUid = null; render();
+          showStatusBanner('success', 'Rating & Review တင်ပြီးပါပြီ', 2200);
+        } else if (ft === 'report-form' && state.authUser && state.reportTarget) {
+          const rt = state.reportTarget;
+          const rRef = push(ref(db, 'reports'));
+          await set(rRef, { id: rRef.key, targetType: rt.type, targetId: rt.id, targetUid: rt.uid, targetTitle: rt.title, reporterUid: state.authUser.uid, reason: String(fd.get('reason') || 'Scam'), details: String(fd.get('details') || '').trim().slice(0, 500), status: 'pending', createdAt: Date.now() });
+          state.openSheet = null; state.reportTarget = null; render();
+          showStatusBanner('success', 'Admin ဆီ တိုင်ကြားပြီးပါပြီ', 2200);
         } else if (ft === 'bluemark-apply' && state.authUser) {
           const tg = cleanTg(fd.get('telegram'));
           if (tg.length < 3) throw new Error('Telegram username မှန်ကန်စွာ ထည့်ပါ။');
