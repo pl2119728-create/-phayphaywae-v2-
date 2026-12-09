@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <meta name="theme-color" content="#242526" />
+  <meta name="theme-color" content="#0B1020" />
   <title>ဖြေးဖြေး ဝယ် — Phay Phay Wae</title>
   <meta name="description" content="မြန်မာ လူမှုကွန်ရက်နှင့် ဒစ်ဂျစ်တယ်အကောင့် အရောင်းအဝယ် (ကြားခံစနစ်ပါဝင်)" />
   <meta property="og:type" content="website" />
@@ -32,18 +32,21 @@
   <script defer src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js" onload="if(window.lucide)window.lucide.createIcons()"></script>
   <style>
     :root {
-      --bg-main: #18191A;
-      --bg-card: #242526;
-      --bg-hover: #3A3B3C;
-      --text-main: #E4E6EB;
-      --text-muted: #B0B3B8;
-      --brand-green: #22c55e;
-      --brand-green-solid: #008743;
-      --brand-green-soft: rgba(34, 197, 94, 0.14);
-      --divider: #3E4042;
-      --bluemark: #1877F2;
-      --red: #F02849;
-      --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.45);
+      --bg-main: #0B1020;
+      --bg-card: #141B2D;
+      --bg-hover: #1C253B;
+      --text-main: #F1F5F9;
+      --text-muted: #94A3B8;
+      --brand-green: #22C55E;
+      --brand-green-solid: #16A34A;
+      --brand-green-soft: rgba(22, 163, 74, 0.14);
+      --pill-active-bg: #FFFFFF;
+      --pill-active-fg: #0B1020;
+      --divider: #24304A;
+      --bluemark: #3B82F6;
+      --red: #EF4444;
+      --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.48);
       --radius-sm: 10px;
       --radius-md: 14px;
       --radius-lg: 20px;
@@ -52,16 +55,18 @@
     }
 
     [data-theme="light"] {
-      --bg-main: #E9EFF6;
+      --bg-main: #F1F5F9;
       --bg-card: #FFFFFF;
-      --bg-hover: #F0F2F5;
-      --text-main: #050505;
-      --text-muted: #65676B;
-      --brand-green: #008743;
-      --brand-green-solid: #008743;
-      --brand-green-soft: #EDF7F1;
-      --divider: #DADDE1;
-      --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.16);
+      --bg-hover: #E2E8F0;
+      --text-main: #0F172A;
+      --text-muted: #64748B;
+      --brand-green: #16A34A;
+      --brand-green-solid: #16A34A;
+      --brand-green-soft: #DCFCE7;
+      --pill-active-bg: #0F172A;
+      --pill-active-fg: #FFFFFF;
+      --divider: #E2E8F0;
+      --shadow-md: 0 10px 28px rgba(15, 23, 42, 0.12);
     }
 
     * { -webkit-tap-highlight-color: transparent; user-select: none; box-sizing: border-box; }
@@ -130,11 +135,13 @@
     .bnav-avatar svg.lucide { width: 17px; height: 17px; }
     .ppw-bnav-btn.active .bnav-avatar { border-color: var(--brand-green); }
 
-    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 40px; padding: 0 16px; border-radius: var(--radius-pill); font-weight: 600; font-size: 14px; white-space: nowrap; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 40px; padding: 0 16px; border-radius: var(--radius-pill); font-weight: 600; font-size: 14px; white-space: nowrap; transition: transform 0.18s var(--spring), background-color 0.15s ease, opacity 0.15s ease; }
+    .btn:active, .icon-btn:active, .menu-btn:active, .cat-pill:active, .filter-chip:active, .story-card:active, .listing-card:active { transform: scale(0.96); }
     .btn-green { background: var(--brand-green-solid); color: #fff; }
-    .btn-gray { background: var(--bg-hover); color: var(--text-main); }
+    .btn-gray { background: var(--bg-hover); color: var(--text-main); border: 1px solid var(--divider); }
     .btn-soft-green { background: var(--brand-green-soft); color: var(--brand-green); }
-    .btn-danger { background: rgba(240, 40, 73, 0.14); color: var(--red); }
+    .btn-outline { background: transparent; color: var(--text-main); border: 1px solid var(--divider); }
+    .btn-danger { background: rgba(239, 68, 68, 0.14); color: var(--red); }
     .btn-sm { height: 34px; padding: 0 12px; font-size: 13px; }
     .btn-block { width: 100%; }
 
@@ -150,6 +157,8 @@
     .avatar.ring-green { box-shadow: 0 0 0 2px var(--brand-green); }
     .avatar img { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; }
     .avatar svg.lucide { width: 22px; height: 22px; }
+    .avatar-grad { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 16px; color: #FFFFFF; letter-spacing: 0.02em; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.24); }
+    .profile-avatar-lg .avatar-grad { font-size: 34px; }
 
     .composer-card { padding: 12px 14px; margin-bottom: 8px; background: var(--bg-card); }
     .composer-row { display: flex; align-items: center; gap: 10px; }
@@ -229,8 +238,8 @@
 
     /* Profile Full-Bleed Glass-Fade Hero (Premium non-FB layout) */
     .profile-hero {
-      position: relative; min-height: 272px; overflow: hidden;
-      background: linear-gradient(135deg, #123524, #1e293b);
+      position: relative; min-height: 256px; overflow: hidden;
+      background: linear-gradient(155deg, #1E293B 0%, #0F172A 100%);
       display: flex; flex-direction: column; justify-content: flex-end;
     }
     .profile-hero-img {
@@ -239,7 +248,7 @@
     }
     .profile-hero-scrim {
       position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 2; pointer-events: none;
-      background: linear-gradient(180deg, rgba(16,18,20,0.06) 0%, rgba(16,18,20,0.22) 38%, rgba(24,25,26,0.78) 74%, var(--bg-card) 100%);
+      background: linear-gradient(180deg, rgba(11,16,32,0.06) 0%, rgba(11,16,32,0.24) 40%, rgba(20,27,45,0.82) 76%, var(--bg-card) 100%);
     }
     .cover-edit-btn {
       position: absolute; top: 12px; right: 12px; width: 38px; height: 38px; border-radius: 50%;
@@ -254,7 +263,7 @@
     .profile-head-body { padding: 4px 16px 14px; background: var(--bg-card); margin-bottom: 8px; }
     .profile-avatar-row { display: flex; align-items: flex-end; gap: 14px; position: relative; z-index: 3; }
     .profile-avatar-box { position: relative; flex-shrink: 0; }
-    .profile-avatar-lg { width: 94px; height: 94px; border: 2.5px solid rgba(255,255,255,0.85); box-shadow: 0 6px 20px rgba(0,0,0,0.5), 0 0 0 2.5px var(--brand-green); }
+    .profile-avatar-lg { width: 92px; height: 92px; border: 3px solid var(--bg-card); box-shadow: 0 8px 24px rgba(0,0,0,0.45); }
     .profile-fri-glass {
       display: inline-flex; align-items: center; gap: 5px; margin-top: 4px;
       padding: 3px 9px; border-radius: 999px; font-size: 12px;
@@ -300,10 +309,14 @@
     .voice-play-btn { width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,0.2); color: #fff; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .bubble.in .voice-play-btn { background: var(--brand-green-solid); color: #fff; }
     .waveform { display: flex; align-items: center; gap: 2.5px; height: 26px; flex: 1; }
-    .wave-bar { width: 3px; border-radius: 2px; background: rgba(255,255,255,0.35); }
+    .wave-bar { width: 3px; border-radius: 2px; background: rgba(255,255,255,0.35); transition: height 0.15s ease, background-color 0.15s ease; }
     .wave-bar.played { background: #ffffff; }
-    .bubble.in .wave-bar { background: rgba(255,255,255,0.28); }
+    .bubble.in .wave-bar { background: rgba(148,163,184,0.35); }
     .bubble.in .wave-bar.played { background: var(--brand-green); }
+    .voice-bubble.playing .wave-bar.played { animation: ppwWaveBounce 0.65s ease-in-out infinite alternate; }
+    .voice-bubble.playing .wave-bar.played:nth-child(odd) { animation-delay: 0.14s; }
+    .voice-bubble.playing .wave-bar.played:nth-child(3n) { animation-delay: 0.28s; }
+    @keyframes ppwWaveBounce { from { transform: scaleY(0.62); } to { transform: scaleY(1.18); } }
 
     .chat-composer { display: flex; align-items: center; gap: 6px; padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--divider); background: var(--bg-card); flex-shrink: 0; width: 100%; }
     .chat-composer .icon-btn { width: 36px; height: 36px; flex-shrink: 0; }
@@ -324,10 +337,10 @@
 
     .cat-strip { display: flex; gap: 8px; overflow-x: auto; padding: 10px 14px; background: var(--bg-card); border-bottom: 1px solid var(--divider); scrollbar-width: none; }
     .cat-strip::-webkit-scrollbar { display: none; }
-    .cat-pill { padding: 7px 14px; border-radius: var(--radius-pill); background: var(--bg-hover); font-size: 13px; font-weight: 600; white-space: nowrap; }
-    .cat-pill.active { background: var(--brand-green-solid); color: #fff; }
+    .cat-pill { padding: 7px 14px; border-radius: var(--radius-pill); background: var(--bg-hover); color: var(--text-muted); border: 1px solid var(--divider); font-size: 13px; font-weight: 600; white-space: nowrap; transition: transform 0.18s var(--spring), background-color 0.15s ease; }
+    .cat-pill.active { background: var(--pill-active-bg); color: var(--pill-active-fg); border-color: var(--pill-active-bg); }
     .market-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 12px 14px; }
-    .listing-card { border-radius: var(--radius-md); overflow: hidden; background: var(--bg-card); text-align: left; display: flex; flex-direction: column; width: 100%; }
+    .listing-card { border-radius: var(--radius-md); overflow: hidden; background: var(--bg-card); border: 1px solid var(--divider); text-align: left; display: flex; flex-direction: column; width: 100%; transition: transform 0.18s var(--spring); }
     .listing-thumb { width: 100%; aspect-ratio: 4/3; background: var(--bg-hover); display: flex; align-items: center; justify-content: center; color: var(--brand-green); font-weight: 700; font-size: 13px; position: relative; overflow: hidden; }
     .listing-thumb img { width: 100%; height: 100%; object-fit: cover; }
     .listing-status-tag { position: absolute; top: 8px; left: 8px; padding: 2px 8px; border-radius: var(--radius-pill); font-size: 11px; font-weight: 700; background: rgba(0,0,0,0.75); color: #fff; }
@@ -337,13 +350,13 @@
     .listing-loc { font-size: 12px; color: var(--text-muted); margin-top: 3px; display: inline-flex; align-items: center; gap: 3px; }
     .listing-loc svg.lucide { width: 12px; height: 12px; }
 
-    .fb-photo-feed { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 82; background: #18191A; display: flex; flex-direction: column; }
-    .fb-photo-feed-top { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: #242526; border-bottom: 1px solid var(--divider); flex-shrink: 0; }
+    .fb-photo-feed { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 82; background: #0B1020; display: flex; flex-direction: column; }
+    .fb-photo-feed-top { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: #141B2D; border-bottom: 1px solid var(--divider); flex-shrink: 0; }
     .fb-photo-feed-scroll { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; }
-    .fb-photo-feed-item { background: #18191A; border-bottom: 8px solid #000; padding-bottom: 8px; }
-    .fb-photo-feed-item img { width: 100%; max-height: 75vh; object-fit: contain; background: #000; display: block; }
-    .fb-photo-feed-stats { padding: 6px 14px; background: #1c1d1e; display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-main); border-top: 1px solid var(--divider); }
-    .fb-photo-feed-bar { display: flex; justify-content: space-around; padding: 8px 12px; background: #242526; }
+    .fb-photo-feed-item { background: #0B1020; border-bottom: 8px solid #060913; padding-bottom: 8px; }
+    .fb-photo-feed-item img { width: 100%; max-height: 75vh; object-fit: contain; background: #060913; display: block; }
+    .fb-photo-feed-stats { padding: 6px 14px; background: #111827; display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-main); border-top: 1px solid var(--divider); }
+    .fb-photo-feed-bar { display: flex; justify-content: space-around; padding: 8px 12px; background: #141B2D; }
     .shared-embed { margin: 8px 14px 4px; border: 1px solid var(--divider); border-radius: 12px; overflow: hidden; background: rgba(255,255,255,0.03); }
     .shared-embed-head { display: flex; align-items: center; gap: 8px; padding: 10px 12px 6px; }
     .shared-embed-text { padding: 0 12px 10px; font-size: 13.5px; color: var(--text-main); white-space: pre-wrap; }
@@ -353,7 +366,7 @@
     .settings-item { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; text-align: left; border-bottom: 1px solid var(--divider); font-size: 14.5px; font-weight: 600; color: var(--text-main); }
     .settings-item:last-child { border-bottom: none; }
     .settings-item-left { display: flex; align-items: center; gap: 12px; }
-    .settings-icon-box { width: 34px; height: 34px; border-radius: 10px; background: var(--bg-hover); display: inline-flex; align-items: center; justify-content: center; color: var(--brand-green); }
+    .settings-icon-box { width: 34px; height: 34px; border-radius: 10px; background: var(--bg-hover); display: inline-flex; align-items: center; justify-content: center; color: var(--text-main); }
     .story-viewer { position: fixed; top: 0; right: 0; bottom: 0; left: 0; background: #000; color: #fff; z-index: 85; display: flex; flex-direction: column; max-width: 430px; margin: 0 auto; }
     .story-progress { height: 3px; background: rgba(255,255,255,0.28); margin: 10px 12px 6px; border-radius: 2px; overflow: hidden; }
     .story-progress-fill { height: 100%; width: 70%; background: #fff; }
@@ -364,16 +377,22 @@
     .story-react-row { display: flex; gap: 10px; justify-content: center; }
     .story-react-btn { padding: 8px 16px; border-radius: var(--radius-pill); background: rgba(255,255,255,0.16); color: #fff; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
 
-    .sheet-backdrop { position: fixed; top: 0; right: 0; bottom: 0; left: 0; background: rgba(0,0,0,0.68); z-index: 70; display: flex; align-items: flex-end; justify-content: center; touch-action: none; }
-    .sheet-panel { width: 100%; max-width: 430px; max-height: 88dvh; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; background: var(--bg-card); border-top-left-radius: var(--radius-lg); border-top-right-radius: var(--radius-lg); padding: 12px 16px 24px; box-shadow: var(--shadow-md); }
+    .sheet-backdrop { position: fixed; top: 0; right: 0; bottom: 0; left: 0; background: rgba(6, 9, 19, 0.72); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); z-index: 70; display: flex; align-items: flex-end; justify-content: center; touch-action: none; }
+    .sheet-panel { width: 100%; max-width: 430px; max-height: 88dvh; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; background: var(--bg-card); border-top: 1px solid var(--divider); border-top-left-radius: var(--radius-lg); border-top-right-radius: var(--radius-lg); padding: 12px 16px 24px; box-shadow: var(--shadow-md); animation: ppwSheetUp 0.24s var(--spring); }
+    @keyframes ppwSheetUp { from { transform: translateY(26px); opacity: 0.65; } to { transform: translateY(0); opacity: 1; } }
     .sheet-handle { width: 40px; height: 4px; border-radius: 2px; background: var(--divider); margin: 0 auto 12px; }
+    .auth-emblem { width: 48px; height: 48px; border-radius: 14px; background: var(--bg-hover); border: 1px solid var(--divider); color: var(--text-main); display: inline-flex; align-items: center; justify-content: center; margin-bottom: 10px; }
+    .auth-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 12px; background: var(--bg-main); border: 1px solid var(--divider); margin-bottom: 14px; }
+    .auth-seg-btn { height: 36px; border-radius: 9px; font-size: 13.5px; font-weight: 600; color: var(--text-muted); transition: transform 0.18s var(--spring), background-color 0.15s ease, color 0.15s ease; }
+    .auth-seg-btn.active { background: var(--bg-card); color: var(--text-main); border: 1px solid var(--divider); }
     .field-group { margin-bottom: 11px; }
-    .field-label { display: block; font-weight: 600; font-size: 13.5px; margin-bottom: 4px; color: var(--text-muted); }
-    .field-input, .field-textarea, .field-select { width: 100%; padding: 10px 12px; border-radius: var(--radius-sm); border: 1px solid var(--divider); background: var(--bg-hover); color: var(--text-main); outline: none; }
+    .field-label { display: block; font-weight: 600; font-size: 13px; margin-bottom: 5px; color: var(--text-muted); }
+    .field-input, .field-textarea, .field-select { width: 100%; padding: 11px 13px; border-radius: var(--radius-sm); border: 1px solid var(--divider); background: var(--bg-main); color: var(--text-main); outline: none; transition: border-color 0.15s ease; }
+    .field-input:focus, .field-textarea:focus, .field-select:focus { border-color: var(--text-muted); }
     .field-textarea { min-height: 86px; resize: vertical; }
-    .list-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; background: var(--bg-card); border-bottom: 1px solid var(--divider); }
-    .toast { position: fixed; bottom: 74px; left: 50%; transform: translateX(-50%); background: #3A3B3C; color: #E4E6EB; padding: 10px 16px; border-radius: var(--radius-pill); font-size: 13px; z-index: 95; max-width: 90%; text-align: center; box-shadow: var(--shadow-md); pointer-events: none; }
-    .status-banner { position: fixed; top: 62px; left: 50%; transform: translateX(-50%); z-index: 98; display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 999px; font-size: 13.5px; font-weight: 700; box-shadow: 0 8px 24px rgba(0,0,0,0.45); background: #242526; color: #E4E6EB; border: 1px solid rgba(255,255,255,0.12); max-width: 92%; pointer-events: none; }
+    .list-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 14px; background: var(--bg-card); border-bottom: 1px solid var(--divider); }
+    .toast { position: fixed; bottom: 74px; left: 50%; transform: translateX(-50%); background: #1C253B; color: #F1F5F9; border: 1px solid var(--divider); padding: 10px 16px; border-radius: var(--radius-pill); font-size: 13px; z-index: 95; max-width: 90%; text-align: center; box-shadow: var(--shadow-md); pointer-events: none; }
+    .status-banner { position: fixed; top: 62px; left: 50%; transform: translateX(-50%); z-index: 98; display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 999px; font-size: 13.5px; font-weight: 700; box-shadow: 0 8px 24px rgba(0,0,0,0.45); background: #141B2D; color: #F1F5F9; border: 1px solid var(--divider); max-width: 92%; pointer-events: none; }
     .status-banner.loading { border-color: rgba(34,197,94,0.5); }
     .status-banner.success { background: #14532d; color: #dcfce7; border-color: #22c55e; }
     .status-banner.error { background: #7f1d1d; color: #fee2e2; border-color: #ef4444; }
@@ -386,14 +405,15 @@
     .fb-cmt-react-pill { display: inline-flex; align-items: center; gap: 3px; background: var(--bg-hover); padding: 2px 7px; border-radius: 999px; font-size: 12px; color: var(--text-main); }
     .ppw-splash {
       position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 9999;
-      background: #18191A;
+      background: #0B1020;
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
       transition: opacity 0.35s ease, visibility 0.35s ease;
     }
     .ppw-splash.hide { opacity: 0; visibility: hidden; pointer-events: none; }
     .ppw-splash-logo {
-      width: 112px; height: 112px; border-radius: 26px; object-fit: cover;
-      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.65), 0 0 28px rgba(34, 197, 94, 0.22);
+      width: 108px; height: 108px; border-radius: 24px; object-fit: cover;
+      border: 1px solid #24304A;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
       animation: ppwSplashPulse 1.8s ease-in-out infinite;
     }
     .ppw-splash-title {
@@ -489,19 +509,19 @@
       100% { background-position: -200% 0; }
     }
   
-    /* === v10.0: Escrow Card, Trust Profile, Market v2, Onboarding, Admin Mod === */
-    .escrow-card { margin: 8px 10px 4px; background: var(--bg-card); border: 1.5px solid rgba(34, 197, 94, 0.55); border-radius: 14px; padding: 10px 12px; flex-shrink: 0; }
+    /* === v10.2: Human-Crafted Escrow, Trust Profile, Market v2, Onboarding === */
+    .escrow-card { margin: 8px 10px 4px; background: var(--bg-card); border: 1px solid var(--divider); border-left: 3px solid var(--brand-green-solid); border-radius: 14px; padding: 10px 12px; flex-shrink: 0; }
     .escrow-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .escrow-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 10px 0 8px; position: relative; }
     .escrow-step { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; font-size: 10.5px; color: var(--text-muted); }
     .escrow-dot { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--divider); background: var(--bg-main); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: var(--text-muted); }
-    .escrow-step.done .escrow-dot { background: var(--brand-green-solid); border-color: var(--brand-green); color: #fff; }
-    .escrow-step.active .escrow-dot { border-color: var(--brand-green); color: var(--brand-green); box-shadow: 0 0 0 3px rgba(34,197,94,0.2); }
+    .escrow-step.done .escrow-dot { background: var(--brand-green-solid); border-color: var(--brand-green-solid); color: #fff; }
+    .escrow-step.active .escrow-dot { border-color: var(--brand-green); color: var(--brand-green); }
     .escrow-step.done, .escrow-step.active { color: var(--text-main); font-weight: 600; }
 
     .trust-pill-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-    .trust-pill { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--brand-green-soft); color: var(--brand-green); border: 1px solid rgba(34,197,94,0.28); }
-    .trust-stats-box { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; background: var(--bg-hover); border-radius: 12px; padding: 10px 8px; text-align: center; }
+    .trust-pill { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--bg-hover); color: var(--text-main); border: 1px solid var(--divider); }
+    .trust-stats-box { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; background: var(--bg-main); border: 1px solid var(--divider); border-radius: 12px; padding: 10px 8px; text-align: center; }
     .trust-stat-val { font-size: 16px; font-weight: 700; color: var(--text-main); }
     .trust-stat-lbl { font-size: 11px; color: var(--text-muted); }
     .review-card { background: var(--bg-hover); border-radius: 12px; padding: 10px 12px; margin-top: 8px; }
@@ -515,12 +535,12 @@
     .plat-telegram { background: #0284c7; }
     .market-filter-row { display: flex; gap: 6px; padding: 0 14px 8px; background: var(--bg-card); overflow-x: auto; scrollbar-width: none; }
     .market-filter-row::-webkit-scrollbar { display: none; }
-    .filter-chip { flex-shrink: 0; padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--bg-hover); color: var(--text-muted); border: 1px solid transparent; }
-    .filter-chip.active { background: var(--brand-green-soft); color: var(--brand-green); border-color: rgba(34,197,94,0.45); }
+    .filter-chip { flex-shrink: 0; padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--bg-hover); color: var(--text-muted); border: 1px solid var(--divider); transition: transform 0.18s var(--spring), background-color 0.15s ease; }
+    .filter-chip.active { background: var(--pill-active-bg); color: var(--pill-active-fg); border-color: var(--pill-active-bg); }
 
-    .onboard-overlay { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 120; background: rgba(0,0,0,0.82); display: flex; align-items: center; justify-content: center; padding: 18px; }
-    .onboard-card { width: 100%; max-width: 390px; background: var(--bg-card); border-radius: 22px; padding: 24px 20px 20px; border: 1px solid var(--divider); box-shadow: var(--shadow-md); text-align: center; }
-    .onboard-icon-ring { width: 78px; height: 78px; margin: 0 auto 14px; border-radius: 50%; background: radial-gradient(circle, rgba(34,197,94,0.28), rgba(34,197,94,0.06)); border: 1.5px solid rgba(34,197,94,0.45); display: flex; align-items: center; justify-content: center; color: var(--brand-green); }
+    .onboard-overlay { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 120; background: rgba(6,9,19,0.78); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; padding: 18px; }
+    .onboard-card { width: 100%; max-width: 390px; background: var(--bg-card); border-radius: 22px; padding: 24px 20px 20px; border: 1px solid var(--divider); box-shadow: var(--shadow-md); text-align: center; animation: ppwSheetUp 0.24s var(--spring); }
+    .onboard-icon-ring { width: 68px; height: 68px; margin: 0 auto 14px; border-radius: 18px; background: var(--bg-hover); border: 1px solid var(--divider); display: flex; align-items: center; justify-content: center; color: var(--text-main); }
     .onboard-dots { display: flex; justify-content: center; gap: 6px; margin: 16px 0 14px; }
     .onboard-dot { width: 8px; height: 8px; border-radius: 999px; background: var(--divider); transition: all 0.2s; }
     .onboard-dot.active { width: 22px; background: var(--brand-green); }
@@ -774,8 +794,28 @@
       if (u?.bluemark?.status !== 'approved') return '';
       return `<span class="bluemark" title="Verified"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 1.5l2.38 1.98 3.09-.24 1.18 2.86 2.86 1.18-.24 3.09L23.25 12l-1.98 2.38.24 3.09-2.86 1.18-1.18 2.86-3.09-.24L12 22.5l-2.38-1.98-3.09.24-1.18-2.86-2.86-1.18.24-3.09L.75 12l1.98-2.38-.24-3.09 2.86-1.18 1.18-2.86 3.09.24L12 1.5z" fill="#1877F2"/><path d="M12 2.4l2.12 1.76 2.75-.21 1.05 2.55 2.55 1.05-.21 2.75L22.02 12l-1.76 2.12.21 2.75-2.55 1.05-1.05 2.55-2.75-.21L12 21.6l-2.12-1.76-2.75.21-1.05-2.55-2.55-1.05.21-2.75L1.98 12l1.76-2.12-.21-2.75 2.55-1.05 1.05-2.55 2.75.21L12 2.4z" fill="rgba(255,255,255,0.12)"/><path d="M8.6 12.3l2.25 2.25 4.85-5.1" stroke="#FFFFFF" stroke-width="2.35" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`;
     }
+    function ppwHslHex(h, s, l) {
+      const a = (s / 100) * Math.min(l / 100, 1 - l / 100);
+      const f = (n) => {
+        const k = (n + ((h % 360) + 360) / 30) % 12;
+        const v = l / 100 - a * Math.max(-1, Math.min(k - 3, 9 - k, 1));
+        return Math.round(255 * v).toString(16).padStart(2, '0');
+      };
+      return `#${f(0)}${f(8)}${f(4)}`;
+    }
+    function ppwAvatarFamily(seed) {
+      let hash = 0;
+      const str = String(seed || 'PPW');
+      for (let i = 0; i < str.length; i++) hash = ((hash << 5) - hash) + str.charCodeAt(i);
+      const hue = Math.abs(hash) % 360;
+      return [ppwHslHex(hue, 72, 54), ppwHslHex(hue + 34, 68, 46), ppwHslHex(hue - 20, 74, 58)];
+    }
     function avatarHtml(u, cls = 'avatar', showOnline = false) {
-      const inner = `<div class="${cls}">${u?.avatarUrl ? `<img loading="lazy" decoding="async" src="${esc(u.avatarUrl)}" alt="avatar" />` : `<i data-lucide="user"></i>`}</div>`;
+      const nameStr = String(u?.displayName || '').trim();
+      const initial = nameStr ? Array.from(nameStr)[0].toUpperCase() : '?';
+      const [c1, c2, c3] = ppwAvatarFamily(u?.uid || nameStr || 'PPW');
+      const fallback = `<span class="avatar-grad" style="background:linear-gradient(135deg,${c1} 0%,${c2} 55%,${c3} 100%);">${esc(initial)}</span>`;
+      const inner = `<div class="${cls}">${u?.avatarUrl ? `<img loading="lazy" decoding="async" src="${esc(u.avatarUrl)}" alt="avatar" />` : fallback}</div>`;
       if (showOnline && u?.uid && getPresence(u.uid).online) {
         return `<div class="avatar-wrap">${inner}<span class="online-dot"></span></div>`;
       }
@@ -2030,7 +2070,7 @@
         <article class="post-card">
           <div class="post-head">
             <div class="post-author-info" role="button" tabindex="0" data-action="open-profile" data-uid="${esc(post.authorUid)}" style="text-align:left;cursor:pointer;flex:1;min-width:0;">
-              ${avatarHtml(author, 'avatar ring-green', true)}
+              ${avatarHtml(author, activeStoryForUser(p.authorUid) ? 'avatar ring-green' : 'avatar', true)}
               <div style="min-width:0;flex:1;">
                 <div class="post-name" style="display:flex;align-items:center;flex-wrap:wrap;gap:4px;"><span>${esc(author.displayName)}</span>${bluemarkHtml(author)}${Array.isArray(post.taggedUids) && post.taggedUids.length ? `<span style="font-weight:400;font-size:13px;color:var(--text-muted);">— နှင့်အတူ ${post.taggedUids.map((tid) => { const tu = state.users[tid]; return tu ? `<span data-action="open-profile" data-uid="${esc(tid)}" style="color:var(--brand-green);font-weight:600;cursor:pointer;">${esc(tu.displayName)}</span>` : ''; }).filter(Boolean).join('၊ ')}</span>` : ''}</div>
                 <div class="post-meta"><span>${esc(fmtTime(post.createdAt))}</span><span>·</span><i data-lucide="${post.visibility === 'friends' ? 'users' : 'globe'}"></i></div>
@@ -2114,7 +2154,7 @@
       }).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
       const shownPosts = myUid ? posts : posts.slice(0, 20);
       return `
-        <section class="composer-card"><div class="composer-row">${avatarHtml(me, 'avatar ring-green')}<button class="composer-input-btn" data-action="open-post-composer">သင့်စိတ်ထဲ ဘာတွေရှိလဲ…</button><button class="icon-btn" style="color:var(--brand-green);" data-action="open-post-composer"><i data-lucide="image"></i></button></div></section>
+        <section class="composer-card"><div class="composer-row">${avatarHtml(me, 'avatar')}<button class="composer-input-btn" data-action="open-post-composer">သင့်စိတ်ထဲ ဘာတွေရှိလဲ…</button><button class="icon-btn" style="color:var(--brand-green);" data-action="open-post-composer"><i data-lucide="image"></i></button></div></section>
         <section class="stories-strip">
           <button class="story-card create" data-action="open-story-composer">
             <div class="story-create-top">${me?.avatarUrl ? `<img src="${esc(me.avatarUrl)}" />` : `<i data-lucide="user" style="width:36px;height:36px;"></i>`}</div>
@@ -2137,7 +2177,7 @@
 
     function renderProfile(targetUid) {
       if (!targetUid && !state.authUser) {
-        return `<div style="margin:18px 14px;padding:24px;background:var(--bg-card);border-radius:16px;text-align:center;"><div style="width:56px;height:56px;border-radius:50%;background:var(--bg-hover);margin:0 auto 10px;display:flex;align-items:center;justify-content:center;color:var(--text-muted);"><i data-lucide="user" style="width:28px;height:28px;"></i></div><div style="font-weight:700;font-size:17px;margin-bottom:8px;">သင့်အကောင့်ဖြင့် ဝင်ရောက်ပါ</div><button class="btn btn-green btn-block" data-action="open-auth">Login / အကောင့်အသစ်ဖွင့်မည်</button></div>`;
+        return `<div style="margin:22px 14px;padding:28px 20px;background:var(--bg-card);border:1px solid var(--divider);border-radius:18px;text-align:center;"><div class="auth-emblem" style="margin:0 auto 12px;"><i data-lucide="lock" style="width:22px;height:22px;"></i></div><div style="font-weight:700;font-size:18px;margin-bottom:6px;">သင့်အကောင့်ဖြင့် ဝင်ရောက်ပါ</div><div style="font-size:13px;color:var(--text-muted);margin-bottom:18px;">ပို့စ်တင်ရန်၊ စာပို့ရန်နှင့် ကြားခံစနစ်ဖြင့် အရောင်းအဝယ်လုပ်ရန် ဝင်ရောက်ပါ။</div><button class="btn btn-green btn-block" style="height:44px;border-radius:12px;" data-action="open-auth">Login / အကောင့်အသစ်ဖွင့်မည်</button></div>`;
       }
       const uid = targetUid || state.authUser.uid;
       const prof = state.users[uid] || { uid, displayName: 'အသုံးပြုသူ', friId: 'PPW-...' };
@@ -2199,7 +2239,7 @@
             ${isOwner
               ? `<button class="btn btn-green btn-sm" data-action="open-story-composer"><i data-lucide="plus" style="width:15px;height:15px;"></i> My Day</button>
                  <button class="btn btn-gray btn-sm" data-action="open-edit-profile"><i data-lucide="edit-3" style="width:15px;height:15px;"></i> Edit</button>
-                 <button class="btn btn-soft-green btn-sm" data-action="open-bluemark-apply"><i data-lucide="shield-check" style="width:15px;height:15px;"></i> Bluemark</button>`
+                 <button class="btn btn-gray btn-sm" data-action="open-bluemark-apply"><i data-lucide="shield-check" style="width:15px;height:15px;"></i> Bluemark</button>`
               : `<button class="btn ${isAlreadyFriend || isPending ? 'btn-gray' : 'btn-green'} btn-sm" data-action="${isAlreadyFriend ? 'start-dm' : 'add-friend'}" data-uid="${esc(uid)}"><i data-lucide="${isAlreadyFriend ? 'check' : 'user-plus'}" style="width:15px;height:15px;"></i> ${isAlreadyFriend ? 'သူငယ်ချင်း' : isPending ? 'ဖိတ်ခေါ်ပြီး' : 'Add'}</button>
                  <button class="btn btn-gray btn-sm" data-action="start-dm" data-uid="${esc(uid)}"><i data-lucide="message-circle" style="width:15px;height:15px;"></i> စာပို့</button>
                  <button class="btn btn-soft-green btn-sm" data-action="open-review-sheet" data-uid="${esc(uid)}">★ Review</button>`}
@@ -2262,7 +2302,7 @@
           ? `<div class="reply-quote"><div style="font-weight:700;">${esc(m.replyTo.senderName)}</div><div style="opacity:0.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:210px;">${esc(m.replyTo.text)}</div></div>`
           : '';
         const content = m.type === 'voice'
-          ? `<div class="voice-bubble">
+          ? `<div class="voice-bubble ${isPlaying ? 'playing' : ''}">
               <button class="voice-play-btn" data-action="toggle-voice-play" data-room-id="${esc(roomId)}" data-msg-id="${esc(m.id)}"><i data-lucide="${isPlaying ? 'pause' : 'play'}" style="width:16px;height:16px;"></i></button>
               <div class="waveform">${bars.map((h, i) => `<span class="wave-bar ${i < playedBars ? 'played' : ''}" style="height:${h}px;"></span>`).join('')}</div>
               <span style="font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap;">${isPlaying ? `${fmtSec(state.playingCurrentSec)} / ${fmtSec(totalDur)}` : fmtSec(totalDur)}</span>
@@ -2422,7 +2462,7 @@
           const isFri = state.authUser && state.allFriends[state.authUser.uid]?.[u.uid] === true;
           const isPend = Boolean(state.sentFriendRequests[u.uid]);
           const pres = getPresence(u.uid);
-          return `<div class="list-row"><button style="display:flex;align-items:center;gap:10px;text-align:left;flex:1;" data-action="open-profile" data-uid="${esc(u.uid)}"><div class="avatar-wrap">${avatarHtml(u)}${pres.online ? '<span class="online-dot"></span>' : ''}</div><div><div style="font-weight:700;">${esc(u.displayName)} ${bluemarkHtml(u)}</div><div style="font-size:12px;color:var(--text-muted);">${esc(u.friId)}</div></div></button>${isFri ? `<button class="btn btn-gray btn-sm" data-action="start-dm" data-uid="${esc(u.uid)}">စာပို့</button>` : `<button class="btn ${isPend ? 'btn-gray' : 'btn-green'} btn-sm" data-action="add-friend" data-uid="${esc(u.uid)}">${isPend ? 'ဖိတ်ပြီး' : 'Add'}</button>`}</div>`;
+          return `<div class="list-row"><button style="display:flex;align-items:center;gap:10px;text-align:left;flex:1;" data-action="open-profile" data-uid="${esc(u.uid)}"><div class="avatar-wrap">${avatarHtml(u)}${pres.online ? '<span class="online-dot"></span>' : ''}</div><div><div style="font-weight:700;">${esc(u.displayName)} ${bluemarkHtml(u)}</div><div style="font-size:12px;color:var(--text-muted);">${esc(u.friId)}</div></div></button>${isFri ? `<button class="btn btn-gray btn-sm" data-action="start-dm" data-uid="${esc(u.uid)}">စာပို့</button>` : `<button class="btn ${isPend ? 'btn-outline' : 'btn-gray'} btn-sm" style="${isPend ? 'color:var(--text-muted);' : ''}" data-action="add-friend" data-uid="${esc(u.uid)}">${isPend ? 'ဖိတ်ပြီး' : '+ Add'}</button>`}</div>`;
         }).join('')}`;
     }
 
@@ -2574,9 +2614,9 @@
           <strong style="font-size:17px;">Menu & Settings</strong>
           <span style="width:64px;"></span>
         </div>
-        ${me ? `<button class="settings-group" style="width:calc(100% - 28px);display:flex;align-items:center;gap:12px;padding:14px 16px;text-align:left;" data-action="open-profile" data-uid="${esc(me.uid)}">${avatarHtml(me, 'avatar ring-green', true)}<div style="flex:1;min-width:0;"><div style="font-weight:700;font-size:16px;display:flex;align-items:center;gap:5px;">${esc(me.displayName)} ${bluemarkHtml(me)}</div><div style="font-size:12.5px;color:var(--text-muted);">Profile ကြည့်ရှုရန် · Fri ID: ${esc(me.friId)}</div></div><i data-lucide="chevron-right"></i></button>` : ''}
+        ${me ? `<button class="settings-group" style="width:calc(100% - 28px);display:flex;align-items:center;gap:12px;padding:14px 16px;text-align:left;" data-action="open-profile" data-uid="${esc(me.uid)}">${avatarHtml(me, 'avatar', true)}<div style="flex:1;min-width:0;"><div style="font-weight:700;font-size:16px;display:flex;align-items:center;gap:5px;">${esc(me.displayName)} ${bluemarkHtml(me)}</div><div style="font-size:12.5px;color:var(--text-muted);">Profile ကြည့်ရှုရန် · Fri ID: ${esc(me.friId)}</div></div><i data-lucide="chevron-right"></i></button>` : ''}
         <div class="settings-group">
-          <button class="settings-item" data-action="open-saved-posts"><span class="settings-item-left"><span class="settings-icon-box"><i data-lucide="bookmark"></i></span><span>သိမ်းဆည်းထားသော ပို့စ်များ (Saved)</span></span><span style="color:var(--brand-green);font-size:13px;">${savedCount}</span></button>
+          <button class="settings-item" data-action="open-saved-posts"><span class="settings-item-left"><span class="settings-icon-box"><i data-lucide="bookmark"></i></span><span>သိမ်းဆည်းထားသော ပို့စ်များ (Saved)</span></span><span style="background:var(--bg-hover);color:var(--text-muted);border:1px solid var(--divider);padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;">${savedCount}</span></button>
           <button class="settings-item" data-action="open-rules-sheet"><span class="settings-item-left"><span class="settings-icon-box"><i data-lucide="book-open-check"></i></span><span>စည်းမျဉ်းစည်းကမ်းနှင့် လမ်းညွှန်</span></span><i data-lucide="chevron-right"></i></button>
           <button class="settings-item" data-action="open-onboarding"><span class="settings-item-left"><span class="settings-icon-box"><i data-lucide="shield-check"></i></span><span>ကြားခံစနစ် လမ်းညွှန် (Welcome Guide)</span></span><i data-lucide="chevron-right"></i></button>
           <button class="settings-item" data-action="toggle-theme"><span class="settings-item-left"><span class="settings-icon-box"><i data-lucide="${state.lightMode ? 'moon' : 'sun'}"></i></span><span>${state.lightMode ? 'Dark Mode ပြောင်းမည်' : 'Light Mode ပြောင်းမည်'}</span></span><i data-lucide="chevron-right"></i></button>
@@ -2589,7 +2629,7 @@
         <div class="settings-group">
           <button class="settings-item" style="color:#fca5a5;" data-action="logout"><span class="settings-item-left"><span class="settings-icon-box" style="color:#fca5a5;"><i data-lucide="log-out"></i></span><span>ထွက်မည် (Sign Out)</span></span><i data-lucide="chevron-right"></i></button>
         </div>` : `<div class="settings-group" style="padding:12px;"><button class="btn btn-green btn-block" data-action="open-auth"><i data-lucide="log-in"></i> Login / အကောင့်အသစ်ဖွင့်မည်</button></div>`}
-        <div style="text-align:center;font-size:12px;color:var(--text-muted);margin-top:16px;">ဖြေးဖြေး ဝယ် · v10.1</div>
+        <div style="text-align:center;font-size:12px;color:var(--text-muted);margin-top:16px;">ဖြေးဖြေး ဝယ် · v10.2</div>
       </div>`;
     }
 
@@ -2896,7 +2936,8 @@
 
       if (sh === 'auth_sheet') {
         const saved = getSavedLogin();
-        return `<div class="sheet-backdrop" data-action="close-sheet"><div class="sheet-panel" data-stop-prop="1"><div class="sheet-handle"></div><div style="display:flex;gap:8px;margin-bottom:12px;"><button class="btn ${state.authMode === 'login' ? 'btn-green' : 'btn-gray'} btn-sm" style="flex:1;" data-action="set-auth-mode" data-mode="login">Login ဝင်မည်</button><button class="btn ${state.authMode === 'signup' ? 'btn-green' : 'btn-gray'} btn-sm" style="flex:1;" data-action="set-auth-mode" data-mode="signup">အကောင့်အသစ်ဖွင့်မည်</button></div><div style="background:var(--brand-green-soft);color:var(--brand-green);padding:8px 10px;border-radius:10px;font-size:12.5px;margin-bottom:12px;">သင့် <strong>ဖုန်းနံပါတ်</strong> နှင့် <strong>စကားဝှက်</strong> ကို သေချာမှတ်ထားပါ။</div>${state.authMode === 'signup' ? `<form data-form="signup"><div class="field-group"><label class="field-label">အမည် *</label><input class="field-input" name="displayName" required placeholder="ဥပမာ - ပိုင်ဇော်ထက်" /></div><div class="field-group"><label class="field-label">ဖုန်းနံပါတ် *</label><input class="field-input" name="phone" type="tel" autocomplete="username" required placeholder="09xxxxxxxxx" /></div><div class="field-group"><label class="field-label">စကားဝှက် (အနည်းဆုံး ၆ လုံး) *</label><input class="field-input" name="password" type="password" autocomplete="new-password" minlength="6" required /></div><label style="display:flex;align-items:center;gap:8px;margin-bottom:12px;font-size:13px;color:var(--text-muted);"><input type="checkbox" name="remember" checked /><span>ဤစက်တွင် ဖုန်းနှင့် စကားဝှက် မှတ်ထားမည်</span></label><button class="btn btn-green btn-block" type="submit">အကောင့်အသစ် ဖွင့်မည်</button></form>` : `<form data-form="login"><div class="field-group"><label class="field-label">ဖုန်းနံပါတ် *</label><input class="field-input" name="phone" type="text" autocomplete="username" required placeholder="09xxxxxxxxx (သို့) Gmail" value="${esc(saved.phone)}" /></div><div class="field-group"><label class="field-label">စကားဝှက် *</label><input class="field-input" name="password" type="password" autocomplete="current-password" required value="${esc(saved.password)}" /></div><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;"><label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-muted);"><input type="checkbox" name="remember" checked /><span>ဤစက်တွင် မှတ်ထားမည်</span></label>${saved.phone ? `<button type="button" data-action="clear-saved-login" style="font-size:12px;color:#f87171;">မှတ်ထားသည်ဖျက်</button>` : ''}</div><button class="btn btn-green btn-block" type="submit">Login ဝင်မည်</button><button type="button" class="btn btn-gray btn-block" style="margin-top:8px;" data-action="forgot-pw-email">စကားဝှက်မေ့နေပါသလား? (Gmail ဖြင့် ပြန်ယူရန်)</button></form>`}</div></div>`;
+        const isSignup = state.authMode === 'signup';
+        return `<div class="sheet-backdrop" data-action="close-sheet"><div class="sheet-panel" data-stop-prop="1"><div class="sheet-handle"></div><div style="text-align:center;margin-bottom:14px;"><div class="auth-emblem"><i data-lucide="${isSignup ? 'user-plus' : 'lock'}" style="width:22px;height:22px;"></i></div><div style="font-size:18px;font-weight:700;">${isSignup ? 'အကောင့်အသစ် ဖွင့်မည်' : 'ဖြေးဖြေး ဝယ် မှ ကြိုဆိုပါတယ်'}</div><div style="font-size:12.5px;color:var(--text-muted);margin-top:3px;">ဖုန်းနံပါတ်နှင့် စကားဝှက်ကို သေချာမှတ်ထားပါ</div></div><div class="auth-seg"><button type="button" class="auth-seg-btn ${!isSignup ? 'active' : ''}" data-action="set-auth-mode" data-mode="login">Login ဝင်မည်</button><button type="button" class="auth-seg-btn ${isSignup ? 'active' : ''}" data-action="set-auth-mode" data-mode="signup">အကောင့်အသစ်</button></div>${isSignup ? `<form data-form="signup"><div class="field-group"><label class="field-label">အမည် *</label><input class="field-input" name="displayName" required placeholder="ဥပမာ - ပိုင်ဇော်ထက်" /></div><div class="field-group"><label class="field-label">ဖုန်းနံပါတ် *</label><input class="field-input" name="phone" type="tel" autocomplete="username" required placeholder="09xxxxxxxxx" /></div><div class="field-group"><label class="field-label">စကားဝှက် (အနည်းဆုံး ၆ လုံး) *</label><input class="field-input" name="password" type="password" autocomplete="new-password" minlength="6" required /></div><label style="display:flex;align-items:center;gap:8px;margin-bottom:14px;font-size:13px;color:var(--text-muted);"><input type="checkbox" name="remember" checked /><span>ဤစက်တွင် ဖုန်းနှင့် စကားဝှက် မှတ်ထားမည်</span></label><button class="btn btn-green btn-block" style="height:44px;border-radius:12px;" type="submit">အကောင့်အသစ် ဖွင့်မည်</button></form>` : `<form data-form="login"><div class="field-group"><label class="field-label">ဖုန်းနံပါတ် (သို့) Gmail *</label><input class="field-input" name="phone" type="text" autocomplete="username" required placeholder="09xxxxxxxxx (သို့) Gmail" value="${esc(saved.phone)}" /></div><div class="field-group"><label class="field-label">စကားဝှက် *</label><input class="field-input" name="password" type="password" autocomplete="current-password" required value="${esc(saved.password)}" /></div><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px;"><label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-muted);"><input type="checkbox" name="remember" checked /><span>ဤစက်တွင် မှတ်ထားမည်</span></label>${saved.phone ? `<button type="button" data-action="clear-saved-login" style="font-size:12px;color:var(--red);">မှတ်ထားသည်ဖျက်</button>` : ''}</div><button class="btn btn-green btn-block" style="height:44px;border-radius:12px;" type="submit">Login ဝင်မည်</button><button type="button" style="display:block;width:100%;text-align:center;margin-top:12px;font-size:13px;color:var(--text-muted);font-weight:600;" data-action="forgot-pw-email">စကားဝှက်မေ့နေပါသလား? (Gmail ဖြင့် ပြန်ယူရန်)</button></form>`}</div></div>`;
       }
 
       if (sh === 'post_composer') {
@@ -2916,7 +2957,7 @@
 
       if (sh === 'menu_drawer') {
         const me = meProfile();
-        return `<div class="sheet-backdrop" data-action="close-sheet"><div class="sheet-panel" data-stop-prop="1"><div class="sheet-handle"></div>${me ? `<div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">${avatarHtml(me, 'avatar ring-green')}<div><div style="font-weight:700;">${esc(me.displayName)}</div><div style="font-size:12px;color:var(--text-muted);">Fri ID: ${esc(me.friId)}</div></div></div>` : ''}<div style="display:flex;flex-direction:column;gap:8px;"><button class="btn btn-soft-green btn-block" data-action="open-rules-sheet"><i data-lucide="book-open-check"></i> စည်းမျဉ်းစည်းကမ်းနှင့် လမ်းညွှန်</button><button class="btn btn-gray btn-block" data-action="toggle-theme"><i data-lucide="${state.lightMode ? 'moon' : 'sun'}"></i> ${state.lightMode ? 'Dark Mode ပြောင်းမည်' : 'Light Mode ပြောင်းမည်'}</button>${me ? `<button class="btn btn-gray btn-block" data-action="open-edit-profile"><i data-lucide="edit-3"></i> Edit Profile & Telegram</button>${isBluemarkAdmin() ? `<button class="btn btn-green btn-block" data-action="open-bluemark-admin"><i data-lucide="shield"></i> Bluemark စီစစ်ရန် (Admin)</button>` : ''}<button class="btn btn-soft-green btn-block" data-action="open-bluemark-apply"><i data-lucide="shield-check"></i> Bluemark လျှောက်ထားရန်</button><button class="btn btn-danger btn-block" data-action="logout"><i data-lucide="log-out"></i> ထွက်မည် (Sign Out)</button>` : `<button class="btn btn-green btn-block" data-action="open-auth"><i data-lucide="log-in"></i> Login / အကောင့်အသစ်ဖွင့်မည်</button>`}<div style="text-align:center;font-size:11.5px;color:var(--text-muted);margin-top:6px;">ဖြေးဖြေး ဝယ် · v9.4</div></div></div></div>`;
+        return `<div class="sheet-backdrop" data-action="close-sheet"><div class="sheet-panel" data-stop-prop="1"><div class="sheet-handle"></div>${me ? `<div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">${avatarHtml(me, 'avatar')}<div><div style="font-weight:700;">${esc(me.displayName)}</div><div style="font-size:12px;color:var(--text-muted);">Fri ID: ${esc(me.friId)}</div></div></div>` : ''}<div style="display:flex;flex-direction:column;gap:8px;"><button class="btn btn-soft-green btn-block" data-action="open-rules-sheet"><i data-lucide="book-open-check"></i> စည်းမျဉ်းစည်းကမ်းနှင့် လမ်းညွှန်</button><button class="btn btn-gray btn-block" data-action="toggle-theme"><i data-lucide="${state.lightMode ? 'moon' : 'sun'}"></i> ${state.lightMode ? 'Dark Mode ပြောင်းမည်' : 'Light Mode ပြောင်းမည်'}</button>${me ? `<button class="btn btn-gray btn-block" data-action="open-edit-profile"><i data-lucide="edit-3"></i> Edit Profile & Telegram</button>${isBluemarkAdmin() ? `<button class="btn btn-green btn-block" data-action="open-bluemark-admin"><i data-lucide="shield"></i> Bluemark စီစစ်ရန် (Admin)</button>` : ''}<button class="btn btn-soft-green btn-block" data-action="open-bluemark-apply"><i data-lucide="shield-check"></i> Bluemark လျှောက်ထားရန်</button><button class="btn btn-danger btn-block" data-action="logout"><i data-lucide="log-out"></i> ထွက်မည် (Sign Out)</button>` : `<button class="btn btn-green btn-block" data-action="open-auth"><i data-lucide="log-in"></i> Login / အကောင့်အသစ်ဖွင့်မည်</button>`}<div style="text-align:center;font-size:11.5px;color:var(--text-muted);margin-top:6px;">ဖြေးဖြေး ဝယ် · v10.2</div></div></div></div>`;
       }
 
       if (sh === 'create_menu') return `<div class="sheet-backdrop" data-action="close-sheet"><div class="sheet-panel" data-stop-prop="1"><div class="sheet-handle"></div><div style="display:flex;flex-direction:column;gap:8px;"><button class="btn btn-gray btn-block" data-action="open-post-composer"><i data-lucide="image-plus"></i> ပို့စ်တင်မည် (ဓာတ်ပုံ ၆ ပုံအထိ)</button><button class="btn btn-gray btn-block" data-action="open-story-composer"><i data-lucide="sparkles"></i> My Day Story</button><button class="btn btn-green btn-block" data-action="open-listing-composer"><i data-lucide="store"></i> ပစ္စည်းရောင်းမည်</button></div></div></div>`;
@@ -3089,7 +3130,7 @@
     function render() {
       document.documentElement.setAttribute('data-theme', state.lightMode ? 'light' : 'dark');
       const tcMeta = document.querySelector('meta[name="theme-color"]');
-      if (tcMeta) tcMeta.setAttribute('content', state.lightMode ? '#FFFFFF' : '#242526');
+      if (tcMeta) tcMeta.setAttribute('content', state.lightMode ? '#FFFFFF' : '#0B1020');
       const locked = Boolean(state.openSheet || state.activeStoryId || state.lightboxPostId || state.onboardOpen);
       document.body.classList.toggle('scroll-locked', locked);
       const topView = topScreen()?.view;
