@@ -1818,18 +1818,30 @@
     function unreadNotifCount() { return Object.values(state.notifications || {}).filter((n) => n && !n.read).length; }
     function topScreen() { return state.screenStack[state.screenStack.length - 1] || null; }
 
-    function pushNavHistory() {
-      try { window.history.pushState({ ppw: true, ts: Date.now() }, ''); } catch (_) {}
+    let ppwGuardArmed = false;
+    function ensureNavGuard() {
+      if (ppwGuardArmed) return;
+      try {
+        window.history.pushState({ ppwGuard: true, ts: Date.now() }, '');
+        ppwGuardArmed = true;
+      } catch (_) {}
     }
+    function pushNavHistory() {
+      ensureNavGuard();
+      try { window.history.pushState({ ppwNav: true, ts: Date.now() }, ''); } catch (_) {}
+    }
+    ['pointerdown', 'touchstart', 'keydown'].forEach((evt) => {
+      document.addEventListener(evt, ensureNavGuard, { capture: true, passive: true });
+    });
 
-    window.PPW_HANDLE_BACK = (fromPopstate = false) => {
+    window.PPW_HANDLE_BACK = (fromPopstate = false, popEvent = null) => {
       stopActiveAudio();
       if (state.activeStoryId) { state.activeStoryId = null; render(); return 'handled'; }
       if (state.chatImageViewerUrl) { state.chatImageViewerUrl = null; render(); return 'handled'; }
       if (state.lightboxPostId) { state.lightboxPostId = null; render(); return 'handled'; }
       if (state.openSheet) {
         if (activeCmtReactUnsub) { try { activeCmtReactUnsub(); } catch (_) {} activeCmtReactUnsub = null; }
-        state.openSheet = null; state.postMenuId = null; state.selectedListingId = null; state.cmtPickerId = null;
+        state.openSheet = null; state.postMenuId = null; state.selectedListingId = null; state.cmtPickerId = null; state.replyToComment = null;
         render(); return 'handled';
       }
       if (state.screenStack.length) {
@@ -1842,19 +1854,23 @@
         render(); return 'handled';
       }
       if (state.activeTab !== 'home') { state.activeTab = 'home'; render(); return 'handled'; }
-      const now = Date.now();
-      if (fromPopstate && (!window.__PPW_LAST_EXIT_TAP || (now - window.__PPW_LAST_EXIT_TAP) > 2200)) {
-        window.__PPW_LAST_EXIT_TAP = now;
-        pushNavHistory();
+      if (fromPopstate) {
+        const poppedTo = popEvent && popEvent.state;
+        if (poppedTo && !poppedTo.ppwRoot) {
+          try { window.history.back(); } catch (_) {}
+          return 'handled';
+        }
+        ppwGuardArmed = false;
+        window.__PPW_LAST_EXIT_TAP = Date.now();
         showToast('ထွက်ရန် နောက်တစ်ကြိမ် ထပ်နှိပ်ပါ');
         return 'handled';
       }
       return 'exit_app';
     };
-    try { window.history.replaceState({ ppwRoot: true }, ''); pushNavHistory(); } catch (_) {}
+    try { window.history.replaceState({ ppwRoot: true }, ''); } catch (_) {}
 
-    window.addEventListener('popstate', () => {
-      window.PPW_HANDLE_BACK(true);
+    window.addEventListener('popstate', (ev) => {
+      window.PPW_HANDLE_BACK(true, ev);
     });
 
     // Clear ONLY the exact message IDs actually loaded/seen in this room (never clears other rooms or races with newly arriving messages!)
@@ -2798,7 +2814,7 @@
             senderName: activeRow.getAttribute('data-sender-name'),
             text: activeRow.getAttribute('data-msg-preview')
           };
-          state.openSheet = 'msg_action';
+          pushNavHistory(); state.openSheet = 'msg_action';
           activeRow = null;
           render();
         }, 360);
@@ -2943,12 +2959,12 @@
       const action = el.getAttribute('data-action');
 
       try {
-        if (action === 'close-sheet') { if (activeCmtReactUnsub) { try { activeCmtReactUnsub(); } catch (_) {} activeCmtReactUnsub = null; } state.openSheet = null; state.postMenuId = null; state.selectedListingId = null; state.replyToComment = null; render(); }
-        else if (action === 'go-back') { window.PPW_HANDLE_BACK(); }
+        if (action === 'close-sheet') { if (window.history.state && window.history.state.ppwNav) { try { window.history.back(); return; } catch (_) {} } if (activeCmtReactUnsub) { try { activeCmtReactUnsub(); } catch (_) {} activeCmtReactUnsub = null; } state.openSheet = null; state.postMenuId = null; state.selectedListingId = null; state.replyToComment = null; render(); }
+        else if (action === 'go-back') { if (window.history.state && window.history.state.ppwNav) { try { window.history.back(); return; } catch (_) {} } window.PPW_HANDLE_BACK(); }
         else if (action === 'open-menu') { pushNavHistory(); state.screenStack.push({ view: 'settings' }); render(); }
         else if (action === 'open-saved-posts') { pushNavHistory(); state.screenStack.push({ view: 'saved' }); render(); }
         else if (action === 'open-rules-sheet') { pushNavHistory(); state.openSheet = 'rules_sheet'; render(); }
-        else if (action === 'open-search') { state.openSheet = 'search_sheet'; render(); }
+        else if (action === 'open-search') { pushNavHistory(); state.openSheet = 'search_sheet'; render(); }
         else if (action === 'toggle-chat-search') {
           state.chatSearchOpen = !state.chatSearchOpen;
           if (!state.chatSearchOpen) state.chatSearchQuery = '';
@@ -2957,7 +2973,7 @@
         }
         else if (action === 'open-chat-settings') {
           if (!requireAuth()) return;
-          state.openSheet = 'chat_settings';
+          pushNavHistory(); state.openSheet = 'chat_settings';
           render();
         }
         else if (action === 'set-chat-settings-tab') {
@@ -2966,6 +2982,7 @@
         }
         else if (action === 'open-chat-room-menu') {
           if (!requireAuth()) return;
+          pushNavHistory();
           state.chatMenuRoomId = el.getAttribute('data-room-id');
           state.openSheet = 'chat_room_menu';
           render();
@@ -3033,8 +3050,8 @@
           showToast('စကားပြောခန်း ပြန်ဖော်ပြီးပါပြီ');
           render();
         }
-        else if (action === 'open-post-menu') { state.postMenuId = el.getAttribute('data-post-id'); state.openSheet = 'post_menu'; render(); }
-        else if (action === 'open-bluemark-apply') { if (!requireAuth('Bluemark လျှောက်ထားရန်')) return; state.openSheet = 'bluemark_apply'; render(); }
+        else if (action === 'open-post-menu') { pushNavHistory(); state.postMenuId = el.getAttribute('data-post-id'); state.openSheet = 'post_menu'; render(); }
+        else if (action === 'open-bluemark-apply') { if (!requireAuth('Bluemark လျှောက်ထားရန်')) return; pushNavHistory(); state.openSheet = 'bluemark_apply'; render(); }
         else if (action === 'open-bluemark-admin') {
           if (!isBluemarkAdmin()) return;
           pushNavHistory();
@@ -3056,7 +3073,7 @@
           await pushNotification(targetUid, 'bluemark', status === 'approved' ? 'သင့် Bluemark လျှောက်လွှာကို အတည်ပြုလိုက်ပါပြီ ✓' : 'သင့် Bluemark လျှောက်လွှာကို ငြင်းပယ်လိုက်ပါသည်။');
           showToast(status === 'approved' ? 'Bluemark အတည်ပြုပြီးပါပြီ' : 'Bluemark ငြင်းပယ်ပြီးပါပြီ');
         }
-        else if (action === 'open-listing') { state.selectedListingId = el.getAttribute('data-id'); state.openSheet = 'listing_detail'; render(); }
+        else if (action === 'open-listing') { pushNavHistory(); state.selectedListingId = el.getAttribute('data-id'); state.openSheet = 'listing_detail'; render(); }
         else if (action === 'toggle-sold') {
           const lid = el.getAttribute('data-id');
           const cur = state.listings[lid]?.status;
@@ -3073,7 +3090,7 @@
           attachPublicListeners(Boolean(state.authUser));
           render();
         }
-        else if (action === 'open-auth') { state.authMode = 'login'; state.openSheet = 'auth_sheet'; render(); }
+        else if (action === 'open-auth') { pushNavHistory(); state.authMode = 'login'; state.openSheet = 'auth_sheet'; render(); }
         else if (action === 'set-auth-mode') { state.authMode = el.getAttribute('data-mode'); render(); }
         else if (action === 'toggle-theme') { state.lightMode = !state.lightMode; localStorage.setItem('ppw_light', state.lightMode ? '1' : '0'); state.openSheet = null; render(); }
         else if (action === 'logout') { stopActiveAudio(); await signOut(auth); state.openSheet = null; state.screenStack = []; state.activeTab = 'home'; showToast('ထွက်ပြီးပါပြီ'); }
@@ -3083,7 +3100,7 @@
         else if (action === 'pick-chat-photo') { document.getElementById('ppw-chat-photo').click(); }
         else if (action === 'view-chat-image') { pushNavHistory(); state.chatImageViewerUrl = el.getAttribute('data-url'); render(); }
         else if (action === 'dl-chat-image') { if (state.chatImageViewerUrl) downloadPhotoToPhone(state.chatImageViewerUrl, 0); }
-        else if (action === 'close-chat-image') { state.chatImageViewerUrl = null; render(); }
+        else if (action === 'close-chat-image') { if (window.history.state && window.history.state.ppwNav) { try { window.history.back(); return; } catch (_) {} } state.chatImageViewerUrl = null; render(); }
         else if (action === 'toggle-post-tag') {
           const fid = el.getAttribute('data-uid');
           const idx = state.draftPostTags.indexOf(fid);
@@ -3091,7 +3108,7 @@
           render();
         }
         else if (action === 'remove-draft-photo') { state.draftPostPhotos.splice(Number(el.getAttribute('data-idx')), 1); render(); }
-        else if (action === 'open-edit-profile') { if (!requireAuth()) return; state.openSheet = 'edit_profile'; render(); }
+        else if (action === 'open-edit-profile') { if (!requireAuth()) return; pushNavHistory(); state.openSheet = 'edit_profile'; render(); }
         else if (action === 'open-notifications') {
           if (!requireAuth()) return;
           pushNavHistory();
@@ -3132,10 +3149,10 @@
           const ups = {}; Object.keys(state.notifications || {}).forEach((nid) => { ups[`notifications/${state.authUser.uid}/${nid}/read`] = true; });
           if (Object.keys(ups).length) await update(ref(db), ups);
         }
-        else if (action === 'open-create') { if (!requireAuth()) return; state.openSheet = 'create_menu'; render(); }
-        else if (action === 'open-post-composer') { if (!requireAuth('ပို့စ်တင်ရန်')) return; state.openSheet = 'post_composer'; render(); }
-        else if (action === 'open-story-composer') { if (!requireAuth('My Day တင်ရန်')) return; state.openSheet = 'story_composer'; render(); }
-        else if (action === 'open-listing-composer') { if (!requireAuth('ရောင်းရန်')) return; state.openSheet = 'listing_composer'; render(); } else if (action === 'like-tap') {
+        else if (action === 'open-create') { if (!requireAuth()) return; pushNavHistory(); state.openSheet = 'create_menu'; render(); }
+        else if (action === 'open-post-composer') { if (!requireAuth('ပို့စ်တင်ရန်')) return; pushNavHistory(); state.openSheet = 'post_composer'; render(); }
+        else if (action === 'open-story-composer') { if (!requireAuth('My Day တင်ရန်')) return; pushNavHistory(); state.openSheet = 'story_composer'; render(); }
+        else if (action === 'open-listing-composer') { if (!requireAuth('ရောင်းရန်')) return; pushNavHistory(); state.openSheet = 'listing_composer'; render(); } else if (action === 'like-tap') {
           if (!requireAuth('Like ပေးရန်')) return;
           const pid = el.getAttribute('data-post-id');
           if (state.reactionPickerPostId === pid) { state.reactionPickerPostId = null; render(); return; }
@@ -3285,11 +3302,12 @@
         else if (action === 'send-voice') { await stopAndSendVoiceRec(); }
         else if (action === 'toggle-voice-play') { togglePlayVoice(el.getAttribute('data-room-id'), el.getAttribute('data-msg-id')); }
         else if (action === 'view-story') {
+          pushNavHistory();
           const sid = el.getAttribute('data-story-id'); state.activeStoryId = sid;
           const s = state.stories[sid];
           if (state.authUser && s && s.authorUid !== state.authUser.uid) set(ref(db, `stories/${sid}/viewers/${state.authUser.uid}`), Date.now()).catch(() => {});
           render();
-        } else if (action === 'close-story') { state.activeStoryId = null; render(); }
+        } else if (action === 'close-story') { if (window.history.state && window.history.state.ppwNav) { try { window.history.back(); return; } catch (_) {} } state.activeStoryId = null; render(); }
         else if (action === 'react-story') {
           if (!requireAuth()) return;
           const sid = el.getAttribute('data-story-id');
@@ -3356,7 +3374,7 @@
           subscribeToChatRoom(grpId);
           showToast('ကြားခံ Group ဖွဲ့ပြီးပါပြီ');
         }
-        else if (action === 'close-lightbox') { state.lightboxPostId = null; render(); }
+        else if (action === 'close-lightbox') { if (window.history.state && window.history.state.ppwNav) { try { window.history.back(); return; } catch (_) {} } state.lightboxPostId = null; render(); }
         else if (action === 'open-profile') { state.openSheet = null; state.activeStoryId = null; state.lightboxPostId = null; pushNavHistory(); state.screenStack.push({ view: 'profile', params: { uid: el.getAttribute('data-uid') } }); render(); }
         else if (action === 'select-cat') { state.marketCategory = el.getAttribute('data-cat'); render(); }
         else if (action === 'start-dm') {
