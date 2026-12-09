@@ -1312,10 +1312,32 @@
       } catch (err) { showToast(friendlyError(err, 'စာပို့ရန်')); }
     }
 
+    function prefetchChatRooms(roomIds) {
+      if (!state.authUser || !Array.isArray(roomIds) || !roomIds.length) return;
+      state.authUser.getIdToken().then((tok) => {
+        if (!tok) return;
+        roomIds.slice(0, 4).forEach(async (rid) => {
+          if (!rid || state.loadedChatRooms[rid]) return;
+          try {
+            const r = await fetch(`${firebaseConfig.databaseURL}/messages/${encodeURIComponent(rid)}.json?auth=${encodeURIComponent(tok)}&orderBy=%22$key%22&limitToLast=35`);
+            if (!r.ok) return;
+            const data = await r.json();
+            if (data && !Object.keys(state.messages[rid] || {}).length) {
+              state.messages[rid] = data;
+            }
+            state.loadedChatRooms[rid] = true;
+            if (activeChatRoomId === rid) {
+              if (!updateChatMessagesDom(rid)) render();
+            }
+          } catch (_) {}
+        });
+      }).catch(() => {});
+    }
+
     function subscribeToChatRoom(roomId) {
       if (activeChatUnsub) { try { activeChatUnsub(); } catch (_) {} activeChatUnsub = null; }
       activeChatRoomId = roomId;
-      const msgQ = query(ref(db, `messages/${roomId}`), limitToLast(60));
+      const msgQ = query(ref(db, `messages/${roomId}`), limitToLast(40));
       activeChatUnsub = onValue(msgQ, (s) => {
         state.messages[roomId] = s.val() || {};
         state.loadedChatRooms[roomId] = true;
@@ -1330,7 +1352,7 @@
           const ctrl = new AbortController();
           const tid = setTimeout(() => ctrl.abort(), 9000);
           try {
-            const r = await fetch(`${firebaseConfig.databaseURL}/messages/${encodeURIComponent(roomId)}.json?auth=${encodeURIComponent(tok)}&orderBy=%22$key%22&limitToLast=60`, { signal: ctrl.signal });
+            const r = await fetch(`${firebaseConfig.databaseURL}/messages/${encodeURIComponent(roomId)}.json?auth=${encodeURIComponent(tok)}&orderBy=%22$key%22&limitToLast=40`, { signal: ctrl.signal });
             if (!r.ok) return;
             const data = await r.json();
             if (activeChatRoomId !== roomId) return;
@@ -1819,16 +1841,17 @@
     function topScreen() { return state.screenStack[state.screenStack.length - 1] || null; }
 
     let ppwGuardArmed = false;
+    let ppwNavSeq = 0;
     function ensureNavGuard() {
       if (ppwGuardArmed) return;
       try {
-        window.history.pushState({ ppwGuard: true, ts: Date.now() }, '');
+        window.history.pushState({ ppwGuard: true, ts: Date.now() }, '', '#g');
         ppwGuardArmed = true;
       } catch (_) {}
     }
     function pushNavHistory() {
       ensureNavGuard();
-      try { window.history.pushState({ ppwNav: true, ts: Date.now() }, ''); } catch (_) {}
+      try { window.history.pushState({ ppwNav: true, ts: Date.now() }, '', '#n' + (++ppwNavSeq)); } catch (_) {}
     }
     ['pointerdown', 'touchstart', 'keydown'].forEach((evt) => {
       document.addEventListener(evt, ensureNavGuard, { capture: true, passive: true });
@@ -1867,7 +1890,7 @@
       }
       return 'exit_app';
     };
-    try { window.history.replaceState({ ppwRoot: true }, ''); } catch (_) {}
+    try { window.history.replaceState({ ppwRoot: true }, '', window.location.pathname + window.location.search); } catch (_) {}
 
     window.addEventListener('popstate', (ev) => {
       window.PPW_HANDLE_BACK(true, ev);
@@ -2950,6 +2973,10 @@
           pushNavHistory();
         }
         state.screenStack = []; state.openSheet = null; state.activeTab = nextTab; render();
+        if (nextTab === 'messages') {
+          const topIds = Object.values(state.chats || {}).sort((a, b) => (b.lastAt || 0) - (a.lastAt || 0)).map((c) => c.id);
+          prefetchChatRooms(topIds);
+        }
         if (alreadyHome) window.scrollTo({ top: 0, behavior: 'smooth' });
         return;
       }
