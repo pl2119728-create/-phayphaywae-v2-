@@ -2070,7 +2070,7 @@
         <article class="post-card">
           <div class="post-head">
             <div class="post-author-info" role="button" tabindex="0" data-action="open-profile" data-uid="${esc(post.authorUid)}" style="text-align:left;cursor:pointer;flex:1;min-width:0;">
-              ${avatarHtml(author, activeStoryForUser(p.authorUid) ? 'avatar ring-green' : 'avatar', true)}
+              ${avatarHtml(author, activeStoryForUser(post.authorUid) ? 'avatar ring-green' : 'avatar', true)}
               <div style="min-width:0;flex:1;">
                 <div class="post-name" style="display:flex;align-items:center;flex-wrap:wrap;gap:4px;"><span>${esc(author.displayName)}</span>${bluemarkHtml(author)}${Array.isArray(post.taggedUids) && post.taggedUids.length ? `<span style="font-weight:400;font-size:13px;color:var(--text-muted);">— နှင့်အတူ ${post.taggedUids.map((tid) => { const tu = state.users[tid]; return tu ? `<span data-action="open-profile" data-uid="${esc(tid)}" style="color:var(--brand-green);font-weight:600;cursor:pointer;">${esc(tu.displayName)}</span>` : ''; }).filter(Boolean).join('၊ ')}</span>` : ''}</div>
                 <div class="post-meta"><span>${esc(fmtTime(post.createdAt))}</span><span>·</span><i data-lucide="${post.visibility === 'friends' ? 'users' : 'globe'}"></i></div>
